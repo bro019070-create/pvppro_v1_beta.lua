@@ -1,4 +1,4 @@
--- pvppro V1 Beta | Chạy trực tiếp trên Delta X: Tự Chuyển PVP Khi Bị Đánh + Lùi Né + Phím F/G/Tab + Việt Hóa Full
+-- pvppro V1 Beta (Siêu Xịn) | 2 cột xanh biển bo tròn + Tự ngắt aim vùng an toàn + Tối ưu FPS & UX
 return (function()
 	local Players = game:GetService("Players")
 	local RunService = game:GetService("RunService")
@@ -23,7 +23,7 @@ return (function()
 		return workspace.CurrentCamera
 	end
 
-	local HUB_TITLE = "pvppro V1 Beta (BF)"
+	local HUB_TITLE = "pvppro V1 Beta - Ultra"
 	local DEFAULT_BUBBLE_POS = UDim2.fromOffset(18, 68)
 	local savedBubblePos = DEFAULT_BUBBLE_POS
 
@@ -44,18 +44,18 @@ return (function()
 	local PRESETS = {
 		CLOSE = {
 			FOVRadius = 260, MaxAimDistance = 120, ProjectileSpeed = 280,
-			MaxLeadClamp = 0.22, BaseTurnSpeed = 26, AimOffsetStuds = 0.25,
-			EquipDelay = 0.055, StepDelay = 0.09,
+			MaxLeadClamp = 0.22, BaseTurnSpeed = 28, AimOffsetStuds = 0.22,
+			EquipDelay = 0.05, StepDelay = 0.085,
 		},
 		MID = {
-			FOVRadius = 210, MaxAimDistance = 220, ProjectileSpeed = 210,
-			MaxLeadClamp = 0.36, BaseTurnSpeed = 21, AimOffsetStuds = 0.32,
-			EquipDelay = 0.075, StepDelay = 0.125,
+			FOVRadius = 215, MaxAimDistance = 225, ProjectileSpeed = 215,
+			MaxLeadClamp = 0.36, BaseTurnSpeed = 22, AimOffsetStuds = 0.30,
+			EquipDelay = 0.07, StepDelay = 0.12,
 		},
 		FAR = {
-			FOVRadius = 165, MaxAimDistance = 340, ProjectileSpeed = 160,
-			MaxLeadClamp = 0.48, BaseTurnSpeed = 17, AimOffsetStuds = 0.40,
-			EquipDelay = 0.095, StepDelay = 0.165,
+			FOVRadius = 170, MaxAimDistance = 350, ProjectileSpeed = 165,
+			MaxLeadClamp = 0.48, BaseTurnSpeed = 18, AimOffsetStuds = 0.38,
+			EquipDelay = 0.09, StepDelay = 0.16,
 		},
 	}
 
@@ -80,7 +80,7 @@ return (function()
 	}
 	local AIM_SMOOTH_MULTIPLIERS = {
 		SMOOTH = 1.0,
-		FAST = 1.75,
+		FAST = 1.8,
 		SNAP = 5.0,
 	}
 	local LEAD_MODE_ORDER = { "NORMAL", "HIGH", "OFF" }
@@ -106,67 +106,67 @@ return (function()
 		OFF = 0.0,
 	}
 	local ESP_RANGE_PRESETS = { 250, 450, 750, 1200 }
-	local ESP_COLOR_ORDER = { "TEAL", "CRIMSON", "AMBER", "VIOLET" }
+	local ESP_COLOR_ORDER = { "OCEAN", "TEAL", "AMBER", "CRIMSON" }
 	local ESP_COLOR_LABELS = {
+		OCEAN = "XANH BIỂN",
 		TEAL = "XANH NGỌC",
-		CRIMSON = "ĐỎ ĐẬM",
 		AMBER = "HỔ PHÁCH",
-		VIOLET = "TÍM",
+		CRIMSON = "ĐỎ ĐẬM",
 	}
 	local ESP_COLOR_PALETTES = {
+		OCEAN = {
+			Normal = Color3.fromRGB(2, 132, 199),
+			Locked = Color3.fromRGB(56, 189, 248),
+			Text = Color3.fromRGB(224, 242, 254),
+		},
 		TEAL = {
 			Normal = Color3.fromRGB(13, 148, 136),
 			Locked = Color3.fromRGB(45, 212, 191),
 			Text = Color3.fromRGB(240, 253, 250),
-		},
-		CRIMSON = {
-			Normal = Color3.fromRGB(220, 38, 38),
-			Locked = Color3.fromRGB(251, 113, 133),
-			Text = Color3.fromRGB(254, 242, 242),
 		},
 		AMBER = {
 			Normal = Color3.fromRGB(217, 119, 6),
 			Locked = Color3.fromRGB(253, 224, 71),
 			Text = Color3.fromRGB(255, 251, 235),
 		},
-		VIOLET = {
-			Normal = Color3.fromRGB(124, 58, 237),
-			Locked = Color3.fromRGB(192, 132, 252),
-			Text = Color3.fromRGB(245, 243, 255),
+		CRIMSON = {
+			Normal = Color3.fromRGB(220, 38, 38),
+			Locked = Color3.fromRGB(251, 113, 133),
+			Text = Color3.fromRGB(254, 242, 242),
 		},
 	}
 
-	local FOV_COLOR_ORDER = { "TEAL", "CYAN", "AMBER", "CRIMSON" }
+	local FOV_COLOR_ORDER = { "CYAN", "OCEAN", "TEAL", "AMBER" }
 	local FOV_COLOR_LABELS = {
-		TEAL = "XANH NGỌC",
 		CYAN = "XANH LƠ",
+		OCEAN = "XANH BIỂN",
+		TEAL = "XANH NGỌC",
 		AMBER = "HỔ PHÁCH",
-		CRIMSON = "ĐỎ ĐẬM",
 	}
 	local FOV_COLOR_PALETTES = {
-		TEAL = {
-			Stroke = Color3.fromRGB(45, 212, 191),
-			Btn = Color3.fromRGB(13, 148, 136),
-		},
 		CYAN = {
 			Stroke = Color3.fromRGB(34, 211, 238),
 			Btn = Color3.fromRGB(8, 145, 178),
+		},
+		OCEAN = {
+			Stroke = Color3.fromRGB(56, 189, 248),
+			Btn = Color3.fromRGB(2, 132, 199),
+		},
+		TEAL = {
+			Stroke = Color3.fromRGB(45, 212, 191),
+			Btn = Color3.fromRGB(13, 148, 136),
 		},
 		AMBER = {
 			Stroke = Color3.fromRGB(251, 191, 36),
 			Btn = Color3.fromRGB(217, 119, 6),
 		},
-		CRIMSON = {
-			Stroke = Color3.fromRGB(248, 113, 113),
-			Btn = Color3.fromRGB(220, 38, 38),
-		},
 	}
 
-	local TRACER_COLOR_ORDER = { "CYAN", "TEAL", "AMBER", "CRIMSON" }
+	local TRACER_COLOR_ORDER = { "CYAN", "OCEAN", "TEAL", "CRIMSON" }
 	local TRACER_COLOR_LABELS = {
 		CYAN = "XANH LƠ",
+		OCEAN = "XANH BIỂN",
 		TEAL = "XANH NGỌC",
-		AMBER = "HỔ PHÁCH",
 		CRIMSON = "ĐỎ ĐẬM",
 	}
 	local TRACER_COLOR_PALETTES = {
@@ -174,13 +174,13 @@ return (function()
 			Line = Color3.fromRGB(34, 211, 238),
 			Btn = Color3.fromRGB(8, 145, 178),
 		},
+		OCEAN = {
+			Line = Color3.fromRGB(56, 189, 248),
+			Btn = Color3.fromRGB(2, 132, 199),
+		},
 		TEAL = {
 			Line = Color3.fromRGB(45, 212, 191),
 			Btn = Color3.fromRGB(13, 148, 136),
-		},
-		AMBER = {
-			Line = Color3.fromRGB(251, 191, 36),
-			Btn = Color3.fromRGB(217, 119, 6),
 		},
 		CRIMSON = {
 			Line = Color3.fromRGB(248, 113, 113),
@@ -195,10 +195,11 @@ return (function()
 		SafeFarmEnabled = false,
 		SafeFarmBackOffset = 13,
 		ShowFOVCircle = true,
-		FOVColorMode = "TEAL",
+		FOVColorMode = "CYAN",
 		ShowTracerLine = true,
 		TracerColorMode = "CYAN",
 		AimEnabled = false,
+		DisableAimInSafeZone = true,
 		AimPriorityMode = "BALANCED",
 		AimPartMode = "ROOT",
 		AimSmoothMode = "SMOOTH",
@@ -224,7 +225,7 @@ return (function()
 		IncludeNPCs = false,
 		EnemiesFolderName = "Enemies",
 		MaxESPDistance = 450,
-		ESPColorMode = "TEAL",
+		ESPColorMode = "OCEAN",
 		AutoEvadeEnabled = true,
 		AntiPhysicsEnabled = true,
 		WalkOnWaterEnabled = true,
@@ -236,19 +237,20 @@ return (function()
 		StartExpanded = true, CompactMode = false, BfMode = "PVP", ActivePreset = "CLOSE",
 		AutoPvpOnAttackEnabled = true, AutoPvpDetectRange = 85, AutoPvpHpDropThreshold = 8, AutoPvpCooldown = 1.5,
 		SafeFarmEnabled = false, SafeFarmBackOffset = 13, SafeFarmSideOffset = 6, SafeFarmMaxEngageDist = 140,
-		ShowFOVCircle = true, FOVColorMode = "TEAL", ShowTracerLine = true, TracerColorMode = "CYAN",
+		ShowFOVCircle = true, FOVColorMode = "CYAN", ShowTracerLine = true, TracerColorMode = "CYAN",
 		FOVRadius = 260, MinFOVRadius = 50, MaxFOVRadius = 600, FOVStep = 30,
-		AimEnabled = false, AimPriorityMode = "BALANCED", AimPartMode = "ROOT", AimSmoothMode = "SMOOTH", LeadMode = "NORMAL", AimOffsetMode = "NORMAL",
+		AimEnabled = false, DisableAimInSafeZone = true,
+		AimPriorityMode = "BALANCED", AimPartMode = "ROOT", AimSmoothMode = "SMOOTH", LeadMode = "NORMAL", AimOffsetMode = "NORMAL",
 		AimPlayers = true, AimNPCs = false, AutoEnableAimOnCombo = true, FullSkillAimAllTools = true, SkillTurnBoost = 1.35,
 		AutoFireEnabled = false, AutoFireInterval = 0.13, AutoSwitchOnKill = true, MaxAimDistance = 120,
-		ProjectileSpeed = 280, MaxLeadClamp = 0.22, BaseTurnSpeed = 26, BurstTurnSpeed = 33,
-		AimOffsetStuds = 0.25, BurstAimOffset = 0.12,
+		ProjectileSpeed = 280, MaxLeadClamp = 0.22, BaseTurnSpeed = 28, BurstTurnSpeed = 35,
+		AimOffsetStuds = 0.22, BurstAimOffset = 0.10,
 		LockCamera = true, LockCharacterFacing = true, VerticalCharacterAim = true,
 		CheckLineOfSight = false, IgnoreTeamMates = true,
-		CycleToolsInCombo = true, MaxToolsInCycle = 6, EquipDelay = 0.055, StepDelay = 0.09,
+		CycleToolsInCombo = true, MaxToolsInCycle = 6, EquipDelay = 0.05, StepDelay = 0.085,
 		HoldCheckInterval = 0.01, ReturnToFirstTool = true,
 		ESPEnabled = true, ShowESPText = true, ShowHighlight = true,
-		MaxESPDistance = 450, ESPColorMode = "TEAL", ESPUpdateInterval = 0.08,
+		MaxESPDistance = 450, ESPColorMode = "OCEAN", ESPUpdateInterval = 0.12,
 		IncludePlayers = true, IncludeNPCs = false, EnemiesFolderName = "Enemies",
 		AutoEvadeEnabled = true, HpDropThreshold = 20, LowHpRatioTrigger = 0.28,
 		UpwardLiftSpeed = 72, GlideForwardSpeed = 30, AscendDuration = 0.42, HoverDuration = 0.35,
@@ -262,7 +264,12 @@ return (function()
 
 	local isUnloaded = false
 	local isExpanded = CFG.StartExpanded
+	local activeTab = "FARM"
+	local searchQuery = ""
 	local lockedCharacter, skippedTargets = nil, {}
+	local targetGraceClock, lastValidAimPos, smoothedAimPos = 0, nil, nil
+	local lastSafeZoneCache, lastSafeZoneCheckClock = false, 0
+	local safeZonePartsCache, lastSafeZoneScanClock = {}, 0
 	local isRunningCombo, cancelCombo, isExecutingSkill = false, false, false
 	local lastAutoFireClock = 0
 	local espEntries, lastESPClock = {}, 0
@@ -273,6 +280,7 @@ return (function()
 	local waterPlatform, lastWaterCheckClock = nil, 0
 	local safeFarmPosObj, safeFarmSideSign, nextSafeSideClock = nil, 1, 0
 	local lastSafeHorizontalVel = Vector3.zero
+	local lastStatusSignature = ""
 
 	local lockedTargetValue = Instance.new("ObjectValue")
 	lockedTargetValue.Name = "CurrentLockedTarget"
@@ -281,26 +289,151 @@ return (function()
 	local lockMarkerGui, lockMarkerLabel = nil, nil
 
 	local THEME = {
-		PanelBg = Color3.fromRGB(4, 38, 54), PanelTrans = 0.68,
-		HeaderBg = Color3.fromRGB(6, 78, 92), HeaderTrans = 0.42,
-		BtnOffBg = Color3.fromRGB(7, 56, 74), BtnOffTrans = 0.50,
-		BtnOnBg = Color3.fromRGB(13, 148, 136), BtnOnTrans = 0.30,
-		FolderBg = Color3.fromRGB(12, 74, 110),
-		RangeBg = Color3.fromRGB(14, 116, 144),
-		PriorityBg = Color3.fromRGB(3, 105, 161),
-		PartBg = Color3.fromRGB(15, 118, 110),
-		SmoothBg = Color3.fromRGB(2, 132, 199),
-		LeadBg = Color3.fromRGB(8, 145, 178),
-		OffsetBg = Color3.fromRGB(12, 74, 110),
-		LockedBg = Color3.fromRGB(6, 182, 212),
-		UnlockBg = Color3.fromRGB(180, 83, 9),
-		SkipBg = Color3.fromRGB(3, 105, 161),
-		CloseBg = Color3.fromRGB(15, 118, 110), MidBg = Color3.fromRGB(2, 132, 199), FarBg = Color3.fromRGB(30, 64, 175),
-		PvpBg = Color3.fromRGB(180, 83, 9), FarmBg = Color3.fromRGB(13, 148, 136),
-		ComboBg = Color3.fromRGB(8, 145, 178), ResetBg = Color3.fromRGB(14, 116, 144),
-		UnloadBg = Color3.fromRGB(153, 27, 27),
-		Stroke = Color3.fromRGB(94, 234, 212), Text = Color3.fromRGB(240, 253, 250), Sub = Color3.fromRGB(153, 246, 228),
+		BgDark = Color3.fromRGB(4, 24, 42),
+		BgCard = Color3.fromRGB(8, 42, 70),
+		BgCardHover = Color3.fromRGB(12, 58, 96),
+		HeaderBg = Color3.fromRGB(7, 54, 92),
+		TabActiveBg = Color3.fromRGB(2, 132, 199),
+		TabIdleBg = Color3.fromRGB(6, 34, 58),
+		InputBoxBg = Color3.fromRGB(5, 31, 52),
+		CheckOnBg = Color3.fromRGB(14, 165, 233),
+		CheckOffBg = Color3.fromRGB(7, 37, 62),
+		Accent = Color3.fromRGB(56, 189, 248),
+		Border = Color3.fromRGB(14, 116, 144),
+		Text = Color3.fromRGB(240, 249, 255),
+		Sub = Color3.fromRGB(125, 211, 252),
+		Danger = Color3.fromRGB(185, 28, 28),
+		FarmCol = Color3.fromRGB(13, 148, 136),
+		PvpCol = Color3.fromRGB(2, 132, 199),
+		SafeCol = Color3.fromRGB(217, 119, 6),
 	}
+
+	local function styleLabelSharp(lbl)
+		lbl.TextStrokeColor3 = Color3.fromRGB(2, 16, 30)
+		lbl.TextStrokeTransparency = 0.25
+	end
+
+	local function formatHpCompact(hp)
+		local n = math.floor(math.max(0, hp))
+		if n >= 1000000 then
+			return string.format("%.1fM", n / 1000000)
+		elseif n >= 1000 then
+			return string.format("%.1fk", n / 1000)
+		end
+		return tostring(n)
+	end
+
+	local function shortNameCompact(name, maxLen)
+		maxLen = maxLen or 12
+		if #name <= maxLen then return name end
+		return string.sub(name, 1, maxLen) .. ".."
+	end
+
+	local function isPointInsidePart(pos, part)
+		if not part or not part.Parent or not part:IsA("BasePart") then return false end
+		local ok, localPos = pcall(function() return part.CFrame:PointToObjectSpace(pos) end)
+		if not ok or not localPos then return false end
+		local half = part.Size * 0.5
+		return math.abs(localPos.X) <= half.X
+			and math.abs(localPos.Y) <= half.Y
+			and math.abs(localPos.Z) <= half.Z
+	end
+
+	local function hasSafeZoneAttrOrTag(inst)
+		if not inst then return false end
+		local n = string.lower(inst.Name)
+		if string.find(n, "safezone", 1, true)
+			or string.find(n, "safe_zone", 1, true)
+			or string.find(n, "safe zone", 1, true)
+			or string.find(n, "no_pvp", 1, true)
+			or string.find(n, "nopvp", 1, true)
+			or string.find(n, "sanctuary", 1, true)
+			or string.find(n, "safearea", 1, true)
+			or string.find(n, "safe_area", 1, true)
+		then
+			return true
+		end
+		for _, attrName in ipairs({ "SafeZone", "IsSafeZone", "NoPvP", "Safe" }) do
+			local ok, val = pcall(function() return inst:GetAttribute(attrName) end)
+			if ok and val == true then return true end
+		end
+		return false
+	end
+
+	local function refreshSafeZonePartsCache()
+		local now = os.clock()
+		if (now - lastSafeZoneScanClock) < 2.0 then
+			return safeZonePartsCache
+		end
+		lastSafeZoneScanClock = now
+		table.clear(safeZonePartsCache)
+
+		local function collectFromContainer(container)
+			if not container then return end
+			for _, child in ipairs(container:GetChildren()) do
+				if child:IsA("BasePart") and hasSafeZoneAttrOrTag(child) then
+					table.insert(safeZonePartsCache, child)
+				elseif (child:IsA("Folder") or child:IsA("Model")) then
+					if hasSafeZoneAttrOrTag(child) then
+						for _, desc in ipairs(child:GetDescendants()) do
+							if desc:IsA("BasePart") then
+								table.insert(safeZonePartsCache, desc)
+							end
+						end
+					else
+						collectFromContainer(child)
+					end
+				end
+			end
+		end
+
+		pcall(function()
+			collectFromContainer(workspace)
+		end)
+		return safeZonePartsCache
+	end
+
+	local function isCharacterInSafeZone(char)
+		if not char or not char.Parent then return false end
+		if char:FindFirstChildOfClass("ForceField") ~= nil then
+			return true
+		end
+		local plr = Players:GetPlayerFromCharacter(char)
+		if plr then
+			for _, attrName in ipairs({ "SafeZone", "IsSafeZone", "InSafeZone", "NoPvP" }) do
+				local ok, val = pcall(function() return plr:GetAttribute(attrName) end)
+				if ok and val == true then return true end
+			end
+			local statusVal = plr:FindFirstChild("SafeZone") or plr:FindFirstChild("InSafeZone") or plr:FindFirstChild("NoPvP")
+			if statusVal and statusVal:IsA("BoolValue") and statusVal.Value == true then
+				return true
+			end
+		end
+		local root = char:FindFirstChild("HumanoidRootPart") or char:FindFirstChildWhichIsA("BasePart")
+		if not root then return false end
+		local pos = root.Position
+		local parts = refreshSafeZonePartsCache()
+		for i = #parts, 1, -1 do
+			local part = parts[i]
+			if not part or not part.Parent then
+				table.remove(parts, i)
+			elseif isPointInsidePart(pos, part) then
+				return true
+			end
+		end
+		return false
+	end
+
+	local function isLocalInSafeZone(char, forceRefresh)
+		if not CFG.DisableAimInSafeZone then return false end
+		local now = os.clock()
+		if not forceRefresh and (now - lastSafeZoneCheckClock) < 0.25 then
+			return lastSafeZoneCache
+		end
+		lastSafeZoneCheckClock = now
+		lastSafeZoneCache = isCharacterInSafeZone(char)
+		return lastSafeZoneCache
+	end
 
 	local playerGui = player:WaitForChild("PlayerGui")
 	local hudGui = Instance.new("ScreenGui")
@@ -327,7 +460,7 @@ return (function()
 	fovCircle.Parent = hudGui
 	Instance.new("UICorner", fovCircle).CornerRadius = UDim.new(1, 0)
 	local fovStroke = Instance.new("UIStroke", fovCircle)
-	fovStroke.Color = Color3.fromRGB(45, 212, 191)
+	fovStroke.Color = Color3.fromRGB(34, 211, 238)
 	fovStroke.Thickness = 1.6
 	fovStroke.Transparency = 0.35
 
@@ -377,6 +510,10 @@ return (function()
 
 	local function updateSafeFarmPosition(char, root)
 		if isUnloaded or not CFG.SafeFarmEnabled or CFG.BfMode ~= "FARM" or not char or not root then
+			clearSafeFarmAnchor()
+			return
+		end
+		if isLocalInSafeZone(char, false) then
 			clearSafeFarmAnchor()
 			return
 		end
@@ -453,6 +590,11 @@ return (function()
 			if tracerLine then tracerLine.Visible = false end
 			return
 		end
+		local localChar = player.Character
+		if isLocalInSafeZone(localChar, false) or (CFG.DisableAimInSafeZone and isCharacterInSafeZone(lockedCharacter)) then
+			tracerLine.Visible = false
+			return
+		end
 		local cam = getCamera()
 		if not cam then
 			tracerLine.Visible = false
@@ -461,11 +603,12 @@ return (function()
 		local tPal = TRACER_COLOR_PALETTES[CFG.TracerColorMode] or TRACER_COLOR_PALETTES.CYAN
 		tracerLine.BackgroundColor3 = tPal.Line
 		local part = getAimPart(lockedCharacter)
-		if not part then
+		local worldAnchor = smoothedAimPos or (part and part.Position)
+		if not worldAnchor then
 			tracerLine.Visible = false
 			return
 		end
-		local sPos, onScr = cam:WorldToViewportPoint(part.Position)
+		local sPos, onScr = cam:WorldToViewportPoint(worldAnchor)
 		if not onScr or sPos.Z <= 0 then
 			tracerLine.Visible = false
 			return
@@ -492,27 +635,28 @@ return (function()
 		if not lockMarkerGui then
 			lockMarkerGui = Instance.new("BillboardGui")
 			lockMarkerGui.Name = "LockedTargetIndicator"
-			lockMarkerGui.Size = UDim2.fromOffset(166, 36)
-			lockMarkerGui.StudsOffset = Vector3.new(0, 4.7, 0)
+			lockMarkerGui.Size = UDim2.fromOffset(146, 30)
+			lockMarkerGui.StudsOffset = Vector3.new(0, 4.2, 0)
 			lockMarkerGui.AlwaysOnTop = true
 			lockMarkerGui.Enabled = false
 			lockMarkerGui.Parent = playerGui
 
 			lockMarkerLabel = Instance.new("TextLabel")
 			lockMarkerLabel.Size = UDim2.fromScale(1, 1)
-			lockMarkerLabel.BackgroundColor3 = Color3.fromRGB(8, 47, 73)
-			lockMarkerLabel.BackgroundTransparency = 0.22
+			lockMarkerLabel.BackgroundColor3 = Color3.fromRGB(6, 48, 72)
+			lockMarkerLabel.BackgroundTransparency = 0.20
 			lockMarkerLabel.TextColor3 = Color3.fromRGB(165, 243, 252)
 			lockMarkerLabel.Font = Enum.Font.GothamBold
-			lockMarkerLabel.TextSize = 11.5
+			lockMarkerLabel.TextSize = 10.5
 			lockMarkerLabel.TextWrapped = true
+			styleLabelSharp(lockMarkerLabel)
 			lockMarkerLabel.Parent = lockMarkerGui
 
 			Instance.new("UICorner", lockMarkerLabel).CornerRadius = UDim.new(0, 8)
 			local mkStroke = Instance.new("UIStroke", lockMarkerLabel)
 			mkStroke.Color = Color3.fromRGB(34, 211, 238)
-			mkStroke.Thickness = 1.6
-			mkStroke.Transparency = 0.1
+			mkStroke.Thickness = 1.4
+			mkStroke.Transparency = 0.15
 		end
 	end
 
@@ -523,9 +667,12 @@ return (function()
 			return
 		end
 		ensureLockMarker()
-		local _, _, localRoot = getRig()
+		local localChar, _, localRoot = getRig()
 		local targetPart = getAimPart(lockedCharacter)
-		if not CFG.AimEnabled or not lockedCharacter or not targetPart or not localRoot then
+		if not CFG.AimEnabled or not lockedCharacter or not targetPart or not localRoot
+			or isLocalInSafeZone(localChar, false)
+			or (CFG.DisableAimInSafeZone and isCharacterInSafeZone(lockedCharacter))
+		then
 			if lockMarkerGui then
 				lockMarkerGui.Adornee = nil
 				lockMarkerGui.Enabled = false
@@ -536,12 +683,12 @@ return (function()
 
 		local targetHum = lockedCharacter:FindFirstChildOfClass("Humanoid")
 		local dist = (targetPart.Position - localRoot.Position).Magnitude
-		local hpText = targetHum and string.format("MÁU %d/%d", math.floor(targetHum.Health), math.floor(targetHum.MaxHealth)) or "MỤC TIÊU"
-		local displayName = lockedCharacter.Name
+		local hpText = targetHum and string.format("%s HP", formatHpCompact(targetHum.Health)) or "MỤC TIÊU"
+		local displayName = shortNameCompact(lockedCharacter.Name, 11)
 
 		lockMarkerGui.Adornee = targetPart
 		lockMarkerGui.Enabled = true
-		lockMarkerLabel.Text = string.format("▼ [ĐÃ KHÓA] %s ▼\n%s | %.0fm", displayName, hpText, dist)
+		lockMarkerLabel.Text = string.format("▼ %s ▼\n%s | %.0fm", displayName, hpText, dist)
 		updateTracer2D()
 	end
 
@@ -550,7 +697,17 @@ return (function()
 		if lockedTargetValue and lockedTargetValue.Parent then
 			lockedTargetValue.Value = char
 		end
-		if not char then
+		if char then
+			targetGraceClock = os.clock() + 0.22
+			local part = getAimPart(char)
+			if part then
+				lastValidAimPos = part.Position
+				smoothedAimPos = part.Position
+			end
+		else
+			targetGraceClock = 0
+			lastValidAimPos = nil
+			smoothedAimPos = nil
 			clearSafeFarmAnchor()
 		end
 		updateLockIndicator()
@@ -566,8 +723,43 @@ return (function()
 		return workspace:Raycast(originPos, delta, params) == nil
 	end
 
+	local function isTargetStillValid(char, root, cam)
+		if not char or not isCharacterAlive(char) or not root or not cam then
+			return false, nil
+		end
+		if CFG.DisableAimInSafeZone and (isLocalInSafeZone(player.Character, false) or isCharacterInSafeZone(char)) then
+			return false, nil
+		end
+		local part = getAimPart(char)
+		if not part then
+			return false, nil
+		end
+		local now = os.clock()
+		local maxHoldDist = CFG.MaxAimDistance * 1.3
+		local wDist = (part.Position - root.Position).Magnitude
+		if wDist > maxHoldDist then
+			return false, nil
+		end
+		local clearPath = isClearPath(cam.CFrame.Position, part, char)
+		local sPos, onScr = cam:WorldToViewportPoint(part.Position)
+		local center = Vector2.new(cam.ViewportSize.X * 0.5, cam.ViewportSize.Y * 0.5)
+		local inScreenFov = onScr and sPos.Z > 0 and ((Vector2.new(sPos.X, sPos.Y) - center).Magnitude <= (CFG.FOVRadius * 1.45))
+
+		if clearPath and inScreenFov then
+			targetGraceClock = now + 0.22
+			lastValidAimPos = part.Position
+			return true, part
+		end
+
+		if now <= targetGraceClock then
+			return true, part
+		end
+		return false, nil
+	end
+
 	local function findTarget(useSkip, ignoreFov)
 		local localChar, _, root = getRig()
+		if isLocalInSafeZone(localChar, false) then return nil end
 		local cam = getCamera()
 		if not root or not cam then return nil end
 		local center = Vector2.new(cam.ViewportSize.X * 0.5, cam.ViewportSize.Y * 0.5)
@@ -575,6 +767,7 @@ return (function()
 
 		local function considerCandidate(char)
 			if not char or char == localChar or (useSkip and skippedTargets[char]) then return end
+			if CFG.DisableAimInSafeZone and isCharacterInSafeZone(char) then return end
 			local part = getAimPart(char)
 			if not part then return end
 			local wDist = (part.Position - root.Position).Magnitude
@@ -616,6 +809,24 @@ return (function()
 			end
 		end
 
+		if not best and not ignoreFov then
+			for _, p in ipairs(Players:GetPlayers()) do
+				if CFG.AimPlayers and p ~= player and not isTeammate(p) then
+					considerCandidate(p.Character)
+				end
+			end
+			if CFG.AimNPCs then
+				local f = workspace:FindFirstChild(CFG.EnemiesFolderName)
+				if f then
+					for _, m in ipairs(f:GetChildren()) do
+						if m:IsA("Model") then
+							considerCandidate(m)
+						end
+					end
+				end
+			end
+		end
+
 		return best
 	end
 
@@ -626,6 +837,7 @@ return (function()
 			if p == player or isTeammate(p) then continue end
 			local oChar = p.Character
 			if not isCharacterAlive(oChar) then continue end
+			if CFG.DisableAimInSafeZone and (isLocalInSafeZone(player.Character, false) or isCharacterInSafeZone(oChar)) then continue end
 			local oRoot = oChar:FindFirstChild("HumanoidRootPart")
 			if not oRoot then continue end
 			local dist = (oRoot.Position - root.Position).Magnitude
@@ -656,8 +868,12 @@ return (function()
 			fovCircle.Visible = false
 			return
 		end
+		if isLocalInSafeZone(player.Character, false) then
+			fovCircle.Visible = false
+			return
+		end
 		local vp = cam.ViewportSize
-		local pal = FOV_COLOR_PALETTES[CFG.FOVColorMode] or FOV_COLOR_PALETTES.TEAL
+		local pal = FOV_COLOR_PALETTES[CFG.FOVColorMode] or FOV_COLOR_PALETTES.CYAN
 		fovStroke.Color = pal.Stroke
 		fovCircle.Position = UDim2.fromOffset(vp.X * 0.5, vp.Y * 0.5)
 		fovCircle.Size = UDim2.fromOffset(CFG.FOVRadius * 2, CFG.FOVRadius * 2)
@@ -666,8 +882,16 @@ return (function()
 
 	local function snapAimTowardTarget(root, part, dt, extraBoost)
 		if not root or not part then return end
+		if isLocalInSafeZone(player.Character, false) or (CFG.DisableAimInSafeZone and isCharacterInSafeZone(lockedCharacter)) then
+			return
+		end
 		local cam = getCamera()
 		if not cam then return end
+		local safeDt = math.min(dt, 0.05)
+		local rawPartPos = part.Position or lastValidAimPos
+		if not rawPartPos then return end
+		lastValidAimPos = rawPartPos
+
 		local offMult = AIM_OFFSET_MULTIPLIERS[CFG.AimOffsetMode]
 		if offMult == nil then offMult = 1.0 end
 		local rOff = ((isRunningCombo or isExecutingSkill) and CFG.BurstAimOffset or CFG.AimOffsetStuds) * offMult
@@ -678,25 +902,41 @@ return (function()
 			else
 				aimOffset = Vector3.zero
 			end
-			nextOffsetClock = now + ((isRunningCombo or isExecutingSkill) and 0.07 or 0.16)
+			nextOffsetClock = now + ((isRunningCombo or isExecutingSkill) and 0.08 or 0.18)
 		end
-		delayedVel = delayedVel:Lerp(part.AssemblyLinearVelocity, (isRunningCombo or isExecutingSkill) and 0.65 or 0.32)
+
+		local velAlpha = 1 - math.exp(-18 * safeDt)
+		delayedVel = delayedVel:Lerp(part.AssemblyLinearVelocity, velAlpha)
 		local leadMult = LEAD_MODE_MULTIPLIERS[CFG.LeadMode]
 		if leadMult == nil then leadMult = 1.0 end
-		local lead = math.clamp((part.Position - cam.CFrame.Position).Magnitude / math.max(CFG.ProjectileSpeed, 1), 0, CFG.MaxLeadClamp) * leadMult
-		local pt = part.Position + (delayedVel * lead) + aimOffset
+		local lead = math.clamp((rawPartPos - cam.CFrame.Position).Magnitude / math.max(CFG.ProjectileSpeed, 1), 0, CFG.MaxLeadClamp) * leadMult
+		local rawPoint = rawPartPos + (delayedVel * lead) + aimOffset
+
+		if not smoothedAimPos then
+			smoothedAimPos = rawPoint
+		else
+			local posTrackAlpha = 1 - math.exp(-28 * safeDt)
+			smoothedAimPos = smoothedAimPos:Lerp(rawPoint, posTrackAlpha)
+		end
+
+		local pt = smoothedAimPos
 		local smoothMult = AIM_SMOOTH_MULTIPLIERS[CFG.AimSmoothMode] or 1.0
 		local boost = extraBoost or 1.0
 		local turnSpeed = ((isRunningCombo or isExecutingSkill) and CFG.BurstTurnSpeed or CFG.BaseTurnSpeed) * smoothMult * boost
-		local alpha = 1 - math.exp(-turnSpeed * math.min(dt, 0.05))
+		local alpha = 1 - math.exp(-turnSpeed * safeDt)
 		if CFG.LockCharacterFacing then
 			local lp = CFG.VerticalCharacterAim and pt or Vector3.new(pt.X, root.Position.Y, pt.Z)
-			if (lp - root.Position).Magnitude > 0.06 then root.CFrame = root.CFrame:Lerp(CFrame.lookAt(root.Position, lp), alpha) end
+			if (lp - root.Position).Magnitude > 0.06 then
+				root.CFrame = root.CFrame:Lerp(CFrame.lookAt(root.Position, lp), alpha)
+			end
 		end
-		if CFG.LockCamera then cam.CFrame = cam.CFrame:Lerp(CFrame.lookAt(cam.CFrame.Position, pt), alpha * 0.95) end
+		if CFG.LockCamera then
+			cam.CFrame = cam.CFrame:Lerp(CFrame.lookAt(cam.CFrame.Position, pt), alpha * 0.95)
+		end
 	end
 
 	local function ensureSkillAimTarget()
+		if isLocalInSafeZone(player.Character, false) then return nil end
 		if not CFG.FullSkillAimAllTools then return getAimPart(lockedCharacter) end
 		if not CFG.AimEnabled and CFG.AutoEnableAimOnCombo then
 			CFG.AimEnabled = true
@@ -710,6 +950,7 @@ return (function()
 
 	local function tryAutoFireLocked(char, root, targetPart)
 		if isUnloaded or not CFG.AutoFireEnabled or isRunningCombo then return end
+		if isLocalInSafeZone(char, false) or (CFG.DisableAimInSafeZone and isCharacterInSafeZone(lockedCharacter)) then return end
 		if not char or not root or not targetPart then return end
 		local dist = (targetPart.Position - root.Position).Magnitude
 		if dist > CFG.MaxAimDistance then return end
@@ -811,7 +1052,7 @@ return (function()
 	local function updateESP()
 		local localChar, _, root = getRig()
 		local seen = {}
-		local pal = ESP_COLOR_PALETTES[CFG.ESPColorMode] or ESP_COLOR_PALETTES.TEAL
+		local pal = ESP_COLOR_PALETTES[CFG.ESPColorMode] or ESP_COLOR_PALETTES.OCEAN
 		if not isUnloaded and CFG.ESPEnabled and root then
 			local list = {}
 			if CFG.IncludePlayers then
@@ -843,22 +1084,51 @@ return (function()
 					local e = espEntries[it.m]
 					if not e then
 						local bb = Instance.new("BillboardGui", playerGui)
-						bb.Adornee, bb.Size, bb.StudsOffset, bb.AlwaysOnTop = it.r, UDim2.fromOffset(150, 44), Vector3.new(0, 3.2, 0), true
+						bb.Adornee = it.r
+						bb.Size = UDim2.fromOffset(112, 26)
+						bb.StudsOffset = Vector3.new(0, 2.7, 0)
+						bb.AlwaysOnTop = true
+						bb.MaxDistance = CFG.MaxESPDistance
 						local lbl = Instance.new("TextLabel", bb)
-						lbl.Size, lbl.BackgroundColor3, lbl.BackgroundTransparency = UDim2.fromScale(1, 1), THEME.PanelBg, 0.55
-						lbl.TextColor3, lbl.Font, lbl.TextSize, lbl.TextWrapped = pal.Text, Enum.Font.GothamBold, 11, true
+						lbl.Size, lbl.BackgroundColor3, lbl.BackgroundTransparency = UDim2.fromScale(1, 1), Color3.fromRGB(4, 24, 42), 0.25
+						lbl.TextColor3, lbl.Font, lbl.TextSize, lbl.TextWrapped = pal.Text, Enum.Font.GothamBold, 9.5, true
+						styleLabelSharp(lbl)
+						Instance.new("UICorner", lbl).CornerRadius = UDim.new(0, 7)
+						local lStroke = Instance.new("UIStroke", lbl)
+						lStroke.Thickness = 1
+						lStroke.Transparency = 0.2
 						local hl = Instance.new("Highlight", it.m)
-						hl.Adornee, hl.FillTransparency, hl.OutlineTransparency = it.m, 0.82, 0.15
-						e = { bb = bb, lbl = lbl, hl = hl }; espEntries[it.m] = e
+						hl.Adornee, hl.FillTransparency, hl.OutlineTransparency = it.m, 0.85, 0.22
+						e = {
+							bb = bb, lbl = lbl, lStroke = lStroke, hl = hl,
+							lastHp = -1, lastDist = -10, lastLocked = nil, lastColorMode = nil
+						}
+						espEntries[it.m] = e
 					end
+					if e.bb.Adornee ~= it.r then
+						e.bb.Adornee = it.r
+					end
+					e.bb.MaxDistance = CFG.MaxESPDistance
 					e.bb.Enabled = CFG.ShowESPText
-					if CFG.ShowESPText then
-						e.lbl.TextColor3 = isLocked and pal.Locked or pal.Text
-						e.lbl.Text = string.format("%s%s\nMÁU: %d/%d | %.0fm", it.n, isLocked and " [ĐÃ KHÓA]" or "", math.floor(it.h.Health), math.floor(it.h.MaxHealth), d)
+					local hpRounded = math.floor(it.h.Health)
+					local distRounded = math.floor(d)
+					local stateChanged = (e.lastLocked ~= isLocked) or (e.lastColorMode ~= CFG.ESPColorMode)
+					local infoChanged = stateChanged or (math.abs(hpRounded - e.lastHp) >= 1) or (math.abs(distRounded - e.lastDist) >= 2)
+					if CFG.ShowESPText and infoChanged then
+						local activeCol = isLocked and pal.Locked or pal.Text
+						e.lbl.TextColor3 = activeCol
+						if e.lStroke then e.lStroke.Color = isLocked and pal.Locked or pal.Normal end
+						e.lbl.Text = string.format("%s%s\n%s HP | %.0fm", shortNameCompact(it.n, 11), isLocked and " *" or "", formatHpCompact(hpRounded), distRounded)
+						e.lastHp = hpRounded
+						e.lastDist = distRounded
+						e.lastLocked = isLocked
+						e.lastColorMode = CFG.ESPColorMode
 					end
 					e.hl.Enabled = CFG.ShowHighlight
-					e.hl.FillColor = isLocked and pal.Locked or pal.Normal
-					e.hl.OutlineColor = isLocked and pal.Locked or pal.Normal
+					if stateChanged then
+						e.hl.FillColor = isLocked and pal.Locked or pal.Normal
+						e.hl.OutlineColor = isLocked and pal.Locked or pal.Normal
+					end
 				end
 			end
 		end
@@ -874,16 +1144,17 @@ return (function()
 	local bubbleBtn = Instance.new("TextButton")
 	bubbleBtn.Size = UDim2.fromOffset(56, 56)
 	bubbleBtn.Position = savedBubblePos
-	bubbleBtn.BackgroundColor3 = Color3.fromRGB(6, 95, 110)
-	bubbleBtn.BackgroundTransparency = 0.36
+	bubbleBtn.BackgroundColor3 = Color3.fromRGB(7, 54, 92)
+	bubbleBtn.BackgroundTransparency = 0.12
 	bubbleBtn.TextColor3 = THEME.Text
 	bubbleBtn.Font = Enum.Font.GothamBold
 	bubbleBtn.TextSize = 12
 	bubbleBtn.Text = "MỞ"
+	styleLabelSharp(bubbleBtn)
 	bubbleBtn.Parent = hudGui
 	Instance.new("UICorner", bubbleBtn).CornerRadius = UDim.new(1, 0)
 	local bStroke = Instance.new("UIStroke", bubbleBtn)
-	bStroke.Color = THEME.Stroke; bStroke.Thickness = 1.6; bStroke.Transparency = 0.25
+	bStroke.Color = THEME.Accent; bStroke.Thickness = 1.8; bStroke.Transparency = 0.15
 
 	local function clampBubble(pos)
 		local cam = getCamera()
@@ -900,304 +1171,373 @@ return (function()
 		bubbleBtn.Position = savedBubblePos
 	end
 
-	local numRows = 50
-	local rightPanel = Instance.new("ScrollingFrame")
-	rightPanel.Name = "RightControlPanel"
-	rightPanel.AutomaticCanvasSize = Enum.AutomaticSize.None
-	rightPanel.ScrollBarThickness = 4
-	rightPanel.ScrollBarImageColor3 = THEME.Stroke
-	rightPanel.ScrollingDirection = Enum.ScrollingDirection.Y
-	rightPanel.ElasticBehavior = Enum.ElasticBehavior.WhenScrollable
-	rightPanel.BackgroundColor3 = THEME.PanelBg
-	rightPanel.BackgroundTransparency = THEME.PanelTrans
-	rightPanel.BorderSizePixel = 0
-	rightPanel.Visible = isExpanded
-	rightPanel.Parent = hudGui
-	Instance.new("UICorner", rightPanel).CornerRadius = UDim.new(0, 14)
-	local pStroke = Instance.new("UIStroke", rightPanel)
-	pStroke.Color = THEME.Stroke; pStroke.Thickness = 1.4; pStroke.Transparency = 0.35
+	local mainHub = Instance.new("Frame")
+	mainHub.Name = "OceanTwoColumnHub"
+	mainHub.BackgroundColor3 = THEME.BgDark
+	mainHub.BackgroundTransparency = 0.12
+	mainHub.BorderSizePixel = 0
+	mainHub.Visible = isExpanded
+	mainHub.Parent = hudGui
+	Instance.new("UICorner", mainHub).CornerRadius = UDim.new(0, 12)
+	local hubStroke = Instance.new("UIStroke", mainHub)
+	hubStroke.Color = THEME.Border; hubStroke.Thickness = 1.6; hubStroke.Transparency = 0.15
 
-	local titleLbl = Instance.new("TextLabel")
-	titleLbl.LayoutOrder = 1
-	titleLbl.BackgroundColor3 = THEME.HeaderBg
-	titleLbl.BackgroundTransparency = THEME.HeaderTrans
-	titleLbl.TextColor3 = THEME.Text
-	titleLbl.Font = Enum.Font.GothamBold
-	titleLbl.Text = HUB_TITLE
-	titleLbl.Parent = rightPanel
-	Instance.new("UICorner", titleLbl).CornerRadius = UDim.new(0, 9)
+	local topBar = Instance.new("Frame")
+	topBar.Name = "TopBar"
+	topBar.Size = UDim2.new(1, 0, 0, 30)
+	topBar.BackgroundColor3 = THEME.HeaderBg
+	topBar.BackgroundTransparency = 0.1
+	topBar.BorderSizePixel = 0
+	topBar.Parent = mainHub
+	Instance.new("UICorner", topBar).CornerRadius = UDim.new(0, 12)
 
-	local layout = Instance.new("UIListLayout", rightPanel)
-	layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
-	layout.SortOrder = Enum.SortOrder.LayoutOrder
+	local topTitle = Instance.new("TextLabel")
+	topTitle.Size = UDim2.new(1, -76, 1, 0)
+	topTitle.Position = UDim2.fromOffset(12, 0)
+	topTitle.BackgroundTransparency = 1
+	topTitle.TextXAlignment = Enum.TextXAlignment.Left
+	topTitle.TextColor3 = THEME.Accent
+	topTitle.Font = Enum.Font.GothamBold
+	topTitle.TextSize = 12.5
+	topTitle.Text = HUB_TITLE
+	styleLabelSharp(topTitle)
+	topTitle.Parent = topBar
 
-	local pad = Instance.new("UIPadding", rightPanel)
+	local minimizeBtn = Instance.new("TextButton")
+	minimizeBtn.Size = UDim2.fromOffset(58, 22)
+	minimizeBtn.Position = UDim2.new(1, -66, 0.5, -11)
+	minimizeBtn.BackgroundColor3 = THEME.TabActiveBg
+	minimizeBtn.BackgroundTransparency = 0.15
+	minimizeBtn.TextColor3 = THEME.Text
+	minimizeBtn.Font = Enum.Font.GothamBold
+	minimizeBtn.TextSize = 11
+	minimizeBtn.Text = "THU GỌN"
+	styleLabelSharp(minimizeBtn)
+	minimizeBtn.Parent = topBar
+	Instance.new("UICorner", minimizeBtn).CornerRadius = UDim.new(0, 7)
 
-	local order, buttons = 2, {}
-	local function addBtn(id, text, cb)
-		local b = Instance.new("TextButton")
-		b.Name = id; b.LayoutOrder = order; order += 1
-		b.BackgroundColor3 = THEME.BtnOffBg; b.BackgroundTransparency = THEME.BtnOffTrans
-		b.TextColor3 = THEME.Text; b.Font = Enum.Font.GothamBold; b.Text = text
-		b.Parent = rightPanel
-		Instance.new("UICorner", b).CornerRadius = UDim.new(0, 9)
-		trackConn(b.MouseButton1Click:Connect(cb))
-		buttons[id] = b
-		return b
+	local statusStrip = Instance.new("TextLabel")
+	statusStrip.Name = "StatusStrip"
+	statusStrip.Size = UDim2.new(1, -16, 0, 20)
+	statusStrip.Position = UDim2.fromOffset(8, 33)
+	statusStrip.BackgroundColor3 = Color3.fromRGB(6, 38, 65)
+	statusStrip.BackgroundTransparency = 0.18
+	statusStrip.TextColor3 = THEME.Sub
+	statusStrip.Font = Enum.Font.GothamBold
+	statusStrip.TextSize = 10.5
+	statusStrip.TextXAlignment = Enum.TextXAlignment.Left
+	statusStrip.Text = "  PVP | AIM: TẮT | NGOÀI VÙNG AN TOÀN"
+	styleLabelSharp(statusStrip)
+	statusStrip.Parent = mainHub
+	Instance.new("UICorner", statusStrip).CornerRadius = UDim.new(0, 6)
+	local statusStroke = Instance.new("UIStroke", statusStrip)
+	statusStroke.Color = THEME.Border; statusStroke.Thickness = 1; statusStroke.Transparency = 0.45
+
+	local function refreshStatusStrip()
+		if isUnloaded or not statusStrip then return end
+		local c = player.Character
+		local inSafe = CFG.DisableAimInSafeZone and isLocalInSafeZone(c, false)
+		local modeTxt = BF_MODE_LABELS[CFG.BfMode] or CFG.BfMode
+		local aimTxt = CFG.AimEnabled and "BẬT" or "TẮT"
+		local safeTxt = inSafe and "TRONG VÙNG AN TOÀN (NGẮT AIM)" or "NGOÀI VÙNG AN TOÀN"
+		local lockTxt = (not inSafe and lockedCharacter) and (" | KHÓA: " .. shortNameCompact(lockedCharacter.Name, 9)) or ""
+		local sig = string.format("%s|%s|%s|%s", modeTxt, aimTxt, safeTxt, lockTxt)
+		if sig == lastStatusSignature then return end
+		lastStatusSignature = sig
+
+		statusStrip.Text = string.format("  %s | AIM: %s | %s%s", modeTxt, aimTxt, safeTxt, lockTxt)
+		if inSafe then
+			statusStrip.TextColor3 = Color3.fromRGB(253, 224, 71)
+			statusStroke.Color = THEME.SafeCol
+		elseif CFG.AimEnabled then
+			statusStrip.TextColor3 = THEME.Text
+			statusStroke.Color = THEME.Accent
+		else
+			statusStrip.TextColor3 = THEME.Sub
+			statusStroke.Color = THEME.Border
+		end
 	end
 
-	local fovRow = Instance.new("Frame")
-	fovRow.LayoutOrder = order; order += 1
-	fovRow.BackgroundTransparency = 1
-	fovRow.Parent = rightPanel
+	local leftCol = Instance.new("Frame")
+	leftCol.Name = "LeftNavColumn"
+	leftCol.Position = UDim2.fromOffset(8, 58)
+	leftCol.BackgroundColor3 = Color3.fromRGB(5, 30, 51)
+	leftCol.BackgroundTransparency = 0.2
+	leftCol.BorderSizePixel = 0
+	leftCol.Parent = mainHub
+	Instance.new("UICorner", leftCol).CornerRadius = UDim.new(0, 10)
+	local leftStroke = Instance.new("UIStroke", leftCol)
+	leftStroke.Color = THEME.Border; leftStroke.Thickness = 1; leftStroke.Transparency = 0.35
 
-	local function makeFovBtn(name, xScale, label, delta)
-		local f = Instance.new("TextButton")
-		f.Name = name; f.Size = UDim2.new(0.48, 0, 1, 0); f.Position = UDim2.fromScale(xScale, 0)
-		f.BackgroundColor3 = THEME.BtnOffBg; f.BackgroundTransparency = THEME.BtnOffTrans
-		f.TextColor3 = THEME.Sub; f.Font = Enum.Font.GothamBold; f.Text = label
-		f.Parent = fovRow
-		Instance.new("UICorner", f).CornerRadius = UDim.new(0, 9)
-		trackConn(f.MouseButton1Click:Connect(function()
-			CFG.FOVRadius = math.clamp(CFG.FOVRadius + delta, CFG.MinFOVRadius, CFG.MaxFOVRadius)
-			updateFOV()
-		end))
-		return f
+	local searchBox = Instance.new("TextBox")
+	searchBox.Name = "SearchBox"
+	searchBox.Size = UDim2.new(1, -12, 0, 26)
+	searchBox.Position = UDim2.fromOffset(6, 6)
+	searchBox.BackgroundColor3 = THEME.InputBoxBg
+	searchBox.BackgroundTransparency = 0.12
+	searchBox.TextColor3 = THEME.Text
+	searchBox.PlaceholderColor3 = THEME.Sub
+	searchBox.PlaceholderText = "🔍 Tìm chức năng..."
+	searchBox.Font = Enum.Font.GothamBold
+	searchBox.TextSize = 11
+	searchBox.TextXAlignment = Enum.TextXAlignment.Left
+	searchBox.ClearTextOnFocus = false
+	searchBox.Text = ""
+	searchBox.Parent = leftCol
+	Instance.new("UICorner", searchBox).CornerRadius = UDim.new(0, 7)
+	local sPad = Instance.new("UIPadding", searchBox)
+	sPad.PaddingLeft = UDim.new(0, 7); sPad.PaddingRight = UDim.new(0, 7)
+
+	local tabScroll = Instance.new("ScrollingFrame")
+	tabScroll.Name = "TabList"
+	tabScroll.Position = UDim2.fromOffset(6, 38)
+	tabScroll.Size = UDim2.new(1, -12, 1, -44)
+	tabScroll.BackgroundTransparency = 1
+	tabScroll.BorderSizePixel = 0
+	tabScroll.ScrollBarThickness = 3
+	tabScroll.ScrollBarImageColor3 = THEME.Accent
+	tabScroll.CanvasSize = UDim2.fromOffset(0, 0)
+	tabScroll.Parent = leftCol
+
+	local tabLayout = Instance.new("UIListLayout", tabScroll)
+	tabLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	tabLayout.Padding = UDim.new(0, 4)
+
+	local rightCol = Instance.new("ScrollingFrame")
+	rightCol.Name = "RightContentColumn"
+	rightCol.Position = UDim2.fromOffset(146, 58)
+	rightCol.BackgroundColor3 = Color3.fromRGB(5, 30, 51)
+	rightCol.BackgroundTransparency = 0.22
+	rightCol.BorderSizePixel = 0
+	rightCol.ScrollBarThickness = 4
+	rightCol.ScrollBarImageColor3 = THEME.Accent
+	rightCol.CanvasSize = UDim2.fromOffset(0, 0)
+	rightCol.Parent = mainHub
+	Instance.new("UICorner", rightCol).CornerRadius = UDim.new(0, 10)
+	local rightStroke = Instance.new("UIStroke", rightCol)
+	rightStroke.Color = THEME.Border; rightStroke.Thickness = 1; rightStroke.Transparency = 0.35
+
+	local rightLayout = Instance.new("UIListLayout", rightCol)
+	rightLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	rightLayout.Padding = UDim.new(0, 6)
+
+	local rightPad = Instance.new("UIPadding", rightCol)
+	rightPad.PaddingTop = UDim.new(0, 7)
+	rightPad.PaddingBottom = UDim.new(0, 8)
+	rightPad.PaddingLeft = UDim.new(0, 8)
+	rightPad.PaddingRight = UDim.new(0, 8)
+
+	local TABS = {
+		{ id = "FARM", title = "Cày & BF" },
+		{ id = "AIM", title = "Nhắm & Combo" },
+		{ id = "ESP", title = "ESP & Tia" },
+		{ id = "MOVE", title = "Di Chuyển" },
+		{ id = "SYS", title = "Hệ Thống" },
+	}
+
+	local tabButtons = {}
+	local rightRowOrder = 1
+
+	local function clearRightContent()
+		for _, child in ipairs(rightCol:GetChildren()) do
+			if not child:IsA("UIListLayout") and not child:IsA("UIPadding") then
+				child:Destroy()
+			end
+		end
+		rightRowOrder = 1
 	end
-	local fovMinus = makeFovBtn("FovMinus", 0, "FOV -", -CFG.FOVStep)
-	local fovPlus = makeFovBtn("FovPlus", 0.52, "FOV +", CFG.FOVStep)
 
-	local function applyCompactLayout()
-		if isUnloaded or not rightPanel then return end
+	local function addSectionHeader(text)
+		local lbl = Instance.new("TextLabel")
+		lbl.LayoutOrder = rightRowOrder; rightRowOrder += 1
+		lbl.Size = UDim2.new(1, 0, 0, 22)
+		lbl.BackgroundColor3 = THEME.HeaderBg
+		lbl.BackgroundTransparency = 0.25
+		lbl.TextColor3 = THEME.Sub
+		lbl.Font = Enum.Font.GothamBold
+		lbl.TextSize = 11.5
+		lbl.Text = "  " .. text
+		lbl.TextXAlignment = Enum.TextXAlignment.Left
+		styleLabelSharp(lbl)
+		lbl.Parent = rightCol
+		Instance.new("UICorner", lbl).CornerRadius = UDim.new(0, 7)
+	end
+
+	local function addNumberRow(labelText, valueText, onStep)
+		local row = Instance.new("Frame")
+		row.LayoutOrder = rightRowOrder; rightRowOrder += 1
+		row.Size = UDim2.new(1, 0, 0, 32)
+		row.BackgroundColor3 = THEME.BgCard
+		row.BackgroundTransparency = 0.15
+		row.BorderSizePixel = 0
+		row.Parent = rightCol
+		Instance.new("UICorner", row).CornerRadius = UDim.new(0, 8)
+		local st = Instance.new("UIStroke", row)
+		st.Color = THEME.Border; st.Thickness = 1; st.Transparency = 0.55
+
+		local lbl = Instance.new("TextLabel")
+		lbl.Size = UDim2.new(1, -108, 1, 0)
+		lbl.Position = UDim2.fromOffset(10, 0)
+		lbl.BackgroundTransparency = 1
+		lbl.TextXAlignment = Enum.TextXAlignment.Left
+		lbl.TextColor3 = THEME.Text
+		lbl.Font = Enum.Font.GothamBold
+		lbl.TextSize = 11.5
+		lbl.Text = labelText
+		styleLabelSharp(lbl)
+		lbl.Parent = row
+
+		local boxBtn = Instance.new("TextButton")
+		boxBtn.Size = UDim2.fromOffset(90, 24)
+		boxBtn.Position = UDim2.new(1, -98, 0.5, -12)
+		boxBtn.BackgroundColor3 = THEME.InputBoxBg
+		boxBtn.BackgroundTransparency = 0.1
+		boxBtn.TextColor3 = THEME.Accent
+		boxBtn.Font = Enum.Font.GothamBold
+		boxBtn.TextSize = 11.5
+		boxBtn.Text = tostring(valueText)
+		styleLabelSharp(boxBtn)
+		boxBtn.Parent = row
+		Instance.new("UICorner", boxBtn).CornerRadius = UDim.new(0, 6)
+		local bSt = Instance.new("UIStroke", boxBtn)
+		bSt.Color = THEME.Accent; bSt.Thickness = 1; bSt.Transparency = 0.45
+		trackConn(boxBtn.MouseButton1Click:Connect(onStep))
+	end
+
+	local function addCycleRow(labelText, currentValText, badgeColor, onCycle)
+		local row = Instance.new("TextButton")
+		row.LayoutOrder = rightRowOrder; rightRowOrder += 1
+		row.Size = UDim2.new(1, 0, 0, 32)
+		row.BackgroundColor3 = THEME.BgCard
+		row.BackgroundTransparency = 0.15
+		row.Text = ""
+		row.AutoButtonColor = false
+		row.Parent = rightCol
+		Instance.new("UICorner", row).CornerRadius = UDim.new(0, 8)
+		local st = Instance.new("UIStroke", row)
+		st.Color = THEME.Border; st.Thickness = 1; st.Transparency = 0.55
+
+		local lbl = Instance.new("TextLabel")
+		lbl.Size = UDim2.new(1, -126, 1, 0)
+		lbl.Position = UDim2.fromOffset(10, 0)
+		lbl.BackgroundTransparency = 1
+		lbl.TextXAlignment = Enum.TextXAlignment.Left
+		lbl.TextColor3 = THEME.Text
+		lbl.Font = Enum.Font.GothamBold
+		lbl.TextSize = 11.5
+		lbl.Text = labelText
+		styleLabelSharp(lbl)
+		lbl.Parent = row
+
+		local valLbl = Instance.new("TextLabel")
+		valLbl.Size = UDim2.fromOffset(92, 22)
+		valLbl.Position = UDim2.new(1, -118, 0.5, -11)
+		valLbl.BackgroundColor3 = badgeColor or THEME.TabActiveBg
+		valLbl.BackgroundTransparency = 0.2
+		valLbl.TextColor3 = THEME.Text
+		valLbl.Font = Enum.Font.GothamBold
+		valLbl.TextSize = 10.5
+		valLbl.Text = tostring(currentValText)
+		styleLabelSharp(valLbl)
+		valLbl.Parent = row
+		Instance.new("UICorner", valLbl).CornerRadius = UDim.new(0, 6)
+
+		local arrowLbl = Instance.new("TextLabel")
+		arrowLbl.Size = UDim2.fromOffset(18, 22)
+		arrowLbl.Position = UDim2.new(1, -22, 0.5, -11)
+		arrowLbl.BackgroundTransparency = 1
+		arrowLbl.TextColor3 = THEME.Accent
+		arrowLbl.Font = Enum.Font.GothamBold
+		arrowLbl.TextSize = 13
+		arrowLbl.Text = ">"
+		styleLabelSharp(arrowLbl)
+		arrowLbl.Parent = row
+
+		trackConn(row.MouseButton1Click:Connect(onCycle))
+	end
+
+	local function addCheckRow(labelText, isChecked, onToggle, accentOverride)
+		local row = Instance.new("TextButton")
+		row.LayoutOrder = rightRowOrder; rightRowOrder += 1
+		row.Size = UDim2.new(1, 0, 0, 32)
+		row.BackgroundColor3 = isChecked and THEME.BgCardHover or THEME.BgCard
+		row.BackgroundTransparency = 0.15
+		row.Text = ""
+		row.AutoButtonColor = false
+		row.Parent = rightCol
+		Instance.new("UICorner", row).CornerRadius = UDim.new(0, 8)
+		local st = Instance.new("UIStroke", row)
+		st.Color = isChecked and (accentOverride or THEME.Accent) or THEME.Border
+		st.Thickness = 1
+		st.Transparency = isChecked and 0.25 or 0.55
+
+		local lbl = Instance.new("TextLabel")
+		lbl.Size = UDim2.new(1, -46, 1, 0)
+		lbl.Position = UDim2.fromOffset(10, 0)
+		lbl.BackgroundTransparency = 1
+		lbl.TextXAlignment = Enum.TextXAlignment.Left
+		lbl.TextColor3 = THEME.Text
+		lbl.Font = Enum.Font.GothamBold
+		lbl.TextSize = 11.5
+		lbl.Text = labelText
+		styleLabelSharp(lbl)
+		lbl.Parent = row
+
+		local box = Instance.new("Frame")
+		box.Size = UDim2.fromOffset(22, 22)
+		box.Position = UDim2.new(1, -32, 0.5, -11)
+		box.BackgroundColor3 = isChecked and (accentOverride or THEME.CheckOnBg) or THEME.CheckOffBg
+		box.BackgroundTransparency = 0.1
+		box.Parent = row
+		Instance.new("UICorner", box).CornerRadius = UDim.new(0, 5)
+		local boxSt = Instance.new("UIStroke", box)
+		boxSt.Color = isChecked and THEME.Text or THEME.Accent
+		boxSt.Thickness = 1.3
+		boxSt.Transparency = 0.2
+
+		local tick = Instance.new("TextLabel")
+		tick.Size = UDim2.fromScale(1, 1)
+		tick.BackgroundTransparency = 1
+		tick.TextColor3 = THEME.Text
+		tick.Font = Enum.Font.GothamBold
+		tick.TextSize = 13
+		tick.Text = isChecked and "✓" or ""
+		styleLabelSharp(tick)
+		tick.Parent = box
+
+		trackConn(row.MouseButton1Click:Connect(onToggle))
+	end
+
+	local function updateFOV()
+		if isUnloaded or not hudGui or not fovCircle then return end
 		local cam = getCamera()
-		local compact = CFG.CompactMode
-		local panelWidth = compact and 160 or 186
-		local headerH = compact and 20 or 24
-		local rowH = compact and 17.5 or 21
-		local gap = compact and 1.5 or 2.5
-		local padTop = compact and 5 or 6
-		local padBottom = compact and 6 or 8
-		local padSide = compact and 6 or 8
-		local btnTextSize = compact and 10.5 or 11.5
-		local titleTextSize = compact and 11.5 or 13
-
-		pad.PaddingTop = UDim.new(0, padTop)
-		pad.PaddingBottom = UDim.new(0, padBottom)
-		pad.PaddingLeft = UDim.new(0, padSide)
-		pad.PaddingRight = UDim.new(0, padSide)
-		layout.Padding = UDim.new(0, gap)
-
-		titleLbl.Size = UDim2.new(1, 0, 0, headerH)
-		titleLbl.TextSize = titleTextSize
-
-		for _, b in pairs(buttons) do
-			b.Size = UDim2.new(1, 0, 0, rowH)
-			b.TextSize = btnTextSize
+		if not cam then
+			fovCircle.Visible = false
+			return
 		end
-
-		fovRow.Size = UDim2.new(1, 0, 0, rowH)
-		fovMinus.TextSize = btnTextSize
-		fovPlus.TextSize = btnTextSize
-
-		local fullContentHeight = padTop + padBottom + headerH + (numRows * rowH) + (numRows * gap)
-		local vpY = cam and cam.ViewportSize.Y or 720
-		local topY = 56
-		local maxHeight = math.max(160, vpY - topY - 14)
-		local visibleHeight = math.min(fullContentHeight, maxHeight)
-
-		rightPanel.Position = UDim2.new(1, -(panelWidth + 12), 0, topY)
-		rightPanel.Size = UDim2.fromOffset(panelWidth, visibleHeight)
-		rightPanel.CanvasSize = UDim2.fromOffset(0, fullContentHeight)
+		if isLocalInSafeZone(player.Character, false) then
+			fovCircle.Visible = false
+			return
+		end
+		local vp = cam.ViewportSize
+		local pal = FOV_COLOR_PALETTES[CFG.FOVColorMode] or FOV_COLOR_PALETTES.CYAN
+		fovStroke.Color = pal.Stroke
+		fovCircle.Position = UDim2.fromOffset(vp.X * 0.5, vp.Y * 0.5)
+		fovCircle.Size = UDim2.fromOffset(CFG.FOVRadius * 2, CFG.FOVRadius * 2)
+		fovCircle.Visible = CFG.AimEnabled and CFG.ShowFOVCircle
 	end
 
-	local function refreshUI()
-		if isUnloaded then return end
-		local function toggleStyle(btn, active, prefix)
-			if not btn then return end
-			btn.Text = string.format("%s: %s", prefix, active and "BẬT" or "TẮT")
-			btn.BackgroundColor3 = active and THEME.BtnOnBg or THEME.BtnOffBg
-			btn.BackgroundTransparency = active and THEME.BtnOnTrans or THEME.BtnOffTrans
-		end
-		if buttons.BfMode then
-			local modeLbl = BF_MODE_LABELS[CFG.BfMode] or CFG.BfMode
-			buttons.BfMode.Text = "Chế Độ BF: " .. modeLbl
-			buttons.BfMode.BackgroundColor3 = (CFG.BfMode == "FARM") and THEME.FarmBg or THEME.PvpBg
-			buttons.BfMode.BackgroundTransparency = 0.28
-		end
-		if buttons.SafeFarmDist then
-			buttons.SafeFarmDist.Text = string.format("Lùi Né: %dm", CFG.SafeFarmBackOffset)
-			buttons.SafeFarmDist.BackgroundColor3 = THEME.RangeBg
-			buttons.SafeFarmDist.BackgroundTransparency = 0.32
-		end
-		if buttons.Preset then
-			local pLbl = PRESET_LABELS[CFG.ActivePreset] or CFG.ActivePreset
-			buttons.Preset.Text = "Cấu Hình: " .. pLbl
-			if CFG.ActivePreset == "CLOSE" then
-				buttons.Preset.BackgroundColor3 = THEME.CloseBg
-			elseif CFG.ActivePreset == "MID" then
-				buttons.Preset.BackgroundColor3 = THEME.MidBg
-			else
-				buttons.Preset.BackgroundColor3 = THEME.FarBg
-			end
-			buttons.Preset.BackgroundTransparency = 0.34
-		end
-		if buttons.EnemiesFolder then
-			local exists = (workspace:FindFirstChild(CFG.EnemiesFolderName) ~= nil)
-			buttons.EnemiesFolder.Text = string.format("Thư Mục: %s%s", CFG.EnemiesFolderName, exists and "" or "?")
-			buttons.EnemiesFolder.BackgroundColor3 = exists and THEME.FolderBg or THEME.BtnOffBg
-			buttons.EnemiesFolder.BackgroundTransparency = exists and 0.32 or THEME.BtnOffTrans
-		end
-		if buttons.EspRange then
-			buttons.EspRange.Text = string.format("Tầm ESP: %dm", CFG.MaxESPDistance)
-			buttons.EspRange.BackgroundColor3 = THEME.RangeBg
-			buttons.EspRange.BackgroundTransparency = 0.32
-		end
-		if buttons.EspColor then
-			local pal = ESP_COLOR_PALETTES[CFG.ESPColorMode] or ESP_COLOR_PALETTES.TEAL
-			local cLbl = ESP_COLOR_LABELS[CFG.ESPColorMode] or CFG.ESPColorMode
-			buttons.EspColor.Text = "Màu ESP: " .. cLbl
-			buttons.EspColor.BackgroundColor3 = pal.Normal
-			buttons.EspColor.BackgroundTransparency = 0.32
-		end
-		if buttons.FovColor then
-			local pal = FOV_COLOR_PALETTES[CFG.FOVColorMode] or FOV_COLOR_PALETTES.TEAL
-			local cLbl = FOV_COLOR_LABELS[CFG.FOVColorMode] or CFG.FOVColorMode
-			buttons.FovColor.Text = "Màu FOV: " .. cLbl
-			buttons.FovColor.BackgroundColor3 = pal.Btn
-			buttons.FovColor.BackgroundTransparency = 0.32
-		end
-		if buttons.TracerColor then
-			local pal = TRACER_COLOR_PALETTES[CFG.TracerColorMode] or TRACER_COLOR_PALETTES.CYAN
-			local cLbl = TRACER_COLOR_LABELS[CFG.TracerColorMode] or CFG.TracerColorMode
-			buttons.TracerColor.Text = "Màu Tia: " .. cLbl
-			buttons.TracerColor.BackgroundColor3 = pal.Btn
-			buttons.TracerColor.BackgroundTransparency = 0.32
-		end
-		if buttons.AimPriority then
-			local prLbl = AIM_PRIORITY_LABELS[CFG.AimPriorityMode] or CFG.AimPriorityMode
-			buttons.AimPriority.Text = "Ưu Tiên: " .. prLbl
-			buttons.AimPriority.BackgroundColor3 = THEME.PriorityBg
-			buttons.AimPriority.BackgroundTransparency = 0.32
-		end
-		if buttons.AimPart then
-			local ptLbl = AIM_PART_LABELS[CFG.AimPartMode] or CFG.AimPartMode
-			buttons.AimPart.Text = "Điểm Nhắm: " .. ptLbl
-			buttons.AimPart.BackgroundColor3 = THEME.PartBg
-			buttons.AimPart.BackgroundTransparency = 0.32
-		end
-		if buttons.AimSmooth then
-			local smLbl = AIM_SMOOTH_LABELS[CFG.AimSmoothMode] or CFG.AimSmoothMode
-			buttons.AimSmooth.Text = "Độ Mượt: " .. smLbl
-			buttons.AimSmooth.BackgroundColor3 = THEME.SmoothBg
-			buttons.AimSmooth.BackgroundTransparency = 0.32
-		end
-		if buttons.LeadMode then
-			local ldLbl = LEAD_MODE_LABELS[CFG.LeadMode] or CFG.LeadMode
-			buttons.LeadMode.Text = "Đón Đầu: " .. ldLbl
-			buttons.LeadMode.BackgroundColor3 = (CFG.LeadMode == "OFF") and THEME.BtnOffBg or THEME.LeadBg
-			buttons.LeadMode.BackgroundTransparency = (CFG.LeadMode == "OFF") and THEME.BtnOffTrans or 0.32
-		end
-		if buttons.AimOffset then
-			local ofLbl = AIM_OFFSET_LABELS[CFG.AimOffsetMode] or CFG.AimOffsetMode
-			buttons.AimOffset.Text = "Lệch Tâm: " .. ofLbl
-			buttons.AimOffset.BackgroundColor3 = (CFG.AimOffsetMode == "OFF") and THEME.BtnOffBg or THEME.OffsetBg
-			buttons.AimOffset.BackgroundTransparency = (CFG.AimOffsetMode == "OFF") and THEME.BtnOffTrans or 0.32
-		end
-		toggleStyle(buttons.Compact, CFG.CompactMode, "Gọn")
-		toggleStyle(buttons.AutoPvp, CFG.AutoPvpOnAttackEnabled, "Tự PVP")
-		toggleStyle(buttons.SafeFarm, CFG.SafeFarmEnabled, "Né Quái")
-		toggleStyle(buttons.Aim, CFG.AimEnabled, "Nhắm")
-		toggleStyle(buttons.FullSkillAim, CFG.FullSkillAimAllTools, "Nhắm Full Chiêu")
-		toggleStyle(buttons.AutoFire, CFG.AutoFireEnabled, "Tự Bắn")
-		toggleStyle(buttons.AutoSwitch, CFG.AutoSwitchOnKill, "Tự Đổi Mục Tiêu")
-		toggleStyle(buttons.AimPlayers, CFG.AimPlayers, "Nhắm Người")
-		toggleStyle(buttons.AimNpcs, CFG.AimNPCs, "Nhắm NPC")
-		toggleStyle(buttons.AutoComboAim, CFG.AutoEnableAimOnCombo, "Combo Nhắm")
-		toggleStyle(buttons.CamLock, CFG.LockCamera, "Khóa Cam")
-		toggleStyle(buttons.CharLock, CFG.LockCharacterFacing, "Xoay Người")
-		toggleStyle(buttons.VertAim, CFG.VerticalCharacterAim, "Nhắm Dọc")
-		toggleStyle(buttons.FovRing, CFG.ShowFOVCircle, "Vòng FOV")
-		toggleStyle(buttons.Tracer, CFG.ShowTracerLine, "Tia Nhắm")
-		toggleStyle(buttons.WallCheck, CFG.CheckLineOfSight, "Check Tường")
-		toggleStyle(buttons.TeamCheck, CFG.IgnoreTeamMates, "Check Đồng Đội")
-		toggleStyle(buttons.CycleTools, CFG.CycleToolsInCombo, "Xoay Tool")
-		toggleStyle(buttons.ReturnTool, CFG.ReturnToFirstTool, "Trả Tool")
-		toggleStyle(buttons.ESP, CFG.ESPEnabled, "ESP")
-		toggleStyle(buttons.EspText, CFG.ShowESPText, "Chữ ESP")
-		toggleStyle(buttons.Highlight, CFG.ShowHighlight, "Viền Sáng")
-		toggleStyle(buttons.EspPlayers, CFG.IncludePlayers, "ESP Người")
-		toggleStyle(buttons.EspNpcs, CFG.IncludeNPCs, "ESP NPC")
-		toggleStyle(buttons.AntiPhys, CFG.AntiPhysicsEnabled, "Chống Vật Lý")
-		toggleStyle(buttons.AutoEvade, CFG.AutoEvadeEnabled, "Tự Né")
-		toggleStyle(buttons.Water, CFG.WalkOnWaterEnabled, "Đi Nước")
-		toggleStyle(buttons.Speed, CFG.FastSpeedEnabled, "Tốc Độ+")
-		toggleStyle(buttons.Jump, CFG.HighJumpEnabled, "Nhảy+")
-		if buttons.NextTarget then
-			local hasTarget = (lockedCharacter ~= nil and lockedCharacter.Parent ~= nil)
-			buttons.NextTarget.Text = "Khóa: " .. string.sub(hasTarget and lockedCharacter.Name or "Tự Động", 1, 9)
-			buttons.NextTarget.BackgroundColor3 = hasTarget and THEME.LockedBg or THEME.BtnOffBg
-			buttons.NextTarget.BackgroundTransparency = hasTarget and 0.28 or THEME.BtnOffTrans
-		end
-		if buttons.UnlockTarget then
-			local hasTarget = (lockedCharacter ~= nil and lockedCharacter.Parent ~= nil)
-			buttons.UnlockTarget.Text = hasTarget and "Mở Khóa" or "Mở Khóa (Trống)"
-			buttons.UnlockTarget.BackgroundColor3 = hasTarget and THEME.UnlockBg or THEME.BtnOffBg
-			buttons.UnlockTarget.BackgroundTransparency = hasTarget and 0.28 or THEME.BtnOffTrans
-		end
-		if buttons.ClearSkip then
-			local skipCount = countSkipped()
-			buttons.ClearSkip.Text = string.format("Xóa Bỏ Qua (%d)", skipCount)
-			buttons.ClearSkip.BackgroundColor3 = (skipCount > 0) and THEME.SkipBg or THEME.BtnOffBg
-			buttons.ClearSkip.BackgroundTransparency = (skipCount > 0) and 0.32 or THEME.BtnOffTrans
-		end
-		if buttons.Combo then
-			buttons.Combo.Text = isRunningCombo and "Combo: DỪNG" or "Combo: CHẠY"
-			buttons.Combo.BackgroundColor3 = isRunningCombo and THEME.ComboBg or THEME.BtnOffBg
-			buttons.Combo.BackgroundTransparency = isRunningCombo and 0.28 or THEME.BtnOffTrans
-		end
-		if buttons.ResetCfg then
-			buttons.ResetCfg.Text = "Đặt Lại Cài Đặt"
-			buttons.ResetCfg.BackgroundColor3 = THEME.ResetBg
-			buttons.ResetCfg.BackgroundTransparency = 0.34
-		end
-		if buttons.ResetHub then
-			buttons.ResetHub.Text = "Đặt Lại HUB"
-			buttons.ResetHub.BackgroundColor3 = THEME.ResetBg
-			buttons.ResetHub.BackgroundTransparency = 0.34
-		end
-		if buttons.Unload then
-			buttons.Unload.Text = "Gỡ Script"
-			buttons.Unload.BackgroundColor3 = THEME.UnloadBg
-			buttons.Unload.BackgroundTransparency = 0.28
-		end
-		fovMinus.Text = string.format("FOV- (%d)", CFG.FOVRadius)
-		fovPlus.Text = string.format("FOV+ (%d)", CFG.FOVRadius)
-		bubbleBtn.Text = isExpanded and "ẨN" or "MỞ"
-	end
-
-	local function cycleSafeFarmDist()
-		if isUnloaded then return end
-		local idx = 1
-		for i, dist in ipairs(SAFE_FARM_DIST_PRESETS) do
-			if dist == CFG.SafeFarmBackOffset then
-				idx = i
-				break
-			end
-		end
-		CFG.SafeFarmBackOffset = SAFE_FARM_DIST_PRESETS[(idx % #SAFE_FARM_DIST_PRESETS) + 1]
-		CFG.SafeFarmMaxEngageDist = math.max(CFG.SafeFarmMaxEngageDist, CFG.SafeFarmBackOffset + 24)
-		local char, _, root = getRig()
-		if char and root then
-			updateSafeFarmPosition(char, root)
-		end
-		refreshUI()
-	end
+	local refreshUI, cycleNext, toggleCombo, skyEvade, unloadHub
 
 	local function toggleAim()
 		if isUnloaded then return end
 		CFG.AimEnabled = not CFG.AimEnabled
 		table.clear(skippedTargets)
-		setTarget(CFG.AimEnabled and findTarget(false) or nil)
+		if CFG.AimEnabled and not isLocalInSafeZone(player.Character, true) then
+			setTarget(findTarget(false) or findTarget(true, true))
+		else
+			setTarget(nil)
+		end
 		updateFOV()
 		refreshUI()
 	end
@@ -1227,11 +1567,13 @@ return (function()
 			CFG.MaxAimDistance = p.MaxAimDistance
 			CFG.FOVRadius = p.FOVRadius
 		end
-		if preferredTarget and isCharacterAlive(preferredTarget) then
+		if isLocalInSafeZone(player.Character, true) then
+			setTarget(nil)
+		elseif preferredTarget and isCharacterAlive(preferredTarget) and not (CFG.DisableAimInSafeZone and isCharacterInSafeZone(preferredTarget)) then
 			CFG.AimEnabled = true
 			setTarget(preferredTarget)
 		elseif CFG.AimEnabled or (isExecutingSkill and CFG.FullSkillAimAllTools) then
-			setTarget(findTarget(false))
+			setTarget(findTarget(false) or findTarget(true, true))
 		else
 			setTarget(nil)
 		end
@@ -1251,6 +1593,24 @@ return (function()
 		applyBfMode(BF_MODE_ORDER[(idx % #BF_MODE_ORDER) + 1])
 	end
 
+	local function cycleSafeFarmDist()
+		if isUnloaded then return end
+		local idx = 1
+		for i, dist in ipairs(SAFE_FARM_DIST_PRESETS) do
+			if dist == CFG.SafeFarmBackOffset then
+				idx = i
+				break
+			end
+		end
+		CFG.SafeFarmBackOffset = SAFE_FARM_DIST_PRESETS[(idx % #SAFE_FARM_DIST_PRESETS) + 1]
+		CFG.SafeFarmMaxEngageDist = math.max(CFG.SafeFarmMaxEngageDist, CFG.SafeFarmBackOffset + 24)
+		local char, _, root = getRig()
+		if char and root then
+			updateSafeFarmPosition(char, root)
+		end
+		refreshUI()
+	end
+
 	local function unlockTarget()
 		if isUnloaded then return end
 		if lockedCharacter then
@@ -1265,8 +1625,8 @@ return (function()
 	local function clearSkippedTargets()
 		if isUnloaded then return end
 		table.clear(skippedTargets)
-		if CFG.AimEnabled and (not lockedCharacter or not lockedCharacter.Parent) then
-			setTarget(findTarget(false))
+		if CFG.AimEnabled and not isLocalInSafeZone(player.Character, true) and (not lockedCharacter or not lockedCharacter.Parent) then
+			setTarget(findTarget(false) or findTarget(false, true))
 		end
 		refreshUI()
 	end
@@ -1281,33 +1641,6 @@ return (function()
 			CFG.FOVRadius = math.clamp(math.max(CFG.FOVRadius, 320), CFG.MinFOVRadius, CFG.MaxFOVRadius)
 		end
 		updateFOV(); refreshUI()
-	end
-
-	local function resetSettings()
-		if isUnloaded then return end
-		if isRunningCombo or isExecutingSkill then
-			cancelCombo = true
-			isRunningCombo = false
-			isExecutingSkill = false
-		end
-		clearSafeFarmAnchor()
-		for k, v in pairs(DEFAULT_TOGGLES) do
-			CFG[k] = v
-		end
-		table.clear(skippedTargets)
-		setTarget(nil)
-		delayedVel = Vector3.zero
-		aimOffset = Vector3.zero
-		lastKnownHealth = nil
-		applyPreset("CLOSE")
-		applyCompactLayout()
-		local _, h = getRig()
-		if h then applyStats(h) end
-		updateWater()
-		updateESP()
-		updateFOV()
-		updateTracer2D()
-		refreshUI()
 	end
 
 	local function cyclePreset()
@@ -1331,7 +1664,7 @@ return (function()
 			end
 		end
 		CFG.EnemiesFolderName = ENEMY_FOLDER_CANDIDATES[(idx % #ENEMY_FOLDER_CANDIDATES) + 1]
-		if CFG.AimEnabled and CFG.AimNPCs then
+		if CFG.AimEnabled and CFG.AimNPCs and not isLocalInSafeZone(player.Character, true) then
 			setTarget(findTarget(true) or findTarget(false))
 		end
 		updateESP()
@@ -1348,7 +1681,7 @@ return (function()
 			end
 		end
 		CFG.AimPriorityMode = AIM_PRIORITY_ORDER[(idx % #AIM_PRIORITY_ORDER) + 1]
-		if CFG.AimEnabled then
+		if CFG.AimEnabled and not isLocalInSafeZone(player.Character, true) then
 			setTarget(findTarget(true) or findTarget(false))
 		end
 		refreshUI()
@@ -1364,7 +1697,7 @@ return (function()
 			end
 		end
 		CFG.AimPartMode = AIM_PART_ORDER[(idx % #AIM_PART_ORDER) + 1]
-		if CFG.AimEnabled then
+		if CFG.AimEnabled and not isLocalInSafeZone(player.Character, true) then
 			setTarget(findTarget(true) or findTarget(false))
 		end
 		updateLockIndicator()
@@ -1469,6 +1802,470 @@ return (function()
 		refreshUI()
 	end
 
+	local function applyHubLayout()
+		if isUnloaded or not mainHub then return end
+		local cam = getCamera()
+		local vp = cam and cam.ViewportSize or Vector2.new(1280, 720)
+		local hubW = math.clamp(vp.X - 48, 330, 520)
+		local hubH = math.clamp(vp.Y - 96, 240, 430)
+		local leftW = math.clamp(math.floor(hubW * 0.34), 118, 165)
+
+		mainHub.Size = UDim2.fromOffset(hubW, hubH)
+		mainHub.Position = UDim2.fromOffset(
+			math.floor((vp.X - hubW) * 0.5),
+			math.floor((vp.Y - hubH) * 0.5)
+		)
+
+		leftCol.Position = UDim2.fromOffset(8, 58)
+		leftCol.Size = UDim2.new(0, leftW, 1, -66)
+		rightCol.Position = UDim2.fromOffset(leftW + 14, 58)
+		rightCol.Size = UDim2.new(1, -(leftW + 22), 1, -66)
+
+		local tabTotalH = (#TABS * 34) + 10
+		tabScroll.CanvasSize = UDim2.fromOffset(0, tabTotalH)
+	end
+
+	local function rebuildRightItems()
+		if isUnloaded then return end
+		clearRightContent()
+		local q = string.lower(string.gsub(searchQuery or "", "^%s*(.-)%s*$", "%1"))
+		local searching = (#q > 0)
+
+		local items = {
+			{
+				tab = "FARM", section = "Cài Đặt Cày & Chế Độ BF", kind = "cycle",
+				label = "Chọn kiểu chế độ BF", val = BF_MODE_LABELS[CFG.BfMode] or CFG.BfMode,
+				col = (CFG.BfMode == "FARM") and THEME.FarmCol or THEME.PvpCol, cb = cycleBfMode
+			},
+			{
+				tab = "FARM", section = "Cài Đặt Cày & Chế Độ BF", kind = "check",
+				label = "Tự chuyển PVP khi bị đánh", val = CFG.AutoPvpOnAttackEnabled,
+				cb = function() CFG.AutoPvpOnAttackEnabled = not CFG.AutoPvpOnAttackEnabled; refreshUI() end
+			},
+			{
+				tab = "FARM", section = "Cài Đặt Cày & Chế Độ BF", kind = "check",
+				label = "Lùi né quanh quái khi Farm", val = CFG.SafeFarmEnabled,
+				cb = function()
+					CFG.SafeFarmEnabled = not CFG.SafeFarmEnabled
+					if not CFG.SafeFarmEnabled then clearSafeFarmAnchor() end
+					refreshUI()
+				end
+			},
+			{
+				tab = "FARM", section = "Cài Đặt Cày & Chế Độ BF", kind = "num",
+				label = "Khoảng cách lùi né (m)", val = CFG.SafeFarmBackOffset, cb = cycleSafeFarmDist
+			},
+			{
+				tab = "FARM", section = "Cài Đặt Cày & Chế Độ BF", kind = "cycle",
+				label = "Thư mục NPC / Quái", val = CFG.EnemiesFolderName,
+				col = THEME.TabActiveBg, cb = cycleEnemiesFolder
+			},
+
+			{
+				tab = "AIM", section = "Nhắm Mục Tiêu & Combo", kind = "check",
+				label = "Bật khóa & nhắm mục tiêu", val = CFG.AimEnabled, cb = toggleAim
+			},
+			{
+				tab = "AIM", section = "Nhắm Mục Tiêu & Combo", kind = "check",
+				label = "Không kích hoạt aim ở vùng an toàn", val = CFG.DisableAimInSafeZone,
+				cb = function()
+					CFG.DisableAimInSafeZone = not CFG.DisableAimInSafeZone
+					lastSafeZoneCheckClock = 0
+					if CFG.DisableAimInSafeZone and (isLocalInSafeZone(player.Character, true) or (lockedCharacter and isCharacterInSafeZone(lockedCharacter))) then
+						setTarget(nil)
+					end
+					updateFOV()
+					refreshUI()
+				end
+			},
+			{
+				tab = "AIM", section = "Nhắm Mục Tiêu & Combo", kind = "cycle",
+				label = "Cấu hình tầm & tốc đạn", val = PRESET_LABELS[CFG.ActivePreset] or CFG.ActivePreset,
+				col = THEME.TabActiveBg, cb = cyclePreset
+			},
+			{
+				tab = "AIM", section = "Nhắm Mục Tiêu & Combo", kind = "num",
+				label = "Bán kính vòng FOV (px)", val = CFG.FOVRadius,
+				cb = function()
+					local nxt = CFG.FOVRadius + CFG.FOVStep
+					if nxt > CFG.MaxFOVRadius then nxt = CFG.MinFOVRadius end
+					CFG.FOVRadius = nxt
+					updateFOV()
+					refreshUI()
+				end
+			},
+			{
+				tab = "AIM", section = "Nhắm Mục Tiêu & Combo", kind = "cycle",
+				label = "Ưu tiên chọn mục tiêu", val = AIM_PRIORITY_LABELS[CFG.AimPriorityMode] or CFG.AimPriorityMode,
+				col = THEME.TabActiveBg, cb = cycleAimPriority
+			},
+			{
+				tab = "AIM", section = "Nhắm Mục Tiêu & Combo", kind = "cycle",
+				label = "Điểm khóa trên mục tiêu", val = AIM_PART_LABELS[CFG.AimPartMode] or CFG.AimPartMode,
+				col = THEME.TabActiveBg, cb = cycleAimPart
+			},
+			{
+				tab = "AIM", section = "Nhắm Mục Tiêu & Combo", kind = "cycle",
+				label = "Độ mượt bám mục tiêu", val = AIM_SMOOTH_LABELS[CFG.AimSmoothMode] or CFG.AimSmoothMode,
+				col = THEME.TabActiveBg, cb = cycleAimSmooth
+			},
+			{
+				tab = "AIM", section = "Nhắm Mục Tiêu & Combo", kind = "cycle",
+				label = "Chế độ đón đầu đường đạn", val = LEAD_MODE_LABELS[CFG.LeadMode] or CFG.LeadMode,
+				col = THEME.TabActiveBg, cb = cycleLeadMode
+			},
+			{
+				tab = "AIM", section = "Nhắm Mục Tiêu & Combo", kind = "cycle",
+				label = "Độ lệch tâm tự nhiên", val = AIM_OFFSET_LABELS[CFG.AimOffsetMode] or CFG.AimOffsetMode,
+				col = THEME.TabActiveBg, cb = cycleAimOffset
+			},
+			{
+				tab = "AIM", section = "Nhắm Mục Tiêu & Combo", kind = "check",
+				label = "Nhắm người chơi", val = CFG.AimPlayers,
+				cb = function()
+					CFG.AimPlayers = not CFG.AimPlayers
+					if CFG.AimEnabled and not isLocalInSafeZone(player.Character, true) then setTarget(findTarget(true) or findTarget(false)) end
+					refreshUI()
+				end
+			},
+			{
+				tab = "AIM", section = "Nhắm Mục Tiêu & Combo", kind = "check",
+				label = "Nhắm NPC / Quái", val = CFG.AimNPCs,
+				cb = function()
+					CFG.AimNPCs = not CFG.AimNPCs
+					if CFG.AimEnabled and not isLocalInSafeZone(player.Character, true) then setTarget(findTarget(true) or findTarget(false)) end
+					refreshUI()
+				end
+			},
+			{
+				tab = "AIM", section = "Nhắm Mục Tiêu & Combo", kind = "check",
+				label = "Khóa camera theo mục tiêu", val = CFG.LockCamera,
+				cb = function() CFG.LockCamera = not CFG.LockCamera; refreshUI() end
+			},
+			{
+				tab = "AIM", section = "Nhắm Mục Tiêu & Combo", kind = "check",
+				label = "Xoay nhân vật theo mục tiêu", val = CFG.LockCharacterFacing,
+				cb = function() CFG.LockCharacterFacing = not CFG.LockCharacterFacing; refreshUI() end
+			},
+			{
+				tab = "AIM", section = "Nhắm Mục Tiêu & Combo", kind = "check",
+				label = "Nhắm góc dọc lên/xuống", val = CFG.VerticalCharacterAim,
+				cb = function() CFG.VerticalCharacterAim = not CFG.VerticalCharacterAim; refreshUI() end
+			},
+			{
+				tab = "AIM", section = "Nhắm Mục Tiêu & Combo", kind = "check",
+				label = "Bỏ qua mục tiêu bị che tường", val = CFG.CheckLineOfSight,
+				cb = function() CFG.CheckLineOfSight = not CFG.CheckLineOfSight; refreshUI() end
+			},
+			{
+				tab = "AIM", section = "Nhắm Mục Tiêu & Combo", kind = "check",
+				label = "Bỏ qua đồng đội", val = CFG.IgnoreTeamMates,
+				cb = function() CFG.IgnoreTeamMates = not CFG.IgnoreTeamMates; updateESP(); refreshUI() end
+			},
+			{
+				tab = "AIM", section = "Nhắm Mục Tiêu & Combo", kind = "check",
+				label = "Tự đổi mục tiêu khi hạ gục", val = CFG.AutoSwitchOnKill,
+				cb = function() CFG.AutoSwitchOnKill = not CFG.AutoSwitchOnKill; refreshUI() end
+			},
+			{
+				tab = "AIM", section = "Nhắm Mục Tiêu & Combo", kind = "check",
+				label = "Tự kích hoạt vũ khí (Auto Fire)", val = CFG.AutoFireEnabled,
+				cb = function() CFG.AutoFireEnabled = not CFG.AutoFireEnabled; refreshUI() end
+			},
+			{
+				tab = "AIM", section = "Nhắm Mục Tiêu & Combo", kind = "check",
+				label = "Nhắm bám xuyên suốt khi dùng chiêu", val = CFG.FullSkillAimAllTools,
+				cb = function() CFG.FullSkillAimAllTools = not CFG.FullSkillAimAllTools; refreshUI() end
+			},
+			{
+				tab = "AIM", section = "Nhắm Mục Tiêu & Combo", kind = "check",
+				label = "Tự bật nhắm khi chạy Combo", val = CFG.AutoEnableAimOnCombo,
+				cb = function() CFG.AutoEnableAimOnCombo = not CFG.AutoEnableAimOnCombo; refreshUI() end
+			},
+			{
+				tab = "AIM", section = "Nhắm Mục Tiêu & Combo", kind = "check",
+				label = "Xoay vòng các Tool trong Combo", val = CFG.CycleToolsInCombo,
+				cb = function() CFG.CycleToolsInCombo = not CFG.CycleToolsInCombo; refreshUI() end
+			},
+			{
+				tab = "AIM", section = "Nhắm Mục Tiêu & Combo", kind = "check",
+				label = "Trả về Tool đầu sau Combo", val = CFG.ReturnToFirstTool,
+				cb = function() CFG.ReturnToFirstTool = not CFG.ReturnToFirstTool; refreshUI() end
+			},
+			{
+				tab = "AIM", section = "Nhắm Mục Tiêu & Combo", kind = "cycle",
+				label = "Chạy / Dừng chuỗi Combo", val = isRunningCombo and "ĐANG CHẠY" or "CHẠY",
+				col = isRunningCombo and THEME.FarmCol or THEME.TabActiveBg, cb = toggleCombo
+			},
+			{
+				tab = "AIM", section = "Nhắm Mục Tiêu & Combo", kind = "cycle",
+				label = "Đổi mục tiêu kế tiếp (Tab)",
+				val = lockedCharacter and shortNameCompact(lockedCharacter.Name, 8) or "TỰ ĐỘNG",
+				col = THEME.TabActiveBg, cb = cycleNext
+			},
+			{
+				tab = "AIM", section = "Nhắm Mục Tiêu & Combo", kind = "cycle",
+				label = "Mở khóa & tạm bỏ qua mục tiêu",
+				val = lockedCharacter and "ĐANG KHÓA" or "TRỐNG",
+				col = lockedCharacter and Color3.fromRGB(180, 83, 9) or THEME.BgCard, cb = unlockTarget
+			},
+			{
+				tab = "AIM", section = "Nhắm Mục Tiêu & Combo", kind = "num",
+				label = "Xóa danh sách tạm bỏ qua", val = countSkipped(), cb = clearSkippedTargets
+			},
+
+			{
+				tab = "ESP", section = "Hiển Thị ESP, FOV & Tia", kind = "check",
+				label = "Bật ESP tổng thể", val = CFG.ESPEnabled,
+				cb = function() CFG.ESPEnabled = not CFG.ESPEnabled; updateESP(); refreshUI() end
+			},
+			{
+				tab = "ESP", section = "Hiển Thị ESP, FOV & Tia", kind = "check",
+				label = "Hiển thị chữ tên / HP / khoảng cách", val = CFG.ShowESPText,
+				cb = function() CFG.ShowESPText = not CFG.ShowESPText; updateESP(); refreshUI() end
+			},
+			{
+				tab = "ESP", section = "Hiển Thị ESP, FOV & Tia", kind = "check",
+				label = "Hiển thị viền sáng Highlight", val = CFG.ShowHighlight,
+				cb = function() CFG.ShowHighlight = not CFG.ShowHighlight; updateESP(); refreshUI() end
+			},
+			{
+				tab = "ESP", section = "Hiển Thị ESP, FOV & Tia", kind = "check",
+				label = "ESP người chơi", val = CFG.IncludePlayers,
+				cb = function() CFG.IncludePlayers = not CFG.IncludePlayers; updateESP(); refreshUI() end
+			},
+			{
+				tab = "ESP", section = "Hiển Thị ESP, FOV & Tia", kind = "check",
+				label = "ESP NPC / Quái", val = CFG.IncludeNPCs,
+				cb = function() CFG.IncludeNPCs = not CFG.IncludeNPCs; updateESP(); refreshUI() end
+			},
+			{
+				tab = "ESP", section = "Hiển Thị ESP, FOV & Tia", kind = "num",
+				label = "Tầm quét ESP tối đa (m)", val = CFG.MaxESPDistance, cb = cycleEspRange
+			},
+			{
+				tab = "ESP", section = "Hiển Thị ESP, FOV & Tia", kind = "cycle",
+				label = "Màu sắc ESP", val = ESP_COLOR_LABELS[CFG.ESPColorMode] or CFG.ESPColorMode,
+				col = (ESP_COLOR_PALETTES[CFG.ESPColorMode] or ESP_COLOR_PALETTES.OCEAN).Normal,
+				cb = cycleEspColor
+			},
+			{
+				tab = "ESP", section = "Hiển Thị ESP, FOV & Tia", kind = "check",
+				label = "Hiển thị vòng FOV", val = CFG.ShowFOVCircle,
+				cb = function() CFG.ShowFOVCircle = not CFG.ShowFOVCircle; updateFOV(); refreshUI() end
+			},
+			{
+				tab = "ESP", section = "Hiển Thị ESP, FOV & Tia", kind = "cycle",
+				label = "Màu sắc vòng FOV", val = FOV_COLOR_LABELS[CFG.FOVColorMode] or CFG.FOVColorMode,
+				col = (FOV_COLOR_PALETTES[CFG.FOVColorMode] or FOV_COLOR_PALETTES.CYAN).Btn,
+				cb = cycleFovColor
+			},
+			{
+				tab = "ESP", section = "Hiển Thị ESP, FOV & Tia", kind = "check",
+				label = "Hiển thị tia nối mục tiêu", val = CFG.ShowTracerLine,
+				cb = function() CFG.ShowTracerLine = not CFG.ShowTracerLine; updateTracer2D(); refreshUI() end
+			},
+			{
+				tab = "ESP", section = "Hiển Thị ESP, FOV & Tia", kind = "cycle",
+				label = "Màu sắc tia mục tiêu", val = TRACER_COLOR_LABELS[CFG.TracerColorMode] or CFG.TracerColorMode,
+				col = (TRACER_COLOR_PALETTES[CFG.TracerColorMode] or TRACER_COLOR_PALETTES.CYAN).Btn,
+				cb = cycleTracerColor
+			},
+
+			{
+				tab = "MOVE", section = "Di Chuyển & Chống Đẩy Lùi", kind = "check",
+				label = "Chống đẩy văng / ragdoll vật lý", val = CFG.AntiPhysicsEnabled,
+				cb = function() CFG.AntiPhysicsEnabled = not CFG.AntiPhysicsEnabled; refreshUI() end
+			},
+			{
+				tab = "MOVE", section = "Di Chuyển & Chống Đẩy Lùi", kind = "check",
+				label = "Tự bay né khi tụt máu nhanh", val = CFG.AutoEvadeEnabled,
+				cb = function() CFG.AutoEvadeEnabled = not CFG.AutoEvadeEnabled; lastKnownHealth = nil; refreshUI() end
+			},
+			{
+				tab = "MOVE", section = "Di Chuyển & Chống Đẩy Lùi", kind = "cycle",
+				label = "Kích hoạt né lên không ngay", val = isSkyEvading and "ĐANG BAY" or "BẬT NÉ",
+				col = THEME.TabActiveBg, cb = skyEvade
+			},
+			{
+				tab = "MOVE", section = "Di Chuyển & Chống Đẩy Lùi", kind = "check",
+				label = "Đi trên mặt nước", val = CFG.WalkOnWaterEnabled,
+				cb = function() CFG.WalkOnWaterEnabled = not CFG.WalkOnWaterEnabled; updateWater(); refreshUI() end
+			},
+			{
+				tab = "MOVE", section = "Di Chuyển & Chống Đẩy Lùi", kind = "check",
+				label = "Tăng tốc chạy (WalkSpeed)", val = CFG.FastSpeedEnabled,
+				cb = function()
+					CFG.FastSpeedEnabled = not CFG.FastSpeedEnabled
+					local _, h = getRig()
+					if h then applyStats(h) end
+					refreshUI()
+				end
+			},
+			{
+				tab = "MOVE", section = "Di Chuyển & Chống Đẩy Lùi", kind = "check",
+				label = "Tăng chiều cao nhảy (Jump)", val = CFG.HighJumpEnabled,
+				cb = function()
+					CFG.HighJumpEnabled = not CFG.HighJumpEnabled
+					local _, h = getRig()
+					if h then applyStats(h) end
+					refreshUI()
+				end
+			},
+
+			{
+				tab = "SYS", section = "Quản Lý Cấu Hình & Script", kind = "cycle",
+				label = "Đặt lại toàn bộ cài đặt", val = "RESET CFG",
+				col = THEME.TabActiveBg,
+				cb = function()
+					if isUnloaded then return end
+					if isRunningCombo or isExecutingSkill then
+						cancelCombo = true
+						isRunningCombo = false
+						isExecutingSkill = false
+					end
+					clearSafeFarmAnchor()
+					for k, v in pairs(DEFAULT_TOGGLES) do
+						CFG[k] = v
+					end
+					table.clear(skippedTargets)
+					setTarget(nil)
+					delayedVel = Vector3.zero
+					aimOffset = Vector3.zero
+					lastKnownHealth = nil
+					lastSafeZoneCheckClock = 0
+					applyPreset("CLOSE")
+					applyHubLayout()
+					local _, h = getRig()
+					if h then applyStats(h) end
+					updateWater()
+					updateESP()
+					updateFOV()
+					updateTracer2D()
+					refreshUI()
+				end
+			},
+			{
+				tab = "SYS", section = "Quản Lý Cấu Hình & Script", kind = "cycle",
+				label = "Đặt lại vị trí bong bóng", val = "RESET POS",
+				col = THEME.TabActiveBg,
+				cb = function() savedBubblePos = DEFAULT_BUBBLE_POS; applyBubblePos(); refreshUI() end
+			},
+			{
+				tab = "SYS", section = "Quản Lý Cấu Hình & Script", kind = "cycle",
+				label = "Gỡ script & dọn giao diện", val = "GỠ",
+				col = THEME.Danger, cb = unloadHub
+			},
+		}
+
+		local currentSec = nil
+		local matchedCount = 0
+
+		for _, it in ipairs(items) do
+			local match = searching
+				and string.find(string.lower(it.label), q, 1, true) ~= nil
+				or (not searching and it.tab == activeTab)
+
+			if match then
+				matchedCount += 1
+				if it.section ~= currentSec then
+					currentSec = it.section
+					addSectionHeader(it.section)
+				end
+				if it.kind == "check" then
+					addCheckRow(it.label, it.val, it.cb, it.col)
+				elseif it.kind == "num" then
+					addNumberRow(it.label, it.val, it.cb)
+				elseif it.kind == "cycle" then
+					addCycleRow(it.label, it.val, it.col, it.cb)
+				end
+			end
+		end
+
+		if matchedCount == 0 then
+			local emptyLbl = Instance.new("TextLabel")
+			emptyLbl.LayoutOrder = rightRowOrder; rightRowOrder += 1
+			emptyLbl.Size = UDim2.new(1, 0, 0, 36)
+			emptyLbl.BackgroundTransparency = 1
+			emptyLbl.TextColor3 = THEME.Sub
+			emptyLbl.Font = Enum.Font.GothamBold
+			emptyLbl.TextSize = 11.5
+			emptyLbl.Text = "Không tìm thấy chức năng phù hợp."
+			styleLabelSharp(emptyLbl)
+			emptyLbl.Parent = rightCol
+		end
+
+		local totalH = 16
+		for _, child in ipairs(rightCol:GetChildren()) do
+			if child:IsA("GuiObject") then
+				totalH += child.Size.Y.Offset + 6
+			end
+		end
+		rightCol.CanvasSize = UDim2.fromOffset(0, totalH)
+	end
+
+	for idx, t in ipairs(TABS) do
+		local btn = Instance.new("TextButton")
+		btn.Name = "Tab_" .. t.id
+		btn.LayoutOrder = idx
+		btn.Size = UDim2.new(1, 0, 0, 30)
+		btn.BackgroundColor3 = THEME.TabIdleBg
+		btn.BackgroundTransparency = 0.12
+		btn.TextColor3 = THEME.Text
+		btn.Font = Enum.Font.GothamBold
+		btn.TextSize = 11.5
+		btn.Text = t.title
+		btn.TextXAlignment = Enum.TextXAlignment.Left
+		styleLabelSharp(btn)
+		btn.Parent = tabScroll
+		Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 7)
+
+		local p = Instance.new("UIPadding", btn)
+		p.PaddingLeft = UDim.new(0, 8)
+
+		local st = Instance.new("UIStroke", btn)
+		st.Color = THEME.Border; st.Thickness = 1; st.Transparency = 0.5
+
+		trackConn(btn.MouseButton1Click:Connect(function()
+			activeTab = t.id
+			if searchBox.Text ~= "" then
+				searchBox.Text = ""
+				searchQuery = ""
+			end
+			refreshUI()
+		end))
+		tabButtons[t.id] = { btn = btn, stroke = st }
+	end
+
+	trackConn(searchBox:GetPropertyChangedSignal("Text"):Connect(function()
+		searchQuery = searchBox.Text or ""
+		rebuildRightItems()
+	end))
+
+	trackConn(minimizeBtn.MouseButton1Click:Connect(function()
+		isExpanded = false
+		mainHub.Visible = false
+		refreshUI()
+	end))
+
+	refreshUI = function()
+		if isUnloaded then return end
+		mainHub.Visible = isExpanded
+		bubbleBtn.Text = isExpanded and "ẨN" or "MỞ"
+		refreshStatusStrip()
+
+		for id, tb in pairs(tabButtons) do
+			local isAct = (id == activeTab) and (#(searchQuery or "") == 0)
+			tb.btn.BackgroundColor3 = isAct and THEME.TabActiveBg or THEME.TabIdleBg
+			tb.btn.BackgroundTransparency = isAct and 0.1 or 0.22
+			tb.btn.TextColor3 = isAct and THEME.Text or THEME.Sub
+			tb.stroke.Color = isAct and THEME.Accent or THEME.Border
+			tb.stroke.Transparency = isAct and 0.15 or 0.55
+		end
+
+		rebuildRightItems()
+	end
+
 	local dragging, moved, dragStart, bubbleStart = false, false, Vector2.zero, UDim2.new()
 	trackConn(bubbleBtn.InputBegan:Connect(function(inp)
 		if inp.UserInputType == Enum.UserInputType.Touch or inp.UserInputType == Enum.UserInputType.MouseButton1 then
@@ -1498,8 +2295,9 @@ return (function()
 					applyBubblePos()
 				else
 					isExpanded = not isExpanded
-					rightPanel.Visible = isExpanded
-					applyCompactLayout()
+					mainHub.Visible = isExpanded
+					applyHubLayout()
+					updateESP()
 					refreshUI()
 				end
 			end
@@ -1509,20 +2307,25 @@ return (function()
 	local function hookCameraViewport(cam)
 		if not cam then return end
 		trackConn(cam:GetPropertyChangedSignal("ViewportSize"):Connect(function()
-			applyBubblePos(); applyCompactLayout(); updateFOV(); updateTracer2D()
+			applyBubblePos(); applyHubLayout(); updateFOV(); updateTracer2D()
 		end))
 	end
 	hookCameraViewport(getCamera())
 	trackConn(workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
 		hookCameraViewport(getCamera())
-		applyBubblePos(); applyCompactLayout(); updateFOV(); updateTracer2D()
+		applyBubblePos(); applyHubLayout(); updateFOV(); updateTracer2D()
 	end))
 
-	local function cycleNext()
+	cycleNext = function()
+		if isLocalInSafeZone(player.Character, true) then
+			setTarget(nil)
+			refreshStatusStrip()
+			return
+		end
 		if not CFG.AimEnabled then CFG.AimEnabled = true end
 		if lockedCharacter then skippedTargets[lockedCharacter] = true end
-		local nxt = findTarget(true)
-		if not nxt then table.clear(skippedTargets); nxt = findTarget(false) end
+		local nxt = findTarget(true) or findTarget(true, true)
+		if not nxt then table.clear(skippedTargets); nxt = findTarget(false) or findTarget(false, true) end
 		setTarget(nxt); refreshUI()
 	end
 
@@ -1544,6 +2347,7 @@ return (function()
 		while el < duration do
 			local c, ah, ar = getRig()
 			if isUnloaded or cancelCombo or not c or not ah then break end
+			if isLocalInSafeZone(c, false) then break end
 			local tp = ensureSkillAimTarget()
 			if tp and ar and CFG.FullSkillAimAllTools then
 				snapAimTowardTarget(ar, tp, CFG.HoldCheckInterval, boost)
@@ -1552,7 +2356,7 @@ return (function()
 		end
 	end
 
-	local function toggleCombo()
+	toggleCombo = function()
 		if isRunningCombo then
 			cancelCombo = true
 			isRunningCombo = false
@@ -1562,6 +2366,7 @@ return (function()
 		end
 		local char, hum, root = getRig()
 		if not char or not hum then return end
+		if isLocalInSafeZone(char, true) then return end
 		if CFG.AutoEnableAimOnCombo and not CFG.AimEnabled then
 			CFG.AimEnabled = true
 			setTarget(findTarget(true) or findTarget(false))
@@ -1590,7 +2395,7 @@ return (function()
 			if CFG.CycleToolsInCombo and #list > 0 then
 				for _, tool in ipairs(list) do
 					local c, h, r = getRig()
-					if isUnloaded or cancelCombo or not c or not h then break end
+					if isUnloaded or cancelCombo or not c or not h or isLocalInSafeZone(c, false) then break end
 					local tp = ensureSkillAimTarget()
 					if tp and r and (CFG.LockCharacterFacing or CFG.FullSkillAimAllTools) then
 						snapAimTowardTarget(r, tp, 0.03, CFG.SkillTurnBoost)
@@ -1616,7 +2421,7 @@ return (function()
 						pcall(function() h:EquipTool(first) end)
 					end
 				end
-			elseif CFG.FullSkillAimAllTools then
+			elseif CFG.FullSkillAimAllTools and not isLocalInSafeZone(char, false) then
 				local act = char:FindFirstChildOfClass("Tool")
 				if act then pcall(function() act:Activate() end) end
 				waitAndTrackSkill(CFG.StepDelay * 2, CFG.SkillTurnBoost)
@@ -1626,7 +2431,7 @@ return (function()
 		end)
 	end
 
-	local function skyEvade()
+	skyEvade = function()
 		if isUnloaded then return end
 		local now = os.clock()
 		if isSkyEvading or (now - lastSkyEvadeClock < CFG.SkyEvadeCooldown) then return end
@@ -1661,7 +2466,7 @@ return (function()
 
 	local aimStepName = "PvpproV1BetaDeltaAim"
 
-	local function unloadHub()
+	unloadHub = function()
 		if isUnloaded then return end
 		isUnloaded = true
 		cancelCombo = true
@@ -1686,6 +2491,7 @@ return (function()
 			pcall(function() conn:Disconnect() end)
 		end
 		table.clear(connections)
+		table.clear(safeZonePartsCache)
 
 		for m, e in pairs(espEntries) do
 			if e.bb then pcall(function() e.bb:Destroy() end) end
@@ -1708,139 +2514,15 @@ return (function()
 
 	_G.PvpproV1BetaCleanup = unloadHub
 
-	addBtn("Compact", "Gọn: TẮT", function()
-		CFG.CompactMode = not CFG.CompactMode
-		applyCompactLayout()
-		refreshUI()
-	end)
-	addBtn("BfMode", "Chế Độ BF: PVP", cycleBfMode)
-	addBtn("AutoPvp", "Tự PVP: BẬT", function()
-		CFG.AutoPvpOnAttackEnabled = not CFG.AutoPvpOnAttackEnabled
-		refreshUI()
-	end)
-	addBtn("SafeFarm", "Né Quái: TẮT", function()
-		CFG.SafeFarmEnabled = not CFG.SafeFarmEnabled
-		if not CFG.SafeFarmEnabled then
-			clearSafeFarmAnchor()
-		end
-		refreshUI()
-	end)
-	addBtn("SafeFarmDist", "Lùi Né: 13m", cycleSafeFarmDist)
-	addBtn("Preset", "Cấu Hình: GẦN", cyclePreset)
-	addBtn("EnemiesFolder", "Thư Mục: Enemies", cycleEnemiesFolder)
-	addBtn("AimPriority", "Ưu Tiên: CÂN BẰNG", cycleAimPriority)
-	addBtn("AimPart", "Điểm Nhắm: THÂN GIỮA", cycleAimPart)
-	addBtn("AimSmooth", "Độ Mượt: MƯỢT", cycleAimSmooth)
-	addBtn("LeadMode", "Đón Đầu: THƯỜNG", cycleLeadMode)
-	addBtn("AimOffset", "Lệch Tâm: THƯỜNG", cycleAimOffset)
-	addBtn("EspRange", "Tầm ESP: 450m", cycleEspRange)
-	addBtn("EspColor", "Màu ESP: XANH NGỌC", cycleEspColor)
-	addBtn("FovColor", "Màu FOV: XANH NGỌC", cycleFovColor)
-	addBtn("TracerColor", "Màu Tia: XANH LƠ", cycleTracerColor)
-	addBtn("Aim", "Nhắm: TẮT", toggleAim)
-	addBtn("FullSkillAim", "Nhắm Full Chiêu: BẬT", function()
-		CFG.FullSkillAimAllTools = not CFG.FullSkillAimAllTools
-		refreshUI()
-	end)
-	addBtn("AutoFire", "Tự Bắn: TẮT", function()
-		CFG.AutoFireEnabled = not CFG.AutoFireEnabled
-		refreshUI()
-	end)
-	addBtn("AutoSwitch", "Tự Đổi Mục Tiêu: BẬT", function()
-		CFG.AutoSwitchOnKill = not CFG.AutoSwitchOnKill
-		refreshUI()
-	end)
-	addBtn("AimPlayers", "Nhắm Người: BẬT", function()
-		CFG.AimPlayers = not CFG.AimPlayers
-		if CFG.AimEnabled then
-			setTarget(findTarget(true) or findTarget(false))
-		end
-		refreshUI()
-	end)
-	addBtn("AimNpcs", "Nhắm NPC: TẮT", function()
-		CFG.AimNPCs = not CFG.AimNPCs
-		if CFG.AimEnabled then
-			setTarget(findTarget(true) or findTarget(false))
-		end
-		refreshUI()
-	end)
-	addBtn("AutoComboAim", "Combo Nhắm: BẬT", function()
-		CFG.AutoEnableAimOnCombo = not CFG.AutoEnableAimOnCombo
-		refreshUI()
-	end)
-	addBtn("CamLock", "Khóa Cam: BẬT", function()
-		CFG.LockCamera = not CFG.LockCamera
-		refreshUI()
-	end)
-	addBtn("CharLock", "Xoay Người: BẬT", function()
-		CFG.LockCharacterFacing = not CFG.LockCharacterFacing
-		refreshUI()
-	end)
-	addBtn("VertAim", "Nhắm Dọc: BẬT", function()
-		CFG.VerticalCharacterAim = not CFG.VerticalCharacterAim
-		refreshUI()
-	end)
-	addBtn("FovRing", "Vòng FOV: BẬT", function() CFG.ShowFOVCircle = not CFG.ShowFOVCircle; updateFOV(); refreshUI() end)
-	addBtn("Tracer", "Tia Nhắm: BẬT", function() CFG.ShowTracerLine = not CFG.ShowTracerLine; updateTracer2D(); refreshUI() end)
-	addBtn("WallCheck", "Check Tường: TẮT", function()
-		CFG.CheckLineOfSight = not CFG.CheckLineOfSight
-		local cam = getCamera()
-		if CFG.CheckLineOfSight and lockedCharacter and cam then
-			local _, _, r = getRig()
-			local tp = getAimPart(lockedCharacter)
-			if r and tp and not isClearPath(cam.CFrame.Position, tp, lockedCharacter) then
-				setTarget(findTarget(true) or findTarget(false))
-			end
-		end
-		refreshUI()
-	end)
-	addBtn("TeamCheck", "Check Đồng Đội: BẬT", function()
-		CFG.IgnoreTeamMates = not CFG.IgnoreTeamMates
-		if CFG.IgnoreTeamMates and lockedCharacter then
-			local lp = Players:GetPlayerFromCharacter(lockedCharacter)
-			if lp and isTeammate(lp) then setTarget(nil) end
-		end
-		updateESP(); refreshUI()
-	end)
-	addBtn("CycleTools", "Xoay Tool: BẬT", function()
-		CFG.CycleToolsInCombo = not CFG.CycleToolsInCombo
-		refreshUI()
-	end)
-	addBtn("ReturnTool", "Trả Tool: BẬT", function()
-		CFG.ReturnToFirstTool = not CFG.ReturnToFirstTool
-		refreshUI()
-	end)
-	addBtn("NextTarget", "Khóa: Tự Động", cycleNext)
-	addBtn("UnlockTarget", "Mở Khóa (Trống)", unlockTarget)
-	addBtn("ClearSkip", "Xóa Bỏ Qua (0)", clearSkippedTargets)
-	addBtn("Combo", "Combo: CHẠY", toggleCombo)
-	addBtn("ESP", "ESP: BẬT", function() CFG.ESPEnabled = not CFG.ESPEnabled; updateESP(); refreshUI() end)
-	addBtn("EspText", "Chữ ESP: BẬT", function() CFG.ShowESPText = not CFG.ShowESPText; updateESP(); refreshUI() end)
-	addBtn("Highlight", "Viền Sáng: BẬT", function() CFG.ShowHighlight = not CFG.ShowHighlight; updateESP(); refreshUI() end)
-	addBtn("EspPlayers", "ESP Người: BẬT", function() CFG.IncludePlayers = not CFG.IncludePlayers; updateESP(); refreshUI() end)
-	addBtn("EspNpcs", "ESP NPC: TẮT", function() CFG.IncludeNPCs = not CFG.IncludeNPCs; updateESP(); refreshUI() end)
-	addBtn("AntiPhys", "Chống Vật Lý: BẬT", function() CFG.AntiPhysicsEnabled = not CFG.AntiPhysicsEnabled; refreshUI() end)
-	addBtn("AutoEvade", "Tự Né: BẬT", function()
-		CFG.AutoEvadeEnabled = not CFG.AutoEvadeEnabled
-		lastKnownHealth = nil
-		refreshUI()
-	end)
-	addBtn("Sky", "Né Trên Không", skyEvade)
-	addBtn("Water", "Đi Nước: BẬT", function() CFG.WalkOnWaterEnabled = not CFG.WalkOnWaterEnabled; updateWater(); refreshUI() end)
-	addBtn("Speed", "Tốc Độ+: TẮT", function() CFG.FastSpeedEnabled = not CFG.FastSpeedEnabled; local _, h = getRig(); applyStats(h); refreshUI() end)
-	addBtn("Jump", "Nhảy+: TẮT", function() CFG.HighJumpEnabled = not CFG.HighJumpEnabled; local _, h = getRig(); applyStats(h); refreshUI() end)
-	addBtn("ResetCfg", "Đặt Lại Cài Đặt", resetSettings)
-	addBtn("ResetHub", "Đặt Lại HUB", function() savedBubblePos = DEFAULT_BUBBLE_POS; applyBubblePos() end)
-	addBtn("Unload", "Gỡ Script", unloadHub)
-
-	applyPreset(CFG.ActivePreset); applyBubblePos(); applyCompactLayout(); refreshUI()
+	applyPreset(CFG.ActivePreset); applyBubblePos(); applyHubLayout(); refreshUI()
 
 	trackConn(player.CharacterAdded:Connect(function(char)
 		if isUnloaded then return end
 		isSkyEvading, lastKnownHealth, lastSafeHorizontalVel = false, nil, Vector3.zero
 		isExecutingSkill = false
+		lastSafeZoneCheckClock = 0
 		clearSafeFarmAnchor()
-		setTarget(nil); table.clear(skippedTargets); applyBubblePos(); applyCompactLayout()
+		setTarget(nil); table.clear(skippedTargets); applyBubblePos(); applyHubLayout()
 		local h = char:WaitForChild("Humanoid", 5)
 		if h and not isUnloaded then task.wait(0.1); applyStats(h) end
 		refreshUI()
@@ -1850,30 +2532,36 @@ return (function()
 
 	RunService:BindToRenderStep(aimStepName, Enum.RenderPriority.Camera.Value + 1, function(dt)
 		if isUnloaded then return end
+		local char, _, root = getRig()
+		local inSafe = isLocalInSafeZone(char, false)
 		updateFOV()
-		local activeAim = CFG.AimEnabled or (isExecutingSkill and CFG.FullSkillAimAllTools)
+		local activeAim = (not inSafe) and (CFG.AimEnabled or (isExecutingSkill and CFG.FullSkillAimAllTools))
 		if not activeAim then
-			if lockedCharacter then setTarget(nil); refreshUI() end
+			if lockedCharacter then setTarget(nil) end
 			clearSafeFarmAnchor()
 			updateLockIndicator()
+			refreshStatusStrip()
 			return
 		end
-		local char, _, root = getRig()
 		local cam = getCamera()
 		if not root or not cam then
-			if lockedCharacter then setTarget(nil); refreshUI() end
+			if lockedCharacter then setTarget(nil) end
 			clearSafeFarmAnchor()
 			updateLockIndicator()
+			refreshStatusStrip()
 			return
 		end
-		local part = getAimPart(lockedCharacter)
+		local validCurrent, part = isTargetStillValid(lockedCharacter, root, cam)
 		local targetDown = (lockedCharacter ~= nil and not isCharacterAlive(lockedCharacter))
-		local outOfRangeOrWall = (lockedCharacter ~= nil and (not part or (part.Position - root.Position).Magnitude > CFG.MaxAimDistance or not isClearPath(cam.CFrame.Position, part, lockedCharacter)))
-		if (not lockedCharacter and (CFG.AimEnabled or (isExecutingSkill and CFG.FullSkillAimAllTools))) or (targetDown and CFG.AutoSwitchOnKill) or outOfRangeOrWall then
-			setTarget(findTarget(true) or findTarget(false))
-			part = getAimPart(lockedCharacter); refreshUI()
+		if not lockedCharacter or (targetDown and CFG.AutoSwitchOnKill) or (not validCurrent and not targetDown) then
+			local nextChar = findTarget(true) or findTarget(false) or findTarget(true, true) or findTarget(false, true)
+			if nextChar ~= lockedCharacter then
+				setTarget(nextChar)
+			end
+			part = getAimPart(lockedCharacter)
 		end
 		updateLockIndicator()
+		refreshStatusStrip()
 		if not part then
 			clearSafeFarmAnchor()
 			return
@@ -1887,6 +2575,7 @@ return (function()
 		if isUnloaded then return end
 		local now = os.clock()
 		local char, hum, root = getRig()
+		local inSafe = isLocalInSafeZone(char, false)
 		local hpDroppedRecently = false
 		if hum then
 			if lastKnownHealth == nil then
@@ -1904,7 +2593,7 @@ return (function()
 				end
 			end
 		end
-		if CFG.AutoPvpOnAttackEnabled and CFG.BfMode == "FARM" and char and hum and root and (now - lastAutoPvpClock >= CFG.AutoPvpCooldown) then
+		if (not inSafe) and CFG.AutoPvpOnAttackEnabled and CFG.BfMode == "FARM" and char and hum and root and (now - lastAutoPvpClock >= CFG.AutoPvpCooldown) then
 			local attacker = findNearbyAttacker(root, hpDroppedRecently)
 			if attacker then
 				lastAutoPvpClock = now
@@ -1912,7 +2601,11 @@ return (function()
 			end
 		end
 		if char and hum and root then
-			updateSafeFarmPosition(char, root)
+			if inSafe then
+				clearSafeFarmAnchor()
+			else
+				updateSafeFarmPosition(char, root)
+			end
 			applyAntiPhysics(char, hum, root)
 		else
 			clearSafeFarmAnchor()
