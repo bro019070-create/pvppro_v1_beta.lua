@@ -1,4 +1,4 @@
--- ARI Anime Hub V5.7 - Full Functional Logic, Raid/Awake/Boat/Mastery/Material/Hop & Stability Fix
+-- ARI Anime Hub V5.7 - Full Functional Logic, Raid/Awake/Boat/Mastery/Material/Hop & Stability Fix (Hover + No Attack Anim + Bigger Hitbox + Fast Attack)
 return (function()
 	local function safeSrv(n)
 		local ok, s = pcall(function() return game:GetService(n) end)
@@ -320,6 +320,7 @@ return (function()
 	local lastBoatClock = 0
 	local lastRejoinClock = 0
 	local waterPart = nil
+	local hoverBodyVel = nil
 	local espStore = {}
 	local sentEventHooks = {}
 
@@ -340,6 +341,78 @@ return (function()
 		return c, h, r
 	end
 
+	local function clearHover(h)
+		if hoverBodyVel then
+			pcall(function() hoverBodyVel:Destroy() end)
+			hoverBodyVel = nil
+		end
+		if h then
+			pcall(function()
+				h.PlatformStand = false
+			end)
+		end
+	end
+
+	local function setHoverPose(h, r, active)
+		if not h or not r then return end
+		pcall(function()
+			if active then
+				h.PlatformStand = true
+				r.AssemblyLinearVelocity = Vector3.zero
+				r.AssemblyAngularVelocity = Vector3.zero
+				if not hoverBodyVel or not hoverBodyVel.Parent then
+					hoverBodyVel = Instance.new("BodyVelocity")
+					hoverBodyVel.Name = "AriHoverVel"
+					hoverBodyVel.MaxForce = Vector3.new(1e5, 1e5, 1e5)
+					hoverBodyVel.Velocity = Vector3.zero
+					hoverBodyVel.Parent = r
+				else
+					hoverBodyVel.Velocity = Vector3.zero
+				end
+			else
+				clearHover(h)
+			end
+		end)
+	end
+
+	local function stripAttackAnimations(c, h)
+		pcall(function()
+			if h then
+				local animator = h:FindFirstChildOfClass("Animator")
+				if animator then
+					for _, tr in ipairs(animator:GetPlayingAnimationTracks()) do
+						local n = string.lower(tostring(tr.Name or ""))
+						local animId = tr.Animation and string.lower(tostring(tr.Animation.AnimationId or "")) or ""
+						if string.find(n, "punch", 1, true)
+							or string.find(n, "slash", 1, true)
+							or string.find(n, "attack", 1, true)
+							or string.find(n, "combat", 1, true)
+							or string.find(n, "m1", 1, true)
+							or string.find(n, "hit", 1, true)
+							or string.find(animId, "attack", 1, true)
+							or string.find(animId, "combat", 1, true)
+							or tr.Priority == Enum.AnimationPriority.Action
+							or tr.Priority == Enum.AnimationPriority.Action2
+						then
+							tr:Stop(0)
+						end
+					end
+				end
+			end
+			if c then
+				for _, desc in ipairs(c:GetDescendants()) do
+					if desc:IsA("Animator") then
+						for _, tr in ipairs(desc:GetPlayingAnimationTracks()) do
+							if tr.Priority == Enum.AnimationPriority.Action or tr.Priority == Enum.AnimationPriority.Action2 then
+								tr:Stop(0)
+							end
+						end
+					end
+				end
+			end
+		end)
+	end
+
 	local function applyMovementStats(h)
 		if not h then return end
 		pcall(function()
@@ -353,6 +426,7 @@ return (function()
 	end
 
 	onConn(player.CharacterAdded:Connect(function(newChar)
+		clearHover(nil)
 		task.delay(0.25, function()
 			if isUnloaded then return end
 			local nh = newChar and newChar:FindFirstChildOfClass("Humanoid")
@@ -411,7 +485,6 @@ return (function()
 						local p = npc:IsA("BasePart") and npc or npc:FindFirstChildWhichIsA("BasePart", true)
 						if p then
 							pcall(function()
-								h:ChangeState(Enum.HumanoidStateType.Physics)
 								root.AssemblyLinearVelocity = Vector3.zero
 								root.CFrame = p.CFrame * CFrame.new(0, 0, -4)
 							end)
@@ -741,7 +814,7 @@ return (function()
 			or string.find(n, "breath", 1, true)
 	end
 
-	local HITBOX_SIZE = Vector3.new(12, 12, 12)
+	local HITBOX_SIZE = Vector3.new(26, 26, 26)
 
 	local function expandMobHitbox(m, mr)
 		if not m or not mr then return end
@@ -756,7 +829,7 @@ return (function()
 	end
 
 	local function bringMobs(centerPos, mainEnemy, nowClock)
-		if not CFG.BringMob or not centerPos or (nowClock - lastBringClock) < 0.05 then return end
+		if not CFG.BringMob or not centerPos or (nowClock - lastBringClock) < 0.04 then return end
 		lastBringClock = nowClock
 		local enemies = workspace:FindFirstChild("Enemies")
 		if not enemies then return end
@@ -774,7 +847,7 @@ return (function()
 				if CFG.IgnoreAttackKatakuri and isKatakuriModel(m.Name) then continue end
 				local mr = m:FindFirstChild("HumanoidRootPart")
 				local mh = m:FindFirstChildOfClass("Humanoid")
-				if mr and mh and (mr.Position - centerPos).Magnitude <= 350 then
+				if mr and mh and (mr.Position - centerPos).Magnitude <= 400 then
 					local same = (mainClean and cleanMobName(m.Name) == mainClean)
 						or (CFG.FarmBones and isBoneMob(m.Name))
 						or (not mainClean)
@@ -788,7 +861,7 @@ return (function()
 							if sethiddenproperty then pcall(sethiddenproperty, player, "SimulationRadius", 1000) end
 							mh.WalkSpeed = 0
 							mh.JumpPower = 0
-							mh:ChangeState(Enum.HumanoidStateType.Physics)
+							mh.PlatformStand = true
 							mr.Anchored = false
 							mr.AssemblyLinearVelocity = Vector3.zero
 							mr.AssemblyAngularVelocity = Vector3.zero
@@ -826,17 +899,17 @@ return (function()
 	end
 
 	local function getSafeAttackInterval(tool)
-		if not CFG.FastAttackSafe then return 0.14 end
+		if not CFG.FastAttackSafe then return 0.10 end
 		if tool and tool:IsA("Tool") then
-			if isMeleeTool(tool) then return 0.075 end
+			if isMeleeTool(tool) then return 0.045 end
 			local n = string.lower(tool.Name .. " " .. tostring(tool.ToolTip or ""))
-			if string.find(n, "sword", 1, true) then return 0.085
-			elseif string.find(n, "fruit", 1, true) then return 0.095 end
+			if string.find(n, "sword", 1, true) then return 0.055
+			elseif string.find(n, "fruit", 1, true) then return 0.06 end
 		end
 		local sel = string.lower(CFG.SelectWeapon or "Melee")
-		if sel == "sword" then return 0.085 end
-		if sel == "fruit" then return 0.095 end
-		return 0.075
+		if sel == "sword" then return 0.055 end
+		if sel == "fruit" then return 0.06 end
+		return 0.045
 	end
 
 	local function attackNow(c, nowClock)
@@ -845,6 +918,8 @@ return (function()
 		local interval = getSafeAttackInterval(tool)
 		if (nowClock - lastAttackClock) < interval then return end
 		lastAttackClock = nowClock
+		local hum = c and c:FindFirstChildOfClass("Humanoid")
+		stripAttackAnimations(c, hum)
 		pcall(function()
 			tool:Activate()
 			if VirtualInputManager then
@@ -852,11 +927,10 @@ return (function()
 				local vp = cam and cam.ViewportSize or Vector2.new(640, 360)
 				local cx, cy = vp.X * 0.5, vp.Y * 0.5
 				VirtualInputManager:SendMouseButtonEvent(cx, cy, 0, true, game, 0)
-				task.delay(0.015, function()
-					pcall(function() VirtualInputManager:SendMouseButtonEvent(cx, cy, 0, false, game, 0) end)
-				end)
+				VirtualInputManager:SendMouseButtonEvent(cx, cy, 0, false, game, 0)
 			end
 		end)
+		stripAttackAnimations(c, hum)
 	end
 
 	local function getSkillConfig()
@@ -880,7 +954,7 @@ return (function()
 		if #keys == 0 then
 			keys = { Enum.KeyCode.Z, Enum.KeyCode.X, Enum.KeyCode.C, Enum.KeyCode.V, Enum.KeyCode.F }
 		end
-		return keys, math.max(0.14, dly)
+		return keys, math.max(0.12, dly)
 	end
 
 	local function rotateSkill(nowClock)
@@ -890,7 +964,7 @@ return (function()
 		lastSkillClock = nowClock
 		local kc = keys[((skillCycleIdx - 1) % #keys) + 1]
 		skillCycleIdx = skillCycleIdx + 1
-		local holdTime = CFG.UseSkillFastNotHold and 0.03 or 0.35
+		local holdTime = CFG.UseSkillFastNotHold and 0.02 or 0.30
 		if VirtualInputManager then
 			pcall(function()
 				VirtualInputManager:SendKeyEvent(true, kc, false, game)
@@ -1648,6 +1722,7 @@ return (function()
 			end },
 			{ tab = "LOCAL_PLAYER", kind = "btn", label = "Stop Tween", btn = "Click", fn = function()
 				local _, h, r = getRig()
+				clearHover(h)
 				if h and r then
 					pcall(function()
 						h.PlatformStand = false
@@ -2221,7 +2296,10 @@ return (function()
 				end
 
 				local c, h, r = getRig()
-				if not (c and h and r) then return end
+				if not (c and h and r) then
+					clearHover(nil)
+					return
+				end
 
 				applyMovementStats(h)
 				applyBoatSettings(c, h, now)
@@ -2299,6 +2377,7 @@ return (function()
 				local seaAttackNow = CFG.AutoSeaAttack and not farmingNow
 
 				if farmingNow then
+					setHoverPose(h, r, true)
 					if CFG.AutoBuso and (now - lastBusoClock) >= 5 then
 						lastBusoClock = now
 						if not c:FindFirstChild("HasBuso") then pcall(function() commF("Buso") end) end
@@ -2313,23 +2392,22 @@ return (function()
 						local tr = target:FindFirstChild("HumanoidRootPart")
 						if tr then
 							local clusterCenter = tr.Position
-							local off = Vector3.new(0, 7.5, 0)
+							local off = Vector3.new(0, 8.5, 0)
 							if CFG.FarmMastery and h.MaxHealth > 0 and ((h.Health / h.MaxHealth) * 100) <= (tonumber(CFG.HealthMasteryPct) or 40) then
 								off = Vector3.new(0, 22, 0)
 							elseif CFG.SelectMethodFarm == "Behind" then
 								off = -tr.CFrame.LookVector * 6.5
 							elseif CFG.SelectMethodFarm == "Below" then
-								off = Vector3.new(0, -7.5, 0)
+								off = Vector3.new(0, -8.5, 0)
 							end
-							h:ChangeState(Enum.HumanoidStateType.Physics)
-							r.AssemblyLinearVelocity = Vector3.zero
 							r.CFrame = CFrame.lookAt(clusterCenter + off, clusterCenter)
 							bringMobs(clusterCenter, target, now)
 							attackNow(c, now)
 							if CFG.UseSkillsPlusM1 or CFG.AutoUseSkills then rotateSkill(now) end
 						end
 					end
-				elseif seaAttackNow and (now - lastAttackClock) >= 0.2 then
+				elseif seaAttackNow and (now - lastAttackClock) >= 0.06 then
+					setHoverPose(h, r, true)
 					local sb = workspace:FindFirstChild("SeaBeasts")
 					if sb then
 						for _, m in ipairs(sb:GetChildren()) do
@@ -2344,15 +2422,15 @@ return (function()
 						end
 					end
 				elseif (CFG.AutoGetItems or CFG.AutoCollectBone or CFG.AutoCollectEgg or CFG.AutoCollectBerry) and (now - lastItemClock) >= 1.1 then
+					setHoverPose(h, r, true)
 					lastItemClock = now
 					local itemPart, itemModel = findCollectibleTarget(r.Position)
 					if itemPart then
-						h:ChangeState(Enum.HumanoidStateType.Physics)
-						r.AssemblyLinearVelocity = Vector3.zero
 						r.CFrame = itemPart.CFrame + Vector3.new(0, 1.5, 0)
 						interactWithItem(itemPart, itemModel)
 					end
 				elseif CFG.TeleportPlayer and CFG.SelectedPlayerPVP ~= "Nearest" and Players then
+					setHoverPose(h, r, true)
 					local tp = Players:FindFirstChild(CFG.SelectedPlayerPVP)
 					local tr = tp and tp.Character and tp.Character:FindFirstChild("HumanoidRootPart")
 					if tr then
@@ -2362,6 +2440,7 @@ return (function()
 						end
 					end
 				elseif CFG.TeleportToFruit then
+					setHoverPose(h, r, true)
 					for _, obj in ipairs(workspace:GetChildren()) do
 						if obj:IsA("Tool") and string.find(string.lower(obj.Name), "fruit", 1, true) then
 							local hdl = obj:FindFirstChild("Handle")
@@ -2369,12 +2448,15 @@ return (function()
 						end
 					end
 				elseif CFG.AutoCollectChests then
+					setHoverPose(h, r, true)
 					for _, obj in ipairs(workspace:GetChildren()) do
 						if string.find(string.lower(obj.Name), "chest", 1, true) then
 							local p = obj:IsA("BasePart") and obj or obj:FindFirstChildWhichIsA("BasePart")
 							if p then r.CFrame = p.CFrame + Vector3.new(0, 2, 0); break end
 						end
 					end
+				else
+					clearHover(h)
 				end
 
 				if CFG.AutoClick then attackNow(c, now) end
@@ -2433,6 +2515,7 @@ return (function()
 		if isUnloaded then return end
 		isUnloaded = true
 		saveConfig()
+		clearHover(nil)
 		for _, cn in ipairs(conns) do pcall(function() cn:Disconnect() end) end
 		table.clear(conns)
 		clearEsp()
