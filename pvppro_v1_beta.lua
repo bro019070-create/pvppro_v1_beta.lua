@@ -1,4 +1,4 @@
--- ARI Hub Banana-Style v2.2 | Kiểm tra kỹ & Fix triệt để xung đột (15 ảnh UI)
+-- ARI Hub Banana-Style v2.3 | Pure English Build (Anti-Translate Safe)
 return (function()
 	local function safeSrv(n)
 		local ok, s = pcall(function() return game:GetService(n) end)
@@ -28,7 +28,6 @@ return (function()
 	end
 	if not playerGui then return end
 
-	-- Dọn dẹp mọi phiên bản cũ trước đó để tránh trùng UI & vòng lặp
 	for _, k in ipairs({ "AriBananaStyleV2Cleanup", "AriHubV15BetaCleanup", "AriHubV14BetaCleanup" }) do
 		if _G[k] then pcall(_G[k]) end
 	end
@@ -39,12 +38,9 @@ return (function()
 	local function onConn(c) if c then table.insert(conns, c) end return c end
 
 	local CFG = {
-		-- Shop
 		SelectedWeaponShopIdx = 1,
-		-- LocalPlayer
-		LanguageVi = true,
+		LanguageMode = "English",
 		ShowFloatingStopTween = false,
-		-- Setting Farm
 		SelectWeapon = "Melee",
 		UseSkillsPlusM1 = false,
 		DoubleDamageFruit = false,
@@ -52,7 +48,6 @@ return (function()
 		KillAuraOnlyVolcano = false,
 		TimeDelayKill = 5,
 		AutoClick = false,
-		-- Hold and Select Skill
 		SkillMelee = "Z, X, C",
 		SkillSword = "Z, X",
 		SkillGun = "Z, X",
@@ -60,7 +55,6 @@ return (function()
 		UseSkillFastDontHold = true,
 		DelayMelee = 0.2,
 		DelaySword = 0.2,
-		-- Farming
 		SelectMethodFarm = "Above",
 		DistanceFarmAura = 300,
 		MaxMissingTyrantEyes = 0,
@@ -68,27 +62,23 @@ return (function()
 		IgnoreSummonTyrant = false,
 		HopFindKatakuri = false,
 		AutoFarmMobBoss = false,
-		-- Stack Farming
 		AutoNewWorld = false,
 		AutoThirdWorld = false,
 		CollectChaliceOrFist = false,
 		TeleportToFruit = false,
 		InstantCollectFruitRisk = false,
 		TeleportFruitNaturalOnly = false,
-		-- Farming Other
 		AutoCollectEggEaster = false,
 		AutoTrickOrTreat = false,
 		AutoFarmPumpkins = false,
 		AutoFarmJackLantern = false,
 		AutoHalloweenBosses = false,
-		-- Fruit and Raid, Dungeon
 		RandomDevilFruit = false,
 		AutoStoreFruit = false,
 		DropFruitWhenInvFull = false,
 		AutoCloseGachaUI = false,
 		SniperFruitName = "Dough-Dough",
 		AutoRaid = false,
-		-- Sea Event
 		SelectZone = "Zone 1 - 6",
 		SelectSeaEvents = "Sea Beast, TerrorShark, Leviathan",
 		SelectBoat = "Beast Hunter",
@@ -96,36 +86,30 @@ return (function()
 		UseDragonstormSea = false,
 		UseClickM1SkullGuitarSea = false,
 		AutoChangeDragonstormSkullGuitar = false,
-		-- Upgrade Race (Draco)
 		DracoStatusNote = "Draco: You have yet to achieve greatness",
 		AutoUpgradeRaceDraco = false,
 		AutoTrialDraco = false,
 		FullyTrialDraco = false,
 		IgnoreCraftVolcanicMagnet = false,
 		AutoBuyGearDraco = false,
-		-- Items / Volcano
 		AutoGetUpgradeItems = false,
 		AutoVolcanoEvent = false,
-		-- ESP
 		ESPBerry = false,
 		ESPIsland = false,
 		ESPFruit = true,
 		ESPPlayer = true,
-		-- PVP
 		SelectedPlayerPVP = "Nearest",
 		SelectMethodAimbot = "Silent Aim",
 		TeleportPlayerPVP = false,
 		AimSoruBody = false,
 		AutoAimbot = false,
 		AutoAimbotGun = false,
-		-- Webhook
 		WebhookUrl = "",
 		DiscordPingId = "",
 		PingEveryoneOrId = false,
 		NotiProfile = false,
 		SelectRarityFruit = "Mythical & Legendary",
 		WebhookStoreFruit = false,
-		-- Settings
 		WhiteScreen = false,
 		BlackScreen = false,
 		RemoveNotifications = false,
@@ -158,7 +142,6 @@ return (function()
 	end
 	refreshPlayerList()
 
-	-- Tách riêng các mốc thời gian để tránh xung đột nhịp thực thi
 	local lastFarmAttackClock = 0
 	local lastClickClock = 0
 	local lastSkillClock = 0
@@ -313,9 +296,9 @@ return (function()
 			timer = formatTimer(os.clock() - startClock),
 			serverTimer = formatTimer(workspace.DistributedGameTime or 0),
 			nextSpawn = formatTimer(math.max(0, 5873 - ((os.clock() - startClock) % 5873))),
-			levi = hasLevi and "Spawned ✅" or "Buy Find leviathan",
-			mirage = hasMirage and "Spawned ✅" or "❌",
-			prehistoric = hasPrehistoric and "Spawned ✅" or "❌",
+			levi = hasLevi and "Spawned [OK]" or "Buy Find leviathan",
+			mirage = hasMirage and "Spawned [OK]" or "Not Spawned",
+			prehistoric = hasPrehistoric and "Spawned [OK]" or "Not Spawned",
 		}
 	end
 
@@ -437,7 +420,6 @@ return (function()
 		end)
 	end
 
-	-- ScreenGui độc lập cho White Screen / Black Screen (tránh xung đột UI khác)
 	local screenModeGui = Instance.new("ScreenGui")
 	screenModeGui.Name = "AriScreenModeGui"
 	screenModeGui.ResetOnSpawn = false
@@ -450,13 +432,12 @@ return (function()
 	screenOverlay.Size = UDim2.fromScale(1, 1)
 	screenOverlay.Position = UDim2.fromScale(0, 0)
 	screenOverlay.BorderSizePixel = 0
-	screenOverlay.Text = "Tap to toggle Screen Mode"
+	screenOverlay.Text = "Tap to exit Screen Mode"
 	screenOverlay.Font = Enum.Font.GothamBold
 	screenOverlay.TextSize = 14
 	screenOverlay.Visible = false
 	screenOverlay.Parent = screenModeGui
 
-	-- UI CHÍNH
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "AriBananaStyleV2Gui"
 	gui.ResetOnSpawn = false
@@ -570,7 +551,7 @@ return (function()
 	hideBtn.TextColor3 = PAL.Gold
 	hideBtn.Font = Enum.Font.GothamBold
 	hideBtn.TextSize = 12
-	hideBtn.Text = "—"
+	hideBtn.Text = "-"
 	sharp(hideBtn)
 	hideBtn.Parent = mainFrame
 	Instance.new("UICorner", hideBtn).CornerRadius = UDim.new(0, 5)
@@ -590,7 +571,7 @@ return (function()
 	searchInput.BackgroundColor3 = PAL.Row
 	searchInput.TextColor3 = PAL.Text
 	searchInput.PlaceholderColor3 = PAL.Sub
-	searchInput.PlaceholderText = "Q Search section or Func"
+	searchInput.PlaceholderText = "Search section or Func"
 	searchInput.Font = Enum.Font.GothamBold
 	searchInput.TextSize = 10.5
 	searchInput.TextXAlignment = Enum.TextXAlignment.Left
@@ -798,8 +779,8 @@ return (function()
 		tick.BackgroundTransparency = 1
 		tick.TextColor3 = Color3.fromRGB(20, 16, 8)
 		tick.Font = Enum.Font.GothamBold
-		tick.TextSize = 12
-		tick.Text = isOn and "✓" or ""
+		tick.TextSize = 11
+		tick.Text = isOn and "ON" or ""
 		tick.Parent = sq
 
 		onConn(row.MouseButton1Click:Connect(onToggle))
@@ -956,7 +937,6 @@ return (function()
 		local st = getWorldStatusText()
 		local wShop = WEAPON_SHOP_LIST[CFG.SelectedWeaponShopIdx] or "Buy Dual Flintlock"
 		return {
-			-- Shop
 			{ tab = "SHOP", kind = "btn", label = "Redeem Code", btn = "Click", fn = function()
 				for _, code in ipairs({ "SUB2OFFICIALNOOBIE", "BIGNEWS", "THEGREATACE", "SUB2GAMERROBOT_EXP1", "FUDD10", "FUDD10_V2" }) do
 					pcall(function()
@@ -974,21 +954,19 @@ return (function()
 				renderPage(true)
 			end },
 
-			-- Status And Server
 			{ tab = "STATUS", kind = "info", text = "Timer: " .. st.timer },
 			{ tab = "STATUS", kind = "info", text = "Server Timer: " .. st.serverTimer },
 			{ tab = "STATUS", kind = "info", text = "Next Time Spawn Fist of Darkness or God's Chalice: " .. st.nextSpawn },
-			{ tab = "STATUS", kind = "info", text = "Elite Hunter: ✅" },
+			{ tab = "STATUS", kind = "info", text = "Elite Hunter: Active" },
 			{ tab = "STATUS", kind = "info", text = "Tyrant Eyes: " .. tostring(CFG.MaxMissingTyrantEyes) .. " Eyes" },
 			{ tab = "STATUS", kind = "info", text = "Cake Prince: Active / Ready" },
 			{ tab = "STATUS", kind = "info", text = "Leviathan: " .. st.levi },
 			{ tab = "STATUS", kind = "info", text = "Mirage Island: " .. st.mirage },
 			{ tab = "STATUS", kind = "info", text = "Prehistoric Island: " .. st.prehistoric },
 
-			-- LocalPlayer
 			{ tab = "LOCAL", kind = "sec", title = "Local Player" },
-			{ tab = "LOCAL", kind = "sel", label = "Language (rejoin to apply):", val = CFG.LanguageVi and "Tiếng Việt" or "English", fn = function()
-				CFG.LanguageVi = not CFG.LanguageVi; renderPage(true)
+			{ tab = "LOCAL", kind = "sel", label = "Language (rejoin to apply):", val = CFG.LanguageMode, fn = function()
+				CFG.LanguageMode = (CFG.LanguageMode == "English") and "English (Safe)" or "English"; renderPage(true)
 			end },
 			{ tab = "LOCAL", kind = "btn", label = "Stop Tween", btn = "Click", fn = stopTweenNow },
 			{ tab = "LOCAL", kind = "btn", label = "Show/Hide Floating Stop Tween", btn = CFG.ShowFloatingStopTween and "Hide" or "Show", fn = function()
@@ -1006,7 +984,6 @@ return (function()
 			{ tab = "LOCAL", kind = "btn", label = "Load config in Web", btn = "Click", fn = function() renderPage(true) end },
 			{ tab = "LOCAL", kind = "btn", label = "Push Data To Web ( just push when join game )", btn = "Click", fn = function() renderPage(true) end },
 
-			-- Setting Farm
 			{ tab = "SET_FARM", kind = "sec", title = "Setting Farm" },
 			{ tab = "SET_FARM", kind = "sel", label = "Select Weapon:", val = CFG.SelectWeapon, fn = function()
 				local i = table.find(SELECT_WEAPON_LIST, CFG.SelectWeapon) or 1
@@ -1033,7 +1010,6 @@ return (function()
 				CFG.AutoClick = not CFG.AutoClick; renderPage(true)
 			end },
 
-			-- Hold and Select Skill
 			{ tab = "SKILL", kind = "sec", title = "Select Skills" },
 			{ tab = "SKILL", kind = "sel", label = "Select Skills Melee:", val = CFG.SkillMelee, fn = function()
 				CFG.SkillMelee = (CFG.SkillMelee == "Z, X, C") and "Z, X, C, V" or "Z, X, C"; renderPage(true)
@@ -1058,7 +1034,6 @@ return (function()
 				CFG.DelaySword = (CFG.DelaySword >= 0.8) and 0.2 or (CFG.DelaySword + 0.2); renderPage(true)
 			end },
 
-			-- Farming
 			{ tab = "FARMING", kind = "sec", title = "Setting Farm" },
 			{ tab = "FARMING", kind = "tog", label = "Auto Farm Nearest / Mob", val = CFG.AutoFarmMobBoss, fn = function()
 				CFG.AutoFarmMobBoss = not CFG.AutoFarmMobBoss; renderPage(true)
@@ -1085,7 +1060,6 @@ return (function()
 				CFG.HopFindKatakuri = not CFG.HopFindKatakuri; renderPage(true)
 			end },
 
-			-- Stack Farming
 			{ tab = "STACK", kind = "sec", title = "Auto World" },
 			{ tab = "STACK", kind = "tog", label = "Auto New World", val = CFG.AutoNewWorld, fn = function()
 				CFG.AutoNewWorld = not CFG.AutoNewWorld; if CFG.AutoNewWorld then teleportSea(2) end; renderPage(true)
@@ -1107,7 +1081,6 @@ return (function()
 				CFG.TeleportFruitNaturalOnly = not CFG.TeleportFruitNaturalOnly; renderPage(true)
 			end },
 
-			-- Farming Other
 			{ tab = "OTHER", kind = "sec", title = "Event Easter" },
 			{ tab = "OTHER", kind = "btn", label = "Open Easter Shop", btn = "Click", fn = function() commF("EasterShop") end },
 			{ tab = "OTHER", kind = "tog", label = "Auto Collect Egg Easter", val = CFG.AutoCollectEggEaster, fn = function()
@@ -1127,7 +1100,6 @@ return (function()
 				CFG.AutoHalloweenBosses = not CFG.AutoHalloweenBosses; renderPage(true)
 			end },
 
-			-- Fruit and Raid, Dungeon
 			{ tab = "FRUIT_RAID", kind = "sec", title = "Devil Fruit" },
 			{ tab = "FRUIT_RAID", kind = "tog", label = "Random Devil Fruit", val = CFG.RandomDevilFruit, fn = function()
 				CFG.RandomDevilFruit = not CFG.RandomDevilFruit; renderPage(true)
@@ -1152,7 +1124,6 @@ return (function()
 				CFG.SniperFruitName = fruits[(i % #fruits) + 1]; renderPage(true)
 			end },
 
-			-- Sea Event
 			{ tab = "SEA", kind = "sec", title = "Setting" },
 			{ tab = "SEA", kind = "sel", label = "Select Zone:", val = CFG.SelectZone, fn = function()
 				local i = table.find(ZONE_LIST, CFG.SelectZone) or 1
@@ -1177,7 +1148,6 @@ return (function()
 				CFG.AutoChangeDragonstormSkullGuitar = not CFG.AutoChangeDragonstormSkullGuitar; renderPage(true)
 			end },
 
-			-- Upgrade Race
 			{ tab = "RACE", kind = "sec", title = "Race Draco" },
 			{ tab = "RACE", kind = "tog", label = "Auto Upgrade Race V2-V3 Draco", val = CFG.AutoUpgradeRaceDraco, fn = function()
 				CFG.AutoUpgradeRaceDraco = not CFG.AutoUpgradeRaceDraco; renderPage(true)
@@ -1196,7 +1166,6 @@ return (function()
 				CFG.AutoBuyGearDraco = not CFG.AutoBuyGearDraco; renderPage(true)
 			end },
 
-			-- Items & Volcano
 			{ tab = "ITEMS", kind = "sec", title = "Get and Upgrade Items" },
 			{ tab = "ITEMS", kind = "tog", label = "Auto Get & Upgrade Items", val = CFG.AutoGetUpgradeItems, fn = function()
 				CFG.AutoGetUpgradeItems = not CFG.AutoGetUpgradeItems; renderPage(true)
@@ -1206,7 +1175,6 @@ return (function()
 				CFG.AutoVolcanoEvent = not CFG.AutoVolcanoEvent; renderPage(true)
 			end },
 
-			-- ESP
 			{ tab = "ESP", kind = "sec", title = "ESP" },
 			{ tab = "ESP", kind = "tog", label = "ESP Berry", val = CFG.ESPBerry, fn = function()
 				CFG.ESPBerry = not CFG.ESPBerry; updateEsp(); renderPage(true)
@@ -1221,7 +1189,6 @@ return (function()
 				CFG.ESPPlayer = not CFG.ESPPlayer; updateEsp(); renderPage(true)
 			end },
 
-			-- PVP
 			{ tab = "PVP", kind = "sec", title = "PVP" },
 			{ tab = "PVP", kind = "sel", label = "Select Player PVP:", val = CFG.SelectedPlayerPVP, fn = function()
 				local i = table.find(playerCandidates, CFG.SelectedPlayerPVP) or 1
@@ -1247,7 +1214,6 @@ return (function()
 				CFG.AutoAimbotGun = not CFG.AutoAimbotGun; renderPage(true)
 			end },
 
-			-- Tab Webhook
 			{ tab = "WEBHOOK", kind = "sec", title = "Webhook" },
 			{ tab = "WEBHOOK", kind = "input", title = "Input Url Webhook", ph = "Type here", val = CFG.WebhookUrl, fn = function(v)
 				CFG.WebhookUrl = string.gsub(v or "", "^%s*(.-)%s*$", "%1")
@@ -1271,7 +1237,6 @@ return (function()
 				CFG.WebhookStoreFruit = not CFG.WebhookStoreFruit; renderPage(true)
 			end },
 
-			-- Setting Tab
 			{ tab = "SETTING", kind = "sec", title = "Settings" },
 			{ tab = "SETTING", kind = "tog", label = "White Screen", val = CFG.WhiteScreen, fn = function()
 				CFG.WhiteScreen = not CFG.WhiteScreen
@@ -1596,5 +1561,5 @@ return (function()
 
 	renderPage(false)
 	updateEsp()
-	print("[Banana Cat Hub V2.2 - ARI Edition] Đã rà soát và sạch lỗi xung đột.")
+	print("[Banana Cat Hub V2.3 - ARI Edition] Loaded successfully.")
 end)()
