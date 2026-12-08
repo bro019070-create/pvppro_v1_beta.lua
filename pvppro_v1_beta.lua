@@ -1,4 +1,4 @@
--- ARI Anime Hub V4.7 (Delta Checked + Hop Priority) | Best-of-Hubs Farm + Auto All + All Skills (Z, X, C, V, F) + Full Moon Hop V4 + Auto TP Temple/Mirage + Auto Lock Moon Cam & Race V3 on Mirage + Auto V4 Awaken (Y)
+-- ARI Anime Hub V4.7 (Delta Checked + Hop Priority) | Black & Red Tactical Button + Fixed UI
 return (function()
 	local function safeSrv(n)
 		local ok, s = pcall(function() return game:GetService(n) end)
@@ -45,8 +45,8 @@ return (function()
 	local CONFIG_FILE = "AriAnimeHub_V4_Config_" .. tostring(player.UserId) .. ".json"
 
 	local THEMES = {
+		{ name = "Crimson", accent = Color3.fromRGB(255, 34, 62), accentDark = Color3.fromRGB(145, 14, 28), inkOnAccent = Color3.fromRGB(255, 250, 252) },
 		{ name = "Gold", accent = Color3.fromRGB(245, 196, 88), accentDark = Color3.fromRGB(178, 130, 42), inkOnAccent = Color3.fromRGB(22, 16, 6) },
-		{ name = "Crimson", accent = Color3.fromRGB(255, 82, 108), accentDark = Color3.fromRGB(165, 36, 58), inkOnAccent = Color3.fromRGB(255, 250, 252) },
 		{ name = "Violet", accent = Color3.fromRGB(176, 118, 255), accentDark = Color3.fromRGB(106, 58, 185), inkOnAccent = Color3.fromRGB(250, 248, 255) },
 		{ name = "Cyan", accent = Color3.fromRGB(82, 224, 245), accentDark = Color3.fromRGB(32, 138, 165), inkOnAccent = Color3.fromRGB(10, 24, 30) },
 		{ name = "Sakura", accent = Color3.fromRGB(255, 145, 198), accentDark = Color3.fromRGB(182, 74, 132), inkOnAccent = Color3.fromRGB(34, 12, 24) },
@@ -78,7 +78,7 @@ return (function()
 	local FULL_MOON_TP_TARGETS = { "Temple of Time", "Mirage Island" }
 
 	local DEFAULT_CFG = {
-		ThemeName = "Gold",
+		ThemeName = "Crimson",
 		ShowFloatingStopTween = false,
 		WalkSpeedVal = 16,
 		JumpPowerVal = 50,
@@ -263,7 +263,7 @@ return (function()
 			elseif kind == "fruit" then return th.accent:Lerp(Color3.fromRGB(255, 225, 130), 0.25) end
 			return th.accent
 		end
-		if kind == "player" then return Color3.fromRGB(255, 125, 195)
+		if kind == "player" then return Color3.fromRGB(255, 75, 105)
 		elseif kind == "island" then return Color3.fromRGB(125, 230, 255)
 		elseif kind == "fruit" then return Color3.fromRGB(245, 195, 95) end
 		return th.accent
@@ -1217,7 +1217,8 @@ return (function()
 
 	local function getWorldStatusText()
 		local hasMirage, hasLevi, hasPrehistoric = false, false, false
-		local fullMoon = isFullMoonActive()
+		local fullMoon = false
+		pcall(function() fullMoon = isFullMoonActive() end)
 		pcall(function()
 			local loc = workspace:FindFirstChild("_WorldOrigin") and workspace._WorldOrigin:FindFirstChild("Locations")
 			if loc then
@@ -1231,9 +1232,11 @@ return (function()
 				end
 			end
 		end)
+		local dgt = 0
+		pcall(function() dgt = workspace.DistributedGameTime or 0 end)
 		return {
 			timer = formatTimer(os.clock() - startClock),
-			serverTimer = formatTimer(workspace.DistributedGameTime or 0),
+			serverTimer = formatTimer(dgt),
 			nextSpawn = formatTimer(math.max(0, 5873 - ((os.clock() - startClock) % 5873))),
 			moon = fullMoon and "Full Moon [ACTIVE]" or "Not Full Moon",
 			levi = hasLevi and "Spawned [OK]" or "Buy Find leviathan",
@@ -1384,7 +1387,7 @@ return (function()
 		if type(req) ~= "function" then return end
 		local bodyStr = safeEncode({
 			content = (CFG.PingEveryoneOrId and ((CFG.DiscordPingId ~= "" and ("<@" .. CFG.DiscordPingId .. "> ") or "@everyone ")) or "") .. "**" .. titleTxt .. "**",
-			embeds = {{ description = descTxt, color = 15250012 }}
+			embeds = {{ description = descTxt, color = 16717886 }}
 		})
 		if not bodyStr then return end
 		pcall(function()
@@ -1423,10 +1426,10 @@ return (function()
 	gui.Parent = playerGui
 
 	local PAL = {
-		Bg = Color3.fromRGB(16, 16, 20),
-		Panel = Color3.fromRGB(24, 24, 30),
-		Row = Color3.fromRGB(34, 34, 42),
-		RowAlt = Color3.fromRGB(48, 48, 58),
+		Bg = Color3.fromRGB(12, 12, 15),
+		Panel = Color3.fromRGB(20, 20, 25),
+		Row = Color3.fromRGB(30, 30, 38),
+		RowAlt = Color3.fromRGB(44, 44, 56),
 		Text = Color3.fromRGB(252, 252, 255),
 		Sub = Color3.fromRGB(205, 205, 218),
 	}
@@ -1504,138 +1507,84 @@ return (function()
 	Instance.new("UICorner", floatingStopBtn).CornerRadius = UDim.new(0, 6)
 	onConn(floatingStopBtn.MouseButton1Click:Connect(stopTweenNow))
 
+	-- NÚT BẬT/TẮT CHỦ ĐẠO ĐEN & ĐỎ NGẦU
 	local chibiBtn = Instance.new("TextButton")
-	chibiBtn.Name = "AriChibiAnimeToggle"
-	chibiBtn.Size = UDim2.fromOffset(58, 58)
+	chibiBtn.Name = "AriCrimsonBladeToggle"
+	chibiBtn.Size = UDim2.fromOffset(60, 60)
 	chibiBtn.Position = UDim2.fromOffset(12, 144)
-	chibiBtn.BackgroundColor3 = Color3.fromRGB(28, 22, 34)
+	chibiBtn.BackgroundColor3 = Color3.fromRGB(11, 11, 14)
 	chibiBtn.BackgroundTransparency = 0
 	chibiBtn.Text = ""
 	chibiBtn.AutoButtonColor = false
 	chibiBtn.ZIndex = 25
 	chibiBtn.Parent = gui
-	Instance.new("UICorner", chibiBtn).CornerRadius = UDim.new(1, 0)
+	Instance.new("UICorner", chibiBtn).CornerRadius = UDim.new(0, 14)
+
+	local btnGrad = Instance.new("UIGradient", chibiBtn)
+	btnGrad.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(24, 10, 14)),
+		ColorSequenceKeypoint.new(0.55, Color3.fromRGB(12, 12, 15)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(48, 8, 15)),
+	})
+	btnGrad.Rotation = 45
+
 	local chibiStroke = Instance.new("UIStroke", chibiBtn)
 	chibiStroke.Thickness = 2
+	chibiStroke.Color = Color3.fromRGB(255, 34, 62)
 
-	local earL = Instance.new("Frame")
-	earL.Size = UDim2.fromOffset(14, 14)
-	earL.Position = UDim2.fromOffset(5, 1)
-	earL.Rotation = -24
-	earL.BackgroundColor3 = Color3.fromRGB(255, 152, 204)
-	earL.BorderSizePixel = 0
-	earL.ZIndex = 24
-	earL.Parent = chibiBtn
-	Instance.new("UICorner", earL).CornerRadius = UDim.new(0, 5)
+	-- Khung góc đỏ chiến thuật
+	local cornerAccent = Instance.new("Frame")
+	cornerAccent.Size = UDim2.fromOffset(48, 48)
+	cornerAccent.Position = UDim2.fromOffset(6, 5)
+	cornerAccent.BackgroundColor3 = Color3.fromRGB(20, 12, 15)
+	cornerAccent.BorderSizePixel = 0
+	cornerAccent.ZIndex = 26
+	cornerAccent.Parent = chibiBtn
+	Instance.new("UICorner", cornerAccent).CornerRadius = UDim.new(0, 10)
+	local innerSt = Instance.new("UIStroke", cornerAccent)
+	innerSt.Thickness = 1.2
+	innerSt.Color = Color3.fromRGB(165, 18, 36)
 
-	local earR = Instance.new("Frame")
-	earR.Size = UDim2.fromOffset(14, 14)
-	earR.Position = UDim2.fromOffset(39, 1)
-	earR.Rotation = 24
-	earR.BackgroundColor3 = Color3.fromRGB(255, 152, 204)
-	earR.BorderSizePixel = 0
-	earR.ZIndex = 24
-	earR.Parent = chibiBtn
-	Instance.new("UICorner", earR).CornerRadius = UDim.new(0, 5)
+	-- Biểu tượng lưỡi dao / tia chớp đỏ chéo ngầu
+	local bladeSlash = Instance.new("Frame")
+	bladeSlash.Size = UDim2.fromOffset(30, 4)
+	bladeSlash.Position = UDim2.fromOffset(9, 19)
+	bladeSlash.Rotation = -38
+	bladeSlash.BackgroundColor3 = Color3.fromRGB(255, 42, 68)
+	bladeSlash.BorderSizePixel = 0
+	bladeSlash.ZIndex = 27
+	bladeSlash.Parent = cornerAccent
+	Instance.new("UICorner", bladeSlash).CornerRadius = UDim.new(1, 0)
 
-	local bowRibbon = Instance.new("Frame")
-	bowRibbon.Size = UDim2.fromOffset(10, 7)
-	bowRibbon.Position = UDim2.fromOffset(35, 5)
-	bowRibbon.BackgroundColor3 = Color3.fromRGB(255, 92, 148)
-	bowRibbon.BorderSizePixel = 0
-	bowRibbon.ZIndex = 27
-	bowRibbon.Parent = chibiBtn
-	Instance.new("UICorner", bowRibbon).CornerRadius = UDim.new(1, 0)
+	local bladeSlash2 = Instance.new("Frame")
+	bladeSlash2.Size = UDim2.fromOffset(22, 3)
+	bladeSlash2.Position = UDim2.fromOffset(15, 25)
+	bladeSlash2.Rotation = -38
+	bladeSlash2.BackgroundColor3 = Color3.fromRGB(180, 16, 34)
+	bladeSlash2.BorderSizePixel = 0
+	bladeSlash2.ZIndex = 27
+	bladeSlash2.Parent = cornerAccent
+	Instance.new("UICorner", bladeSlash2).CornerRadius = UDim.new(1, 0)
 
-	local hairCap = Instance.new("Frame")
-	hairCap.Size = UDim2.fromOffset(48, 24)
-	hairCap.Position = UDim2.fromOffset(5, 5)
-	hairCap.BackgroundColor3 = Color3.fromRGB(255, 145, 198)
-	hairCap.BorderSizePixel = 0
-	hairCap.ZIndex = 25
-	hairCap.Parent = chibiBtn
-	Instance.new("UICorner", hairCap).CornerRadius = UDim.new(1, 0)
-
-	local chibiFace = Instance.new("Frame")
-	chibiFace.Size = UDim2.fromOffset(40, 26)
-	chibiFace.Position = UDim2.fromOffset(9, 19)
-	chibiFace.BackgroundColor3 = Color3.fromRGB(255, 228, 214)
-	chibiFace.BorderSizePixel = 0
-	chibiFace.ZIndex = 26
-	chibiFace.Parent = chibiBtn
-	Instance.new("UICorner", chibiFace).CornerRadius = UDim.new(1, 0)
-
-	local eyeL = Instance.new("Frame")
-	eyeL.Size = UDim2.fromOffset(6.5, 8.5)
-	eyeL.Position = UDim2.fromOffset(8.5, 6.5)
-	eyeL.BackgroundColor3 = Color3.fromRGB(48, 24, 68)
-	eyeL.BorderSizePixel = 0
-	eyeL.ZIndex = 27
-	eyeL.Parent = chibiFace
-	Instance.new("UICorner", eyeL).CornerRadius = UDim.new(1, 0)
-	local glL = Instance.new("Frame")
-	glL.Size = UDim2.fromOffset(2.5, 2.5)
-	glL.Position = UDim2.fromOffset(1, 1)
-	glL.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-	glL.BorderSizePixel = 0
-	glL.ZIndex = 28
-	glL.Parent = eyeL
-	Instance.new("UICorner", glL).CornerRadius = UDim.new(1, 0)
-
-	local eyeR = Instance.new("Frame")
-	eyeR.Size = UDim2.fromOffset(6.5, 8.5)
-	eyeR.Position = UDim2.fromOffset(25, 6.5)
-	eyeR.BackgroundColor3 = Color3.fromRGB(48, 24, 68)
-	eyeR.BorderSizePixel = 0
-	eyeR.ZIndex = 27
-	eyeR.Parent = chibiFace
-	Instance.new("UICorner", eyeR).CornerRadius = UDim.new(1, 0)
-	local glR = Instance.new("Frame")
-	glR.Size = UDim2.fromOffset(2.5, 2.5)
-	glR.Position = UDim2.fromOffset(1, 1)
-	glR.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-	glR.BorderSizePixel = 0
-	glR.ZIndex = 28
-	glR.Parent = eyeR
-	Instance.new("UICorner", glR).CornerRadius = UDim.new(1, 0)
-
-	local blushL = Instance.new("Frame")
-	blushL.Size = UDim2.fromOffset(7, 4)
-	blushL.Position = UDim2.fromOffset(4, 15)
-	blushL.BackgroundColor3 = Color3.fromRGB(255, 122, 162)
-	blushL.BorderSizePixel = 0
-	blushL.ZIndex = 27
-	blushL.Parent = chibiFace
-	Instance.new("UICorner", blushL).CornerRadius = UDim.new(1, 0)
-
-	local blushR = Instance.new("Frame")
-	blushR.Size = UDim2.fromOffset(7, 4)
-	blushR.Position = UDim2.fromOffset(29, 15)
-	blushR.BackgroundColor3 = Color3.fromRGB(255, 122, 162)
-	blushR.BorderSizePixel = 0
-	blushR.ZIndex = 27
-	blushR.Parent = chibiFace
-	Instance.new("UICorner", blushR).CornerRadius = UDim.new(1, 0)
-
-	local mouthLbl = Instance.new("TextLabel")
-	mouthLbl.Size = UDim2.fromOffset(12, 10)
-	mouthLbl.Position = UDim2.fromOffset(14, 12)
-	mouthLbl.BackgroundTransparency = 1
-	mouthLbl.TextColor3 = Color3.fromRGB(190, 58, 96)
-	mouthLbl.Font = Enum.Font.GothamBold
-	mouthLbl.TextSize = 9
-	mouthLbl.Text = "ω"
-	mouthLbl.ZIndex = 27
-	mouthLbl.Parent = chibiFace
+	local coreDiamond = Instance.new("Frame")
+	coreDiamond.Size = UDim2.fromOffset(10, 10)
+	coreDiamond.Position = UDim2.fromOffset(19, 13)
+	coreDiamond.Rotation = 45
+	coreDiamond.BackgroundColor3 = Color3.fromRGB(255, 28, 54)
+	coreDiamond.BorderSizePixel = 0
+	coreDiamond.ZIndex = 28
+	coreDiamond.Parent = cornerAccent
+	Instance.new("UICorner", coreDiamond).CornerRadius = UDim.new(0, 2)
 
 	local chibiTag = Instance.new("TextLabel")
-	chibiTag.Size = UDim2.fromOffset(56, 11)
-	chibiTag.Position = UDim2.fromOffset(1, 45)
+	chibiTag.Size = UDim2.fromOffset(56, 12)
+	chibiTag.Position = UDim2.fromOffset(2, 45)
 	chibiTag.BackgroundTransparency = 1
-	chibiTag.Font = Enum.Font.GothamBold
-	chibiTag.TextSize = 7.5
-	chibiTag.Text = "ARI CHIBI"
-	chibiTag.ZIndex = 28
+	chibiTag.Font = Enum.Font.GothamBlack
+	chibiTag.TextSize = 8
+	chibiTag.TextColor3 = Color3.fromRGB(255, 56, 82)
+	chibiTag.Text = "ARI V4.7"
+	chibiTag.ZIndex = 29
 	sharp(chibiTag)
 	chibiTag.Parent = chibiBtn
 
@@ -1786,8 +1735,8 @@ return (function()
 		tabListScroll.ScrollBarImageColor3 = th.accent
 		contentScroll.ScrollBarImageColor3 = th.accent
 		floatingStopBtn.BackgroundColor3 = th.accentDark
-		chibiStroke.Color = th.accent
-		chibiTag.TextColor3 = th.accent
+		chibiStroke.Color = Color3.fromRGB(255, 34, 62)
+		chibiTag.TextColor3 = Color3.fromRGB(255, 64, 90)
 		floatingStopBtn.Visible = CFG.ShowFloatingStopTween
 		syncScreenOverlay()
 	end
@@ -2079,7 +2028,6 @@ return (function()
 	local function buildAllEntries()
 		local st = getWorldStatusText()
 		return {
-			-- FARMING CHUYÊN SÂU
 			{ tab = "FARMING", kind = "sec", title = "Deep Farm & Treo Farm" },
 			{ tab = "FARMING", kind = "btn", label = "Safe Farm Preset (1-Tap All)", btn = "Apply", fn = function()
 				applySafeFarmPreset(); renderPage(true)
@@ -2124,7 +2072,6 @@ return (function()
 				CFG.HopFindKatakuri = not CFG.HopFindKatakuri; saveConfig(); renderPage(true)
 			end },
 
-			-- SKILLS & MASTERY
 			{ tab = "SET_FARM", kind = "sec", title = "All Skills & Mastery Automation" },
 			{ tab = "SET_FARM", kind = "btn", label = "Set All Weapons To Z, X, C, V, F", btn = "All Z-F", fn = function()
 				CFG.SkillMelee = "Z, X, C, V, F"
@@ -2170,7 +2117,6 @@ return (function()
 				CFG.AutoClick = not CFG.AutoClick; saveConfig(); renderPage(true)
 			end },
 
-			-- HAKI COLOR & FIGHTING STYLES
 			{ tab = "HAKI_STYLE", kind = "sec", title = "Auto Get Haki Color" },
 			{ tab = "HAKI_STYLE", kind = "sel", label = "Select Haki Color:", val = CFG.SelectedHakiColor, fn = function()
 				local i = table.find(HAKI_COLORS, CFG.SelectedHakiColor) or 1
@@ -2201,7 +2147,6 @@ return (function()
 				CFG.AutoLearnFightingStyle = not CFG.AutoLearnFightingStyle; saveConfig(); renderPage(true)
 			end },
 
-			-- ITEMS & FRUIT & RAID
 			{ tab = "ITEMS_FRUIT", kind = "sec", title = "Auto Get Items & Materials" },
 			{ tab = "ITEMS_FRUIT", kind = "tog", label = "Auto Get Items (Drops / Keys / Mats)", sub = "Auto collect nearby dropped items, keys, materials, prompts & chalice/fist", val = CFG.AutoGetItems, fn = function()
 				CFG.AutoGetItems = not CFG.AutoGetItems; saveConfig(); renderPage(true)
@@ -2245,7 +2190,6 @@ return (function()
 				CFG.SniperFruitName = fruits[(i % #fruits) + 1]; saveConfig(); renderPage(true)
 			end },
 
-			-- SEA & RACE V1->V4
 			{ tab = "SEA_RACE", kind = "sec", title = "Auto Race V1 -> V2 -> V3 -> V4" },
 			{ tab = "SEA_RACE", kind = "tog", label = "Auto Awaken V4 When Full", sub = "Automatically presses Y & triggers awakening when V4 meter is full", val = CFG.AutoAwakenV4Full, fn = function()
 				CFG.AutoAwakenV4Full = not CFG.AutoAwakenV4Full; saveConfig(); renderPage(true)
@@ -2286,7 +2230,6 @@ return (function()
 				commF("BuyBoat", CFG.SelectBoat)
 			end },
 
-			-- ESP
 			{ tab = "ESP", kind = "sec", title = "ESP (Player + Island + Fruit)" },
 			{ tab = "ESP", kind = "sel", label = "ESP Color Mode:", val = CFG.ESPColorMode, fn = function()
 				local i = table.find(ESP_COLOR_MODES, CFG.ESPColorMode) or 1
@@ -2309,7 +2252,6 @@ return (function()
 				CFG.ESPHighlight = not CFG.ESPHighlight; saveConfig(); local _, _, r = getRig(); rebuildEspTargets(r and r.Position); renderPage(true)
 			end },
 
-			-- PVP AIM
 			{ tab = "PVP", kind = "sec", title = "Target Lock & Skill Aim" },
 			{ tab = "PVP", kind = "sel", label = "Target Player:", val = CFG.SelectedPlayerPVP, fn = function()
 				local i = table.find(playerCandidates, CFG.SelectedPlayerPVP) or 1
@@ -2333,7 +2275,6 @@ return (function()
 				CFG.SkillAimStyle = SKILL_AIM_STYLES[(i % #SKILL_AIM_STYLES) + 1]; saveConfig(); renderPage(true)
 			end },
 
-			-- STATUS & HOP SV
 			{ tab = "STATUS_SHOP", kind = "sec", title = "Full Moon V4 TP, Cam & Smart Hop V2" },
 			{ tab = "STATUS_SHOP", kind = "tog", label = "Auto Lock Camera On Moon", sub = "Smoothly aims camera toward the moon during Full Moon", val = CFG.AutoLockMoonCam, fn = function()
 				CFG.AutoLockMoonCam = not CFG.AutoLockMoonCam; saveConfig(); renderPage(true)
@@ -2424,7 +2365,6 @@ return (function()
 			{ tab = "STATUS_SHOP", kind = "btn", label = "Teleport New World", btn = "Go", fn = function() teleportSea(2) end },
 			{ tab = "STATUS_SHOP", kind = "btn", label = "Teleport Third Sea", btn = "Go", fn = function() teleportSea(3) end },
 
-			-- LOCALPLAYER
 			{ tab = "LOCAL", kind = "sec", title = "Local Player" },
 			{ tab = "LOCAL", kind = "tog", label = "Apply Custom Speed / Jump", val = CFG.ApplyMoveStats, fn = function()
 				CFG.ApplyMoveStats = not CFG.ApplyMoveStats; saveConfig(); renderPage(true)
@@ -2452,7 +2392,6 @@ return (function()
 				renderPage(true)
 			end },
 
-			-- WEBHOOK
 			{ tab = "WEBHOOK", kind = "sec", title = "Discord Webhook" },
 			{ tab = "WEBHOOK", kind = "input", title = "Input Url Webhook", ph = "Type here", val = CFG.WebhookUrl, fn = function(v)
 				CFG.WebhookUrl = string.gsub(v or "", "^%s*(.-)%s*$", "%1")
@@ -2477,7 +2416,6 @@ return (function()
 				CFG.WebhookStoreFruit = not CFG.WebhookStoreFruit; saveConfig(); renderPage(true)
 			end },
 
-			-- SETTING
 			{ tab = "SETTING", kind = "sec", title = "Config Auto-Save & Auto-Load" },
 			{ tab = "SETTING", kind = "tog", label = "Auto Save Config", sub = "Automatically saves settings whenever changed", val = CFG.AutoSaveConfig, fn = function()
 				CFG.AutoSaveConfig = not CFG.AutoSaveConfig; saveConfig(true); renderPage(true)
@@ -2559,61 +2497,68 @@ return (function()
 
 	renderPage = function(preserveScroll)
 		if isUnloaded then return end
-		local th = getTheme()
-		local prevY = preserveScroll and contentScroll.CanvasPosition.Y or 0
-		local q = string.lower(string.gsub(searchInput.Text or "", "^%s*(.-)%s*$", "%1"))
-		local searching = #q > 0
+		pcall(function()
+			local th = getTheme()
+			local prevY = preserveScroll and contentScroll.CanvasPosition.Y or 0
+			local q = string.lower(string.gsub(searchInput.Text or "", "^%s*(.-)%s*$", "%1"))
+			local searching = #q > 0
 
-		for id, tb in pairs(tabBtns) do
-			local active = (id == activeTabId) and not searching
-			tb.btn.BackgroundTransparency = active and 0 or 1
-			tb.btn.BackgroundColor3 = PAL.RowAlt
-			tb.btn.TextColor3 = active and th.accent or PAL.Text
-			tb.bar.BackgroundColor3 = th.accent
-			tb.bar.Visible = active
-		end
+			for id, tb in pairs(tabBtns) do
+				local active = (id == activeTabId) and not searching
+				tb.btn.BackgroundTransparency = active and 0 or 1
+				tb.btn.BackgroundColor3 = PAL.RowAlt
+				tb.btn.TextColor3 = active and th.accent or PAL.Text
+				tb.bar.BackgroundColor3 = th.accent
+				tb.bar.Visible = active
+			end
 
-		local curTabObj = nil
-		for _, t in ipairs(TABS) do if t.id == activeTabId then curTabObj = t break end end
-		rightTitle.Text = searching and ("Search: " .. q) or (curTabObj and curTabObj.title or activeTabId)
+			local curTabObj = nil
+			for _, t in ipairs(TABS) do if t.id == activeTabId then curTabObj = t break end end
+			rightTitle.Text = searching and ("Search: " .. q) or (curTabObj and curTabObj.title or activeTabId)
 
-		clearContent()
-		local all = buildAllEntries()
-		local idx = 1
-		for _, item in ipairs(all) do
-			local match = searching
-				and (string.find(string.lower(item.label or item.text or item.title or ""), q, 1, true) ~= nil)
-				or (item.tab == activeTabId)
-			if match then
-				if item.kind == "sec" then
-					addSectionBar(item.title, idx); idx = idx + 1
-				elseif item.kind == "btn" then
-					addClickBtnRow(item.label, item.btn, idx, item.fn); idx = idx + 1
-				elseif item.kind == "tog" then
-					addToggleRow(item.label, item.sub, item.val, idx, item.fn); idx = idx + 1
-				elseif item.kind == "sel" then
-					addSelectorRow(item.label, item.val, idx, item.fn); idx = idx + 1
-				elseif item.kind == "box" then
-					addValueBoxRow(item.label, item.val, idx, item.fn); idx = idx + 1
-				elseif item.kind == "input" then
-					addInputCardRow(item.title, item.ph, item.val, idx, item.fn); idx = idx + 1
-				elseif item.kind == "info" then
-					addStatusLineRow(item.text, idx); idx = idx + 1
+			clearContent()
+			local okBuild, all = pcall(buildAllEntries)
+			if not okBuild or type(all) ~= "table" then
+				addStatusLineRow("Error building entries, retrying...", 1)
+				return
+			end
+
+			local idx = 1
+			for _, item in ipairs(all) do
+				local match = searching
+					and (string.find(string.lower(item.label or item.text or item.title or ""), q, 1, true) ~= nil)
+					or (item.tab == activeTabId)
+				if match then
+					if item.kind == "sec" then
+						addSectionBar(item.title, idx); idx = idx + 1
+					elseif item.kind == "btn" then
+						addClickBtnRow(item.label, item.btn, idx, item.fn); idx = idx + 1
+					elseif item.kind == "tog" then
+						addToggleRow(item.label, item.sub, item.val, idx, item.fn); idx = idx + 1
+					elseif item.kind == "sel" then
+						addSelectorRow(item.label, item.val, idx, item.fn); idx = idx + 1
+					elseif item.kind == "box" then
+						addValueBoxRow(item.label, item.val, idx, item.fn); idx = idx + 1
+					elseif item.kind == "input" then
+						addInputCardRow(item.title, item.ph, item.val, idx, item.fn); idx = idx + 1
+					elseif item.kind == "info" then
+						addStatusLineRow(item.text, idx); idx = idx + 1
+					end
 				end
 			end
-		end
 
-		local totalH = 12
-		for _, ch in ipairs(contentScroll:GetChildren()) do
-			if ch:IsA("GuiObject") then totalH = totalH + ch.Size.Y.Offset + 5 end
-		end
-		contentScroll.CanvasSize = UDim2.fromOffset(0, totalH)
-		if preserveScroll then
-			local maxY = math.max(0, totalH - contentScroll.AbsoluteWindowSize.Y)
-			contentScroll.CanvasPosition = Vector2.new(0, math.clamp(prevY, 0, maxY))
-		else
-			contentScroll.CanvasPosition = Vector2.zero
-		end
+			local totalH = 12
+			for _, ch in ipairs(contentScroll:GetChildren()) do
+				if ch:IsA("GuiObject") then totalH = totalH + ch.Size.Y.Offset + 5 end
+			end
+			contentScroll.CanvasSize = UDim2.fromOffset(0, totalH)
+			if preserveScroll then
+				local maxY = math.max(0, totalH - contentScroll.AbsoluteWindowSize.Y)
+				contentScroll.CanvasPosition = Vector2.new(0, math.clamp(prevY, 0, maxY))
+			else
+				contentScroll.CanvasPosition = Vector2.zero
+			end
+		end)
 	end
 
 	for i, t in ipairs(TABS) do
@@ -2737,275 +2682,277 @@ return (function()
 	if RunService then
 		onConn(RunService.Heartbeat:Connect(function()
 			if isUnloaded then return end
-			local now = os.clock()
-			pulseAntiAfk(now)
-			local c, h, r = getRig()
-			if c and h and r then
-				if not lastAnchorPos then
-					lastAnchorPos = r.Position
-					lastMoveClock = now
-				elseif (r.Position - lastAnchorPos).Magnitude > 6 then
-					lastAnchorPos = r.Position
-					lastMoveClock = now
-				elseif CFG.AntiStuckReset and CFG.AutoFarmMobBoss and (now - lastMoveClock) >= 35 then
-					lastMoveClock = now
-					lastAnchorPos = r.Position
-					pcall(function() h.Health = 0 end)
-				end
+			pcall(function()
+				local now = os.clock()
+				pulseAntiAfk(now)
+				local c, h, r = getRig()
+				if c and h and r then
+					if not lastAnchorPos then
+						lastAnchorPos = r.Position
+						lastMoveClock = now
+					elseif (r.Position - lastAnchorPos).Magnitude > 6 then
+						lastAnchorPos = r.Position
+						lastMoveClock = now
+					elseif CFG.AntiStuckReset and CFG.AutoFarmMobBoss and (now - lastMoveClock) >= 35 then
+						lastMoveClock = now
+						lastAnchorPos = r.Position
+						pcall(function() h.Health = 0 end)
+					end
 
-				local moonActiveNow = isFullMoonActive()
-				if moonActiveNow then
-					if CFG.AutoTPFullMoon then
-						teleportToFullMoonTarget(CFG.FullMoonTPTarget, false)
-					end
-					if CFG.AutoLockMoonCam then
-						lockCameraOnMoon(r.Position)
-					end
-					if CFG.AutoRaceV3OnMirageMoon and isNearMirageIsland(r.Position) and (now - lastMirageRaceV3Clock) >= 12 then
-						lastMirageRaceV3Clock = now
-						triggerRaceV3Ability()
-					end
-				end
-
-				if CFG.AutoAwakenV4Full and (now - lastAwakenV4Clock) >= 6 and isRaceV4MeterFull(c) then
-					lastAwakenV4Clock = now
-					triggerRaceV4Awakening()
-				end
-
-				if CFG.HopFindKatakuri and (now - lastKatakuriHopClock) >= 8 then
-					lastKatakuriHopClock = now
-					if not hasKatakuriPresent() then
-						serverHopV2()
-					end
-				elseif CFG.AutoHopFullMoon then
+					local moonActiveNow = isFullMoonActive()
 					if moonActiveNow then
-						lastFullMoonHopClock = now
-					else
-						local moonDelay = tonumber(CFG.FullMoonHopDelay) or 10
-						local baseMoonT = math.max(serverEnterClock, lastFullMoonHopClock)
-						if (now - baseMoonT) >= moonDelay then
+						if CFG.AutoTPFullMoon then
+							teleportToFullMoonTarget(CFG.FullMoonTPTarget, false)
+						end
+						if CFG.AutoLockMoonCam then
+							lockCameraOnMoon(r.Position)
+						end
+						if CFG.AutoRaceV3OnMirageMoon and isNearMirageIsland(r.Position) and (now - lastMirageRaceV3Clock) >= 12 then
+							lastMirageRaceV3Clock = now
+							triggerRaceV3Ability()
+						end
+					end
+
+					if CFG.AutoAwakenV4Full and (now - lastAwakenV4Clock) >= 6 and isRaceV4MeterFull(c) then
+						lastAwakenV4Clock = now
+						triggerRaceV4Awakening()
+					end
+
+					if CFG.HopFindKatakuri and (now - lastKatakuriHopClock) >= 8 then
+						lastKatakuriHopClock = now
+						if not hasKatakuriPresent() then
+							serverHopV2()
+						end
+					elseif CFG.AutoHopFullMoon then
+						if moonActiveNow then
 							lastFullMoonHopClock = now
-							serverHopV2()
-						end
-					end
-				elseif CFG.AutoHopNoFruit then
-					local fruitObj = findSpawnedFruitInWorld()
-					if fruitObj then
-						lastNoFruitCheckClock = now
-						if fruitObj.part then
-							pcall(function() r.CFrame = fruitObj.part.CFrame + Vector3.new(0, 2, 0) end)
-						end
-					else
-						local delaySec = tonumber(CFG.NoFruitHopDelay) or 12
-						local baseT = math.max(serverEnterClock, lastNoFruitCheckClock)
-						if (now - baseT) >= delaySec then
-							lastNoFruitCheckClock = now
-							serverHopV2()
-						end
-					end
-				else
-					lastFullMoonHopClock = now
-					lastNoFruitCheckClock = now
-				end
-
-				if (now - lastEspDistClock) >= 0.16 then
-					lastEspDistClock = now
-					tickEspDistances(r.Position)
-				end
-				if (now - lastEspScanClock) >= 0.65 then
-					lastEspScanClock = now
-					rebuildEspTargets(r.Position)
-				end
-
-				ensureKen(now)
-
-				if (CFG.AutoGetHakiColor or CFG.AutoEquipHakiColor) and (now - lastHakiColorClock) >= 6 then
-					lastHakiColorClock = now
-					tryUnlockOrEquipHakiColor(CFG.SelectedHakiColor, not CFG.AutoGetHakiColor)
-				end
-
-				if CFG.AutoLearnFightingStyle and (now - lastStyleLearnClock) >= 8 then
-					lastStyleLearnClock = now
-					buyFightingStyle(CFG.SelectedFightingStyle)
-				end
-
-				if (CFG.AutoFullRaceV1ToV4 or CFG.AutoRaceV2 or CFG.AutoRaceV3 or CFG.AutoUpgradeRaceDraco or CFG.AutoTrialDraco or CFG.AutoBuyGearDraco or CFG.AutoGetUpgradeItems) and (now - lastRaceUpClock) >= 3.0 then
-					lastRaceUpClock = now
-					runRaceUpgradeStep(c, r)
-				end
-
-				local itemInterval = CFG.FastFarmMode and 0.75 or 1.2
-				if CFG.AutoGetItems and (now - lastItemGetClock) >= itemInterval then
-					lastItemGetClock = now
-					collectNearbyItems(r)
-				end
-
-				if CFG.ApplyMoveStats then
-					pcall(function()
-						h.WalkSpeed = CFG.WalkSpeedVal
-						h.JumpPower = CFG.JumpPowerVal
-					end)
-				end
-
-				local aimActive = CFG.KeepTargetAim or CFG.SkillAim
-				if aimActive then
-					local tpChar = findTargetPlayer()
-					local tpRoot = tpChar and tpChar:FindFirstChild("HumanoidRootPart")
-					if tpRoot then
-						applyTargetAndSkillAim(c, r, tpChar, tpRoot, now)
-					end
-				elseif CFG.AutoFarmMobBoss then
-					ensureBuso(c, now)
-					local qInterval = CFG.FastFarmMode and 1.5 or 2.5
-					if (now - lastQuestClock) >= qInterval then
-						lastQuestClock = now
-						tryAutoQuest(r)
-					end
-					equipPreferredWeapon(c, h)
-					local target = findNearestEnemy(CFG.DistanceFarmAura)
-					if target then
-						local tr = target:FindFirstChild("HumanoidRootPart")
-						if tr then
-							local off = Vector3.new(0, 7, 0)
-							if CFG.SelectMethodFarm == "Behind" then off = -tr.CFrame.LookVector * 6
-							elseif CFG.SelectMethodFarm == "Below" then off = Vector3.new(0, -7, 0) end
-							local anchor = tr.Position + off
-							pcall(function()
-								r.AssemblyLinearVelocity = Vector3.zero
-								r.CFrame = r.CFrame:Lerp(CFrame.lookAt(anchor, tr.Position), CFG.FastFarmMode and 0.86 or 0.72)
-							end)
-							bringNearbyMobsSmooth(anchor, target, now)
-						end
-						local atkInterval = CFG.FastFarmMode and 0.1 or 0.16
-						if (now - lastFarmAttackClock) >= atkInterval then
-							lastFarmAttackClock = now
-							local tool = c:FindFirstChildOfClass("Tool")
-							if tool then pcall(function() tool:Activate() end) end
-						end
-						local skInterval = CFG.FastFarmMode and 0.45 or 0.7
-						if (CFG.UseSkillsPlusM1 or CFG.AutoUseAllSkills or CFG.AutoMasteryFarm) and (now - lastSkillClock) >= skInterval then
-							lastSkillClock = now
-							local keys = getConfiguredSkillKeys()
-							if #keys > 0 then
-								if CFG.AutoUseAllSkills or CFG.AutoMasteryFarm then
-									local kc = keys[((skillCycleIndex - 1) % #keys) + 1]
-									skillCycleIndex = skillCycleIndex + 1
-									tapKey(kc)
-								else
-									tapKey(keys[1])
-								end
+						else
+							local moonDelay = tonumber(CFG.FullMoonHopDelay) or 10
+							local baseMoonT = math.max(serverEnterClock, lastFullMoonHopClock)
+							if (now - baseMoonT) >= moonDelay then
+								lastFullMoonHopClock = now
+								serverHopV2()
 							end
 						end
+					elseif CFG.AutoHopNoFruit then
+						local fruitObj = findSpawnedFruitInWorld()
+						if fruitObj then
+							lastNoFruitCheckClock = now
+							if fruitObj.part then
+								pcall(function() r.CFrame = fruitObj.part.CFrame + Vector3.new(0, 2, 0) end)
+							end
+						else
+							local delaySec = tonumber(CFG.NoFruitHopDelay) or 12
+							local baseT = math.max(serverEnterClock, lastNoFruitCheckClock)
+							if (now - baseT) >= delaySec then
+								lastNoFruitCheckClock = now
+								serverHopV2()
+							end
+						end
+					else
+						lastFullMoonHopClock = now
+						lastNoFruitCheckClock = now
 					end
-				end
 
-				if CFG.AutoSeaAttack and (now - lastFarmAttackClock) >= 0.24 then
-					local sbFolder = workspace:FindFirstChild("SeaBeasts")
-					if sbFolder then
-						for _, sb in ipairs(sbFolder:GetChildren()) do
-							local part = sb:FindFirstChildWhichIsA("BasePart")
-							if part and (part.Position - r.Position).Magnitude <= 900 then
+					if (now - lastEspDistClock) >= 0.16 then
+						lastEspDistClock = now
+						tickEspDistances(r.Position)
+					end
+					if (now - lastEspScanClock) >= 0.65 then
+						lastEspScanClock = now
+						rebuildEspTargets(r.Position)
+					end
+
+					ensureKen(now)
+
+					if (CFG.AutoGetHakiColor or CFG.AutoEquipHakiColor) and (now - lastHakiColorClock) >= 6 then
+						lastHakiColorClock = now
+						tryUnlockOrEquipHakiColor(CFG.SelectedHakiColor, not CFG.AutoGetHakiColor)
+					end
+
+					if CFG.AutoLearnFightingStyle and (now - lastStyleLearnClock) >= 8 then
+						lastStyleLearnClock = now
+						buyFightingStyle(CFG.SelectedFightingStyle)
+					end
+
+					if (CFG.AutoFullRaceV1ToV4 or CFG.AutoRaceV2 or CFG.AutoRaceV3 or CFG.AutoUpgradeRaceDraco or CFG.AutoTrialDraco or CFG.AutoBuyGearDraco or CFG.AutoGetUpgradeItems) and (now - lastRaceUpClock) >= 3.0 then
+						lastRaceUpClock = now
+						runRaceUpgradeStep(c, r)
+					end
+
+					local itemInterval = CFG.FastFarmMode and 0.75 or 1.2
+					if CFG.AutoGetItems and (now - lastItemGetClock) >= itemInterval then
+						lastItemGetClock = now
+						collectNearbyItems(r)
+					end
+
+					if CFG.ApplyMoveStats then
+						pcall(function()
+							h.WalkSpeed = CFG.WalkSpeedVal
+							h.JumpPower = CFG.JumpPowerVal
+						end)
+					end
+
+					local aimActive = CFG.KeepTargetAim or CFG.SkillAim
+					if aimActive then
+						local tpChar = findTargetPlayer()
+						local tpRoot = tpChar and tpChar:FindFirstChild("HumanoidRootPart")
+						if tpRoot then
+							applyTargetAndSkillAim(c, r, tpChar, tpRoot, now)
+						end
+					elseif CFG.AutoFarmMobBoss then
+						ensureBuso(c, now)
+						local qInterval = CFG.FastFarmMode and 1.5 or 2.5
+						if (now - lastQuestClock) >= qInterval then
+							lastQuestClock = now
+							tryAutoQuest(r)
+						end
+						equipPreferredWeapon(c, h)
+						local target = findNearestEnemy(CFG.DistanceFarmAura)
+						if target then
+							local tr = target:FindFirstChild("HumanoidRootPart")
+							if tr then
+								local off = Vector3.new(0, 7, 0)
+								if CFG.SelectMethodFarm == "Behind" then off = -tr.CFrame.LookVector * 6
+								elseif CFG.SelectMethodFarm == "Below" then off = Vector3.new(0, -7, 0) end
+								local anchor = tr.Position + off
+								pcall(function()
+									r.AssemblyLinearVelocity = Vector3.zero
+									r.CFrame = r.CFrame:Lerp(CFrame.lookAt(anchor, tr.Position), CFG.FastFarmMode and 0.86 or 0.72)
+								end)
+								bringNearbyMobsSmooth(anchor, target, now)
+							end
+							local atkInterval = CFG.FastFarmMode and 0.1 or 0.16
+							if (now - lastFarmAttackClock) >= atkInterval then
 								lastFarmAttackClock = now
-								equipPreferredWeapon(c, h)
-								pcall(function() r.CFrame = r.CFrame:Lerp(CFrame.lookAt(part.Position + Vector3.new(0, 25, 0), part.Position), 0.65) end)
 								local tool = c:FindFirstChildOfClass("Tool")
 								if tool then pcall(function() tool:Activate() end) end
-								break
 							end
-						end
-					end
-				end
-
-				if CFG.AutoRaid and (now - lastRaidClock) >= 1.8 then
-					lastRaidClock = now
-					pcall(function()
-						commF("RaidsNpc", "Start")
-						local map = workspace:FindFirstChild("Map")
-						if map then
-							for _, desc in ipairs(map:GetChildren()) do
-								if string.find(string.lower(desc.Name), "raid", 1, true) then
-									local p = desc:IsA("BasePart") and desc or desc:FindFirstChildWhichIsA("BasePart")
-									if p then r.CFrame = r.CFrame:Lerp(p.CFrame + Vector3.new(0, 4, 0), 0.65); break end
+							local skInterval = CFG.FastFarmMode and 0.45 or 0.7
+							if (CFG.UseSkillsPlusM1 or CFG.AutoUseAllSkills or CFG.AutoMasteryFarm) and (now - lastSkillClock) >= skInterval then
+								lastSkillClock = now
+								local keys = getConfiguredSkillKeys()
+								if #keys > 0 then
+									if CFG.AutoUseAllSkills or CFG.AutoMasteryFarm then
+										local kc = keys[((skillCycleIndex - 1) % #keys) + 1]
+										skillCycleIndex = skillCycleIndex + 1
+										tapKey(kc)
+									else
+										tapKey(keys[1])
+									end
 								end
 							end
 						end
-					end)
-				end
+					end
 
-				if CFG.AutoCollectChests and (now - lastChestClock) >= 0.75 then
-					lastChestClock = now
-					for _, obj in ipairs(workspace:GetChildren()) do
-						if string.find(string.lower(obj.Name), "chest", 1, true) then
-							local p = obj:IsA("BasePart") and obj or obj:FindFirstChildWhichIsA("BasePart")
-							if p and (p.Position - r.Position).Magnitude <= 1400 then
-								pcall(function() r.CFrame = p.CFrame + Vector3.new(0, 2, 0) end)
-								break
+					if CFG.AutoSeaAttack and (now - lastFarmAttackClock) >= 0.24 then
+						local sbFolder = workspace:FindFirstChild("SeaBeasts")
+						if sbFolder then
+							for _, sb in ipairs(sbFolder:GetChildren()) do
+								local part = sb:FindFirstChildWhichIsA("BasePart")
+								if part and (part.Position - r.Position).Magnitude <= 900 then
+									lastFarmAttackClock = now
+									equipPreferredWeapon(c, h)
+									pcall(function() r.CFrame = r.CFrame:Lerp(CFrame.lookAt(part.Position + Vector3.new(0, 25, 0), part.Position), 0.65) end)
+									local tool = c:FindFirstChildOfClass("Tool")
+									if tool then pcall(function() tool:Activate() end) end
+									break
+								end
 							end
 						end
 					end
-				end
 
-				if CFG.TeleportToFruit and (now - lastCollectClock) >= 1.0 then
-					lastCollectClock = now
-					for _, obj in ipairs(workspace:GetChildren()) do
-						if obj:IsA("Tool") and string.find(string.lower(obj.Name), "fruit", 1, true) then
-							local hdl = obj:FindFirstChild("Handle")
-							if hdl then
-								pcall(function() r.CFrame = hdl.CFrame + Vector3.new(0, 2, 0) end)
-								break
+					if CFG.AutoRaid and (now - lastRaidClock) >= 1.8 then
+						lastRaidClock = now
+						pcall(function()
+							commF("RaidsNpc", "Start")
+							local map = workspace:FindFirstChild("Map")
+							if map then
+								for _, desc in ipairs(map:GetChildren()) do
+									if string.find(string.lower(desc.Name), "raid", 1, true) then
+										local p = desc:IsA("BasePart") and desc or desc:FindFirstChildWhichIsA("BasePart")
+										if p then r.CFrame = r.CFrame:Lerp(p.CFrame + Vector3.new(0, 4, 0), 0.65); break end
+									end
+								end
+							end
+						end)
+					end
+
+					if CFG.AutoCollectChests and (now - lastChestClock) >= 0.75 then
+						lastChestClock = now
+						for _, obj in ipairs(workspace:GetChildren()) do
+							if string.find(string.lower(obj.Name), "chest", 1, true) then
+								local p = obj:IsA("BasePart") and obj or obj:FindFirstChildWhichIsA("BasePart")
+								if p and (p.Position - r.Position).Magnitude <= 1400 then
+									pcall(function() r.CFrame = p.CFrame + Vector3.new(0, 2, 0) end)
+									break
+								end
 							end
 						end
 					end
-				end
 
-				if CFG.AutoClick and (now - lastClickClock) >= 0.14 then
-					lastClickClock = now
-					local tool = c:FindFirstChildOfClass("Tool")
-					if tool then pcall(function() tool:Activate() end) end
-				end
-
-				if CFG.WalkOnWater and (now - lastWaterClock) >= 0.16 then
-					lastWaterClock = now
-					pcall(function()
-						local minB = Vector3.new(math.floor((r.Position.X - 2)/4)*4, math.floor((r.Position.Y - 12)/4)*4, math.floor((r.Position.Z - 2)/4)*4)
-						local maxB = Vector3.new(math.floor((r.Position.X + 2)/4)*4, math.floor((r.Position.Y + 1)/4)*4, math.floor((r.Position.Z + 2)/4)*4)
-						local reg = Region3.new(minB, maxB):ExpandToGrid(4)
-						local mats = workspace.Terrain:ReadVoxels(reg, 4)
-						local topY = nil
-						for x = 1, mats.Size.X do for y = 1, mats.Size.Y do for z = 1, mats.Size.Z do
-							if mats[x][y][z] == Enum.Material.Water then
-								local vy = reg.CFrame.Position.Y - (reg.Size.Y * 0.5) + (y * 4)
-								if not topY or vy > topY then topY = vy end
+					if CFG.TeleportToFruit and (now - lastCollectClock) >= 1.0 then
+						lastCollectClock = now
+						for _, obj in ipairs(workspace:GetChildren()) do
+							if obj:IsA("Tool") and string.find(string.lower(obj.Name), "fruit", 1, true) then
+								local hdl = obj:FindFirstChild("Handle")
+								if hdl then
+									pcall(function() r.CFrame = hdl.CFrame + Vector3.new(0, 2, 0) end)
+									break
+								end
 							end
-						end end end
-						if topY and r.Position.Y >= (topY - 5) then
-							if not waterPart or not waterPart.Parent then
-								waterPart = Instance.new("Part")
-								waterPart.Anchored, waterPart.CanCollide, waterPart.Transparency = true, true, 1
-								waterPart.Size = Vector3.new(20, 1, 20)
-								waterPart.Parent = workspace
-							end
-							waterPart.CFrame = CFrame.new(r.Position.X, topY - 0.5, r.Position.Z)
-						elseif waterPart then
-							waterPart:Destroy(); waterPart = nil
 						end
-					end)
-				end
+					end
 
-				if (now - lastFruitClock) >= 2.5 then
-					lastFruitClock = now
-					if CFG.RandomDevilFruit then commF("Cousin", "Buy") end
-					if CFG.AutoStoreFruit then
-						local bp = player:FindFirstChildOfClass("Backpack")
-						for _, bag in ipairs({ bp, c }) do
-							if bag then
-								for _, t in ipairs(bag:GetChildren()) do
-									if t:IsA("Tool") and string.find(string.lower(t.Name), "fruit", 1, true) then
-										local fn = string.gsub(t.Name, "%s*[Ff]ruit%s*", "")
-										commF("StoreFruit", fn .. "-" .. fn, t)
-										if CFG.WebhookStoreFruit and (now - lastWebhookClock) >= 5 then
-											lastWebhookClock = now
-											sendWebhookNotice("Stored Fruit", "Stored **" .. t.Name .. "** for **" .. player.Name .. "**")
+					if CFG.AutoClick and (now - lastClickClock) >= 0.14 then
+						lastClickClock = now
+						local tool = c:FindFirstChildOfClass("Tool")
+						if tool then pcall(function() tool:Activate() end) end
+					end
+
+					if CFG.WalkOnWater and (now - lastWaterClock) >= 0.16 then
+						lastWaterClock = now
+						pcall(function()
+							local minB = Vector3.new(math.floor((r.Position.X - 2)/4)*4, math.floor((r.Position.Y - 12)/4)*4, math.floor((r.Position.Z - 2)/4)*4)
+							local maxB = Vector3.new(math.floor((r.Position.X + 2)/4)*4, math.floor((r.Position.Y + 1)/4)*4, math.floor((r.Position.Z + 2)/4)*4)
+							local reg = Region3.new(minB, maxB):ExpandToGrid(4)
+							local mats = workspace.Terrain:ReadVoxels(reg, 4)
+							local topY = nil
+							for x = 1, mats.Size.X do for y = 1, mats.Size.Y do for z = 1, mats.Size.Z do
+								if mats[x][y][z] == Enum.Material.Water then
+									local vy = reg.CFrame.Position.Y - (reg.Size.Y * 0.5) + (y * 4)
+									if not topY or vy > topY then topY = vy end
+								end
+							end end end
+							if topY and r.Position.Y >= (topY - 5) then
+								if not waterPart or not waterPart.Parent then
+									waterPart = Instance.new("Part")
+									waterPart.Anchored, waterPart.CanCollide, waterPart.Transparency = true, true, 1
+									waterPart.Size = Vector3.new(20, 1, 20)
+									waterPart.Parent = workspace
+								end
+								waterPart.CFrame = CFrame.new(r.Position.X, topY - 0.5, r.Position.Z)
+							elseif waterPart then
+								waterPart:Destroy(); waterPart = nil
+							end
+						end)
+					end
+
+					if (now - lastFruitClock) >= 2.5 then
+						lastFruitClock = now
+						if CFG.RandomDevilFruit then commF("Cousin", "Buy") end
+						if CFG.AutoStoreFruit then
+							local bp = player:FindFirstChildOfClass("Backpack")
+							for _, bag in ipairs({ bp, c }) do
+								if bag then
+									for _, t in ipairs(bag:GetChildren()) do
+										if t:IsA("Tool") and string.find(string.lower(t.Name), "fruit", 1, true) then
+											local fn = string.gsub(t.Name, "%s*[Ff]ruit%s*", "")
+											commF("StoreFruit", fn .. "-" .. fn, t)
+											if CFG.WebhookStoreFruit and (now - lastWebhookClock) >= 5 then
+												lastWebhookClock = now
+												sendWebhookNotice("Stored Fruit", "Stored **" .. t.Name .. "** for **" .. player.Name .. "**")
+											end
 										end
 									end
 								end
@@ -3013,7 +2960,7 @@ return (function()
 						end
 					end
 				end
-			end
+			end)
 		end))
 	end
 
