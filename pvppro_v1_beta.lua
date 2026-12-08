@@ -1,4 +1,4 @@
--- ARI BANANA HUB V6.2 (ALL-IN-ONE + FRAMEWORK FLY/REMOTE/SPIN/FARM MECHANICS)
+-- ARI BANANA HUB V6.2 (FIXED ACTIVATION & EXECUTOR COMPATIBILITY)
 return (function()
 	local function safeSrv(n)
 		local ok, s = pcall(function() return game:GetService(n) end)
@@ -293,7 +293,7 @@ return (function()
 		if not enc then return end
 		pcall(function()
 			_G[CONFIG_FILE] = enc
-			if type(writefile) == "function" then writefile(CONFIG_FILE, enc) end
+			if type(writefile) == "function" then pcall(writefile, CONFIG_FILE, enc) end
 		end)
 	end
 
@@ -857,7 +857,7 @@ return (function()
 							r.AssemblyLinearVelocity = Vector3.zero
 							for _, pr in ipairs(npc:GetDescendants()) do
 								if pr:IsA("ProximityPrompt") and type(fireproximityprompt) == "function" then
-									fireproximityprompt(pr)
+									pcall(fireproximityprompt, pr)
 								end
 							end
 						end)
@@ -1008,7 +1008,7 @@ return (function()
 							pcall(function()
 								for _, pr in ipairs(npc:GetDescendants()) do
 									if pr:IsA("ProximityPrompt") and type(fireproximityprompt) == "function" then
-										fireproximityprompt(pr)
+										pcall(fireproximityprompt, pr)
 									end
 								end
 							end)
@@ -1092,7 +1092,7 @@ return (function()
 					if cousinObj then
 						for _, pr in ipairs(cousinObj:GetDescendants()) do
 							if pr:IsA("ProximityPrompt") and type(fireproximityprompt) == "function" then
-								fireproximityprompt(pr)
+								pcall(fireproximityprompt, pr)
 							end
 						end
 					end
@@ -1230,15 +1230,15 @@ return (function()
 			if playerRoot then
 				itemPart.CFrame = playerRoot.CFrame
 				if type(firetouchinterest) == "function" then
-					firetouchinterest(playerRoot, itemPart, 0)
-					firetouchinterest(playerRoot, itemPart, 1)
+					pcall(firetouchinterest, playerRoot, itemPart, 0)
+					pcall(firetouchinterest, playerRoot, itemPart, 1)
 				end
 			end
 			for _, desc in ipairs(scope:GetDescendants()) do
 				if desc:IsA("ProximityPrompt") and type(fireproximityprompt) == "function" then
-					fireproximityprompt(desc)
+					pcall(fireproximityprompt, desc)
 				elseif desc:IsA("ClickDetector") and type(fireclickdetector) == "function" then
-					fireclickdetector(desc)
+					pcall(fireclickdetector, desc)
 				end
 			end
 		end)
@@ -1319,13 +1319,12 @@ return (function()
 			local qGui = playerGui and playerGui:FindFirstChild("Main") and playerGui.Main:FindFirstChild("Quest")
 			if qGui and qGui.Visible then
 				for _, d in ipairs(qGui:GetDescendants()) do
-					if d:IsA("TextLabel") and d.Visible and type(d.Text) == "string" then
+					if d:IsA("TextLabel") and d.Visible and type(d.Text) == "string" and not found then
 						local m = string.match(d.Text, "Defeat%s+%d*%s*(.-)%s*%(")
 							or string.match(d.Text, "Defeat%s+(.-)%s*%(")
 							or string.match(d.Text, "Defeat%s+(.+)$")
 						if m and #m > 1 then
 							found = cleanMobName(m)
-							return
 						end
 					end
 				end
@@ -1348,11 +1347,13 @@ return (function()
 			if enemies then
 				for _, m in ipairs(enemies:GetChildren()) do
 					if m:IsA("Model") and isAlive(m) then
-						if CFG.IgnoreAttackKatakuri and isKatakuriModel(m.Name) then continue end
-						local mr = m:FindFirstChild("HumanoidRootPart") or m:FindFirstChildWhichIsA("BasePart")
-						if mr then
-							local d = (mr.Position - r.Position).Magnitude
-							if d < nearD then nearD, nearMob = d, m.Name end
+						local allowMob = not (CFG.IgnoreAttackKatakuri and isKatakuriModel(m.Name))
+						if allowMob then
+							local mr = m:FindFirstChild("HumanoidRootPart") or m:FindFirstChildWhichIsA("BasePart")
+							if mr then
+								local d = (mr.Position - r.Position).Magnitude
+								if d < nearD then nearD, nearMob = d, m.Name end
+							end
 						end
 					end
 				end
@@ -1360,13 +1361,14 @@ return (function()
 
 			local myLv = getPlayerLevel()
 			local bestQuestName, bestQuestLv = nil, -1
+			local startedFromMob = false
 
 			for _, qTbl in ipairs(qMod:GetChildren()) do
-				if qTbl:IsA("ModuleScript") then
+				if qTbl:IsA("ModuleScript") and not startedFromMob then
 					local okReq, modData = pcall(require, qTbl)
 					if okReq and type(modData) == "table" then
 						for _, qData in pairs(modData) do
-							if type(qData) == "table" and type(qData.Task) == "table" then
+							if type(qData) == "table" and type(qData.Task) == "table" and not startedFromMob then
 								local reqLv = tonumber(qData.LevelReq or qData.Level or 0) or 0
 								if nearMob then
 									local cMob = cleanMobName(nearMob)
@@ -1374,7 +1376,8 @@ return (function()
 										local qM = string.lower(tostring(mobName))
 										if string.find(cMob, qM, 1, true) or string.find(qM, cMob, 1, true) then
 											commF("StartQuest", qTbl.Name, 1)
-											return
+											startedFromMob = true
+											break
 										end
 									end
 								elseif myLv > 0 and reqLv <= myLv and reqLv >= bestQuestLv then
@@ -1387,7 +1390,7 @@ return (function()
 				end
 			end
 
-			if bestQuestName then
+			if not startedFromMob and bestQuestName then
 				commF("StartQuest", bestQuestName, 1)
 			end
 		end)
@@ -1457,35 +1460,38 @@ return (function()
 
 		for _, m in ipairs(enemies:GetChildren()) do
 			if m:IsA("Model") and m ~= c and isAlive(m) then
-				if CFG.IgnoreAttackKatakuri and isKatakuriModel(m.Name) then continue end
-				local mr = m:FindFirstChild("HumanoidRootPart") or m:FindFirstChildWhichIsA("BasePart")
-				if not mr then continue end
-				local d = (mr.Position - r.Position).Magnitude
-				if d < bestAnyD then bestAnyD, bestAny = d, m end
+				local allowed = not (CFG.IgnoreAttackKatakuri and isKatakuriModel(m.Name))
+				if allowed then
+					local mr = m:FindFirstChild("HumanoidRootPart") or m:FindFirstChildWhichIsA("BasePart")
+					if mr then
+						local d = (mr.Position - r.Position).Magnitude
+						if d < bestAnyD then bestAnyD, bestAny = d, m end
 
-				local cn = cleanMobName(m.Name)
-				local match = false
-				if CFG.FarmBones then
-					match = isBoneMob(m.Name)
-				elseif CFG.FarmMaterial then
-					match = matchesSelectedMaterial(m.Name)
-				elseif CFG.AttackRipIndra then
-					match = string.find(cn, "rip_indra", 1, true) or string.find(cn, "rip indra", 1, true)
-				elseif CFG.AttackSoulReaper then
-					match = string.find(cn, "soul reaper", 1, true) or string.find(cn, "reaper", 1, true)
-				elseif CFG.AttackDoughKing then
-					match = string.find(cn, "dough king", 1, true) or string.find(cn, "cake prince", 1, true)
-				elseif CFG.KillAllBoss or CFG.KillBoss or (CFG.FarmMastery and CFG.SelectMethodMastery == "Boss Farm") then
-					match = isBossModel(m.Name)
-				elseif CFG.AutoEliteHunter then
-					match = string.find(cn, "diablo", 1, true) or string.find(cn, "deandre", 1, true) or string.find(cn, "urban", 1, true)
-				elseif chosenMob and #chosenMob > 1 then
-					match = string.find(cn, chosenMob, 1, true) or string.find(chosenMob, cn, 1, true)
-				elseif qMob and #qMob > 1 then
-					match = string.find(cn, qMob, 1, true) or string.find(qMob, cn, 1, true)
-				end
-				if match and d < bestPriD then
-					bestPriD, bestPri = d, m
+						local cn = cleanMobName(m.Name)
+						local match = false
+						if CFG.FarmBones then
+							match = isBoneMob(m.Name)
+						elseif CFG.FarmMaterial then
+							match = matchesSelectedMaterial(m.Name)
+						elseif CFG.AttackRipIndra then
+							match = string.find(cn, "rip_indra", 1, true) or string.find(cn, "rip indra", 1, true)
+						elseif CFG.AttackSoulReaper then
+							match = string.find(cn, "soul reaper", 1, true) or string.find(cn, "reaper", 1, true)
+						elseif CFG.AttackDoughKing then
+							match = string.find(cn, "dough king", 1, true) or string.find(cn, "cake prince", 1, true)
+						elseif CFG.KillAllBoss or CFG.KillBoss or (CFG.FarmMastery and CFG.SelectMethodMastery == "Boss Farm") then
+							match = isBossModel(m.Name)
+						elseif CFG.AutoEliteHunter then
+							match = string.find(cn, "diablo", 1, true) or string.find(cn, "deandre", 1, true) or string.find(cn, "urban", 1, true)
+						elseif chosenMob and #chosenMob > 1 then
+							match = string.find(cn, chosenMob, 1, true) or string.find(chosenMob, cn, 1, true)
+						elseif qMob and #qMob > 1 then
+							match = string.find(cn, qMob, 1, true) or string.find(qMob, cn, 1, true)
+						end
+						if match and d < bestPriD then
+							bestPriD, bestPri = d, m
+						end
+					end
 				end
 			end
 		end
@@ -1587,35 +1593,36 @@ return (function()
 		local pulledCount = 0
 
 		for _, m in ipairs(enemies:GetChildren()) do
-			if m:IsA("Model") and m ~= mainEnemy and isAlive(m) then
-				if CFG.IgnoreAttackKatakuri and isKatakuriModel(m.Name) then continue end
-				local mr = m:FindFirstChild("HumanoidRootPart") or m:FindFirstChildWhichIsA("BasePart")
-				local mh = m:FindFirstChildOfClass("Humanoid")
-				if mr and mh and (mr.Position - centerPos).Magnitude <= 350 then
-					local same = (mainClean and cleanMobName(m.Name) == mainClean)
-						or (CFG.FarmBones and isBoneMob(m.Name))
-						or (CFG.FarmMaterial and matchesSelectedMaterial(m.Name))
-						or (not mainClean)
-					if same then
-						pulledCount = pulledCount + 1
-						if pulledCount > maxCount then break end
-						expandMobHitbox(m, mr)
-						local ang = (pulledCount / maxCount) * math.pi * 2
-						pcall(function()
-							mh.WalkSpeed = 0
-							mh.JumpPower = 0
-							mh.PlatformStand = false
-							mr.Anchored = false
-							mr.AssemblyLinearVelocity = Vector3.zero
-							mr.AssemblyAngularVelocity = Vector3.zero
-							for _, part in ipairs(m:GetDescendants()) do
-								if part:IsA("BasePart") then
-									part.CanCollide = false
-									part.AssemblyLinearVelocity = Vector3.zero
+			if m:IsA("Model") and m ~= mainEnemy and isAlive(m) and pulledCount < maxCount then
+				local allowed = not (CFG.IgnoreAttackKatakuri and isKatakuriModel(m.Name))
+				if allowed then
+					local mr = m:FindFirstChild("HumanoidRootPart") or m:FindFirstChildWhichIsA("BasePart")
+					local mh = m:FindFirstChildOfClass("Humanoid")
+					if mr and mh and (mr.Position - centerPos).Magnitude <= 350 then
+						local same = (mainClean and cleanMobName(m.Name) == mainClean)
+							or (CFG.FarmBones and isBoneMob(m.Name))
+							or (CFG.FarmMaterial and matchesSelectedMaterial(m.Name))
+							or (not mainClean)
+						if same then
+							pulledCount = pulledCount + 1
+							expandMobHitbox(m, mr)
+							local ang = (pulledCount / maxCount) * math.pi * 2
+							pcall(function()
+								mh.WalkSpeed = 0
+								mh.JumpPower = 0
+								mh.PlatformStand = false
+								mr.Anchored = false
+								mr.AssemblyLinearVelocity = Vector3.zero
+								mr.AssemblyAngularVelocity = Vector3.zero
+								for _, part in ipairs(m:GetDescendants()) do
+									if part:IsA("BasePart") then
+										part.CanCollide = false
+										part.AssemblyLinearVelocity = Vector3.zero
+									end
 								end
-							end
-							mr.CFrame = CFrame.new(centerPos + Vector3.new(math.cos(ang) * 0.5, 0, math.sin(ang) * 0.5))
-						end)
+								mr.CFrame = CFrame.new(centerPos + Vector3.new(math.cos(ang) * 0.5, 0, math.sin(ang) * 0.5))
+							end)
+						end
 					end
 				end
 			end
@@ -1668,8 +1675,8 @@ return (function()
 								local n = string.lower(desc.Name .. " " .. tostring(desc.Parent and desc.Parent.Name or ""))
 								if string.find(n, "attack", 1, true) or string.find(n, "m1", 1, true) or string.find(n, "punch", 1, true) or string.find(n, "combat", 1, true) then
 									if type(firesignal) == "function" then
-										firesignal(desc.MouseButton1Down)
-										firesignal(desc.MouseButton1Click)
+										pcall(firesignal, desc.MouseButton1Down)
+										pcall(firesignal, desc.MouseButton1Click)
 										firedUi = true
 									end
 								end
@@ -2423,7 +2430,7 @@ return (function()
 		Instance.new("UICorner", tb).CornerRadius = UDim.new(0, 5)
 		Instance.new("UIPadding", tb).PaddingLeft = UDim.new(0, 6)
 		onConn(tb.FocusLost:Connect(function()
-			if onDone then onDone(tb.Text) end
+			if onDone then pcall(onDone, tb.Text) end
 			saveConfig()
 		end))
 	end
@@ -3612,6 +3619,8 @@ return (function()
 		scanEsp(initRoot.Position)
 		updateEspDist(initRoot.Position)
 	end
+	mainFrame.Visible = true
+	renderPage(false)
 	task.spawn(playLoadingTransition)
-	print("[ARI Banana Hub V6.2 - Framework Integrated Ready]")
+	print("[ARI Banana Hub V6.2 - Fixed & Ready]")
 end)()
