@@ -1,4 +1,4 @@
--- ARI BANANA HUB V5.9 (BLOX FRUITS - STABLE FARM & ALL FUNCTIONS FIXED)
+-- ARI BANANA HUB V5.9 (FULL CHECK & STABILIZED BUILD)
 return (function()
 	local function safeSrv(n)
 		local ok, s = pcall(function() return game:GetService(n) end)
@@ -61,8 +61,8 @@ return (function()
 	local FARM_POS_CHOICES = { "Behind", "Above", "Below" }
 	local MASTERY_METHOD_CHOICES = { "Level Farm", "Mob Farm", "Boss Farm" }
 	local MATERIAL_CHOICES = { "All Materials", "Ectoplasm", "Mystic Droplet", "Magma Ore", "Demonic Wisp", "Vampire Fang", "Dragon Scale", "Gunpowder", "Leather", "Scrap Metal" }
-	local AURA_DIST_CHOICES = { 400, 800, 1400, 2200 }
-	local TWEEN_SPEED_CHOICES = { 250, 350, 450 }
+	local AURA_DIST_CHOICES = { 2000, 3500, 5000, 8000 }
+	local TWEEN_SPEED_CHOICES = { 300, 420, 560 }
 	local SKILL_LIST_CHOICES = { "Z, X, C, V, F", "Z, X, C, V", "Z, X, C", "Z, X" }
 	local RAID_CHOICES = { "Flame", "Ice", "Quake", "Light", "Dark", "Spider", "Rumble", "Magma", "Buddha", "Dough" }
 	local RARITY_CHOICES = { "Mythical & Legendary", "Mythical Only", "All Fruits" }
@@ -91,7 +91,7 @@ return (function()
 		AutoV4 = false,
 		BringMobCount = 2,
 		BringMob = true,
-		FastTweenSpeed = 350,
+		FastTweenSpeed = 420,
 
 		SelectSkillsMelee = "Z, X, C, V, F",
 		SelectSkillsSword = "Z, X, C, V, F",
@@ -105,7 +105,7 @@ return (function()
 		AutoUseSkills = false,
 
 		SelectMethodFarm = "Behind",
-		DistanceFarmAura = 1400,
+		DistanceFarmAura = 5000,
 		IgnoreAttackKatakuri = false,
 		HopFindKatakuri = false,
 		AutoQuest = true,
@@ -301,10 +301,23 @@ return (function()
 	local skillCycleIdx = 1
 	local lastBringClock = 0
 	local lastRejoinClock = 0
+	local lastHopClock = 0
+	local lastFruitRollClock = 0
+	local lastQuestScanClock = 0
+	local lastV3Clock = 0
+	local lastV4Clock = 0
+	local lastRaidClock = 0
+	local lastAwakeClock = 0
+	local isRollingFruit = false
+	local isHopping = false
+	local cachedCollectPart = nil
+	local cachedCollectModel = nil
+	local lastCollectScanClock = 0
 	local waterPart = nil
 	local hoverBodyVel = nil
 	local hoverBodyGyro = nil
 	local isHoverActive = false
+	local isNoClipActive = false
 	local espStore = {}
 	local sentEventHooks = {}
 
@@ -320,7 +333,7 @@ return (function()
 		local c = player.Character
 		if not c then return nil, nil, nil end
 		local h = c:FindFirstChildOfClass("Humanoid")
-		local r = c:FindFirstChild("HumanoidRootPart")
+		local r = c:FindFirstChild("HumanoidRootPart") or c:FindFirstChildWhichIsA("BasePart")
 		if not h or not r or h.Health <= 0 then return nil, nil, nil end
 		return c, h, r
 	end
@@ -340,19 +353,36 @@ return (function()
 		isHoverActive = false
 	end
 
+	local function applyNoClip(c, enabled)
+		if not c then return end
+		if not enabled and not isNoClipActive then return end
+		isNoClipActive = enabled
+		pcall(function()
+			for _, part in ipairs(c:GetDescendants()) do
+				if part:IsA("BasePart") then
+					part.CanCollide = not enabled
+				end
+			end
+		end)
+	end
+
 	local function setUprightHover(h, r, lookAtPos, active)
 		if not h or not r then return end
 		pcall(function()
 			if active then
+				if not isHoverActive then
+					h:ChangeState(Enum.HumanoidStateType.Jumping)
+				end
 				isHoverActive = true
 				h.PlatformStand = false
+				r.AssemblyLinearVelocity = Vector3.zero
 				r.AssemblyAngularVelocity = Vector3.zero
 
 				if not hoverBodyVel or not hoverBodyVel.Parent then
 					hoverBodyVel = Instance.new("BodyVelocity")
 					hoverBodyVel.Name = "AriBananaHoverVel"
 					hoverBodyVel.MaxForce = Vector3.new(1e5, 1e5, 1e5)
-					hoverBodyVel.P = 1250
+					hoverBodyVel.P = 1500
 					hoverBodyVel.Velocity = Vector3.zero
 					hoverBodyVel.Parent = r
 				else
@@ -364,8 +394,8 @@ return (function()
 						hoverBodyGyro = Instance.new("BodyGyro")
 						hoverBodyGyro.Name = "AriBananaHoverGyro"
 						hoverBodyGyro.MaxTorque = Vector3.new(1e5, 1e5, 1e5)
-						hoverBodyGyro.P = 20000
-						hoverBodyGyro.D = 700
+						hoverBodyGyro.P = 22000
+						hoverBodyGyro.D = 750
 						hoverBodyGyro.Parent = r
 					end
 					if (lookAtPos - r.Position).Magnitude > 0.05 then
@@ -381,40 +411,34 @@ return (function()
 		end)
 	end
 
-	local function applyNoClip(c, enabled)
-		if not c then return end
-		pcall(function()
-			for _, part in ipairs(c:GetDescendants()) do
-				if part:IsA("BasePart") then
-					part.CanCollide = not enabled
-				end
-			end
-		end)
-	end
-
 	local function flyOrHoverTo(c, h, r, desiredPos, lookAtPos, dt)
 		if not r or not desiredPos then return end
-		setUprightHover(h, r, lookAtPos, true)
 		applyNoClip(c, true)
+		setUprightHover(h, r, lookAtPos, true)
 
-		local safeDt = math.clamp(tonumber(dt) or 0.016, 0.008, 0.12)
+		local safeDt = math.clamp(tonumber(dt) or 0.016, 0.008, 0.1)
 		local delta = desiredPos - r.Position
 		local dist = delta.Magnitude
-		local speed = math.clamp(tonumber(CFG.FastTweenSpeed) or 350, 80, 600)
+		local speed = math.clamp(tonumber(CFG.FastTweenSpeed) or 420, 150, 800)
 
-		if dist > 220 then
-			local dir = delta.Unit
-			r.CFrame = CFrame.new(desiredPos - dir * 8)
-			r.AssemblyLinearVelocity = Vector3.zero
-		elseif dist > 0.6 then
-			local step = math.min(dist, speed * safeDt)
-			local nextPos = r.Position + (delta.Unit * step)
-			r.CFrame = CFrame.new(nextPos)
-			r.AssemblyLinearVelocity = Vector3.zero
-		else
-			r.CFrame = CFrame.new(desiredPos)
-			r.AssemblyLinearVelocity = Vector3.zero
-		end
+		pcall(function()
+			if dist > 450 then
+				local dir = delta.Unit
+				r.CFrame = CFrame.new(desiredPos - dir * 12)
+				r.AssemblyLinearVelocity = Vector3.zero
+				r.AssemblyAngularVelocity = Vector3.zero
+			elseif dist > 0.6 then
+				local step = math.min(dist, speed * safeDt)
+				local nextPos = r.Position:Lerp(desiredPos, math.clamp(step / math.max(dist, 0.001), 0, 1))
+				r.CFrame = CFrame.new(nextPos)
+				r.AssemblyLinearVelocity = Vector3.zero
+				r.AssemblyAngularVelocity = Vector3.zero
+			else
+				r.CFrame = CFrame.new(desiredPos)
+				r.AssemblyLinearVelocity = Vector3.zero
+				r.AssemblyAngularVelocity = Vector3.zero
+			end
+		end)
 	end
 
 	local function applyMovementStats(h)
@@ -431,6 +455,7 @@ return (function()
 
 	onConn(player.CharacterAdded:Connect(function(newChar)
 		clearHover(nil)
+		isNoClipActive = false
 		task.delay(0.25, function()
 			if isUnloaded then return end
 			local nh = newChar and newChar:FindFirstChildOfClass("Humanoid")
@@ -454,6 +479,16 @@ return (function()
 		return ok and res or nil
 	end
 
+	local function sendKeyTap(kc, holdSec)
+		if not VirtualInputManager or not kc then return end
+		pcall(function()
+			VirtualInputManager:SendKeyEvent(true, kc, false, game)
+			task.delay(holdSec or 0.03, function()
+				pcall(function() VirtualInputManager:SendKeyEvent(false, kc, false, game) end)
+			end)
+		end)
+	end
+
 	local function triggerRejoin()
 		local now = os.clock()
 		if (now - lastRejoinClock) < 4 or not TeleportService then return end
@@ -467,6 +502,54 @@ return (function()
 		end)
 	end
 
+	local function hopServer()
+		local now = os.clock()
+		if isHopping or (now - lastHopClock) < 5 or not TeleportService then return end
+		lastHopClock = now
+		isHopping = true
+
+		task.spawn(function()
+			local hopped = false
+			pcall(function()
+				if HttpService and type(game.HttpGet) == "function" then
+					local cursor = ""
+					for _ = 1, 4 do
+						local url = string.format(
+							"https://games.roblox.com/v1/games/%d/servers/Public?sortOrder=Asc&limit=100%s",
+							game.PlaceId,
+							cursor ~= "" and ("&cursor=" .. HttpService:UrlEncode(cursor)) or ""
+						)
+						local raw = game:HttpGet(url)
+						local data = safeDecode(raw)
+						if data and type(data.data) == "table" then
+							for _, srv in ipairs(data.data) do
+								local id = tostring(srv.id or "")
+								local playing = tonumber(srv.playing) or 0
+								local maxP = tonumber(srv.maxPlayers) or 0
+								if #id > 0 and id ~= tostring(game.JobId) and maxP > 0 and playing < maxP then
+									hopped = true
+									TeleportService:TeleportToPlaceInstance(game.PlaceId, id, player)
+									return
+								end
+							end
+							if data.nextPageCursor and type(data.nextPageCursor) == "string" and #data.nextPageCursor > 0 then
+								cursor = data.nextPageCursor
+							else
+								break
+							end
+						else
+							break
+						end
+					end
+				end
+			end)
+			if not hopped then
+				pcall(function() TeleportService:Teleport(game.PlaceId, player) end)
+			end
+			task.delay(4, function() isHopping = false end)
+		end)
+	end
+
 	if GuiService then
 		onConn(GuiService.ErrorMessageChanged:Connect(function()
 			if not isUnloaded and CFG.AutoRejoinDisconnect then
@@ -474,6 +557,29 @@ return (function()
 			end
 		end))
 	end
+
+	local FIGHT_STYLE_PAYLOADS = {
+		BuyGodhuman = {
+			{ "BuyGodhuman" },
+			{ "Godhuman", "Buy" },
+			{ "Godhuman" },
+		},
+		BuySanguineArt = {
+			{ "BuySanguineArt" },
+			{ "SanguineArt", "Buy" },
+			{ "Sanguine Art", "Buy" },
+		},
+		BuyDragonTalon = {
+			{ "BuyDragonTalon" },
+			{ "DragonTalon", "Buy" },
+			{ "Dragon Talon", "Buy" },
+		},
+		BuyElectricClaw = {
+			{ "BuyElectricClaw" },
+			{ "ElectricClaw", "Buy" },
+			{ "Electric Claw", "Buy" },
+		},
+	}
 
 	local function buyFightingStyleAtNpc(remoteCmd, keywords, fallbackLocName)
 		local _, h, root = getRig()
@@ -493,7 +599,6 @@ return (function()
 								root.CFrame = p.CFrame * CFrame.new(0, 0, -4)
 							end)
 							moved = true
-							task.wait(0.2)
 							pcall(function()
 								for _, pr in ipairs(npc:GetDescendants()) do
 									if pr:IsA("ProximityPrompt") and type(fireproximityprompt) == "function" then
@@ -517,9 +622,9 @@ return (function()
 						local p = item:IsA("BasePart") and item or item:FindFirstChildWhichIsA("BasePart", true)
 						if p then
 							pcall(function()
+								root.AssemblyLinearVelocity = Vector3.zero
 								root.CFrame = p.CFrame + Vector3.new(0, 10, 0)
 							end)
-							task.wait(0.2)
 							break
 						end
 					end
@@ -527,68 +632,231 @@ return (function()
 			end
 		end
 
-		pcall(function() commF(remoteCmd) end)
+		local list = FIGHT_STYLE_PAYLOADS[remoteCmd] or { { remoteCmd } }
+		for _, args in ipairs(list) do
+			pcall(function() commF(table.unpack(args)) end)
+		end
 	end
 
-	local function rollRandomDevilFruitAnywhere()
-		local payloads = {
-			{ "Cousin", "Buy" },
-			{ "Cousin", "BuyFruit" },
-			{ "Cousin", "Roll" },
-			{ "Cousin", "BuyRandomFruit" },
-		}
+	local FRUIT_ROLL_PAYLOADS = {
+		{ "Cousin", "Buy" },
+		{ "Cousin", "BuyFruit" },
+		{ "Cousin", "Roll" },
+		{ "Cousin", "BuyRandomFruit" },
+		{ "Cousin", "1" },
+		{ "Cousin", "2" },
+	}
 
-		for _, args in ipairs(payloads) do
+	local function tryRemoteFruitRoll()
+		for _, args in ipairs(FRUIT_ROLL_PAYLOADS) do
 			local ok, res = pcall(function()
 				local rem = ReplicatedStorage and ReplicatedStorage:FindFirstChild("Remotes")
 				local cf = rem and rem:FindFirstChild("CommF_")
 				if cf then return cf:InvokeServer(table.unpack(args)) end
 				return nil
 			end)
-			if ok and res ~= nil then return true end
+			if ok and res ~= nil and res ~= false then
+				return true
+			end
 		end
 		return false
 	end
 
-	local function findCollectibleTarget(rootPos)
-		if not rootPos then return nil, nil end
-		local bestPart, bestModel, bestDist = nil, nil, 15000
+	local function findCousinNpcPart()
+		local npcs = workspace:FindFirstChild("NPCs")
+		if not npcs then return nil, nil end
+		for _, npc in ipairs(npcs:GetChildren()) do
+			local low = string.lower(tostring(npc.Name or ""))
+			if string.find(low, "cousin", 1, true) or string.find(low, "gacha", 1, true) or string.find(low, "fruit", 1, true) then
+				local p = npc:IsA("BasePart") and npc or npc:FindFirstChildWhichIsA("BasePart", true)
+				if p then return p, npc end
+			end
+		end
+		return nil, nil
+	end
 
-		for _, obj in ipairs(workspace:GetDescendants()) do
-			if obj:IsA("BasePart") then
-				local pName = obj.Parent and obj.Parent.Name or ""
-				local nl = string.lower(pName .. " " .. obj.Name)
-				local match = (CFG.AutoCollectBone and string.find(nl, "bone", 1, true))
-					or (CFG.AutoCollectEgg and string.find(nl, "egg", 1, true))
-					or (CFG.AutoCollectBerry and string.find(nl, "berry", 1, true))
-					or (CFG.AutoGetItems and (
-						string.find(nl, "bone", 1, true)
-						or string.find(nl, "key", 1, true)
-						or string.find(nl, "chalice", 1, true)
-						or string.find(nl, "fist", 1, true)
-						or string.find(nl, "egg", 1, true)
-						or string.find(nl, "berry", 1, true)
-						or string.find(nl, "relic", 1, true)
-						or string.find(nl, "mirror", 1, true)
-					))
-				if match then
-					local d = (obj.Position - rootPos).Magnitude
-					if d < bestDist then
-						bestDist = d
-						bestPart = obj
-						bestModel = (obj.Parent and obj.Parent:IsA("Model")) and obj.Parent or nil
+	local function rollRandomDevilFruitAnywhere(allowNpcHop)
+		if isRollingFruit then return false end
+		isRollingFruit = true
+		local success = false
+
+		pcall(function()
+			if tryRemoteFruitRoll() then
+				success = true
+				return
+			end
+
+			if allowNpcHop then
+				local c, h, r = getRig()
+				local cousinPart, cousinObj = findCousinNpcPart()
+				if c and h and r and cousinPart then
+					local origCf = r.CFrame
+					applyNoClip(c, true)
+					setUprightHover(h, r, cousinPart.Position, true)
+					r.CFrame = cousinPart.CFrame * CFrame.new(0, 0, -4)
+					r.AssemblyLinearVelocity = Vector3.zero
+					if cousinObj then
+						for _, pr in ipairs(cousinObj:GetDescendants()) do
+							if pr:IsA("ProximityPrompt") and type(fireproximityprompt) == "function" then
+								fireproximityprompt(pr)
+							end
+						end
+					end
+					task.wait(0.15)
+					if tryRemoteFruitRoll() then
+						success = true
+					end
+					r.CFrame = origCf
+					r.AssemblyLinearVelocity = Vector3.zero
+				end
+			end
+		end)
+
+		isRollingFruit = false
+		return success
+	end
+
+	local function normalizeFruitStoreId(toolName)
+		local raw = tostring(toolName or "")
+		raw = string.gsub(raw, "%s*Fruit%s*$", "")
+		raw = string.gsub(raw, "%s*fruit%s*$", "")
+		raw = string.gsub(raw, "^%s*(.-)%s*$", "%1")
+		if raw == "" then return nil end
+		if string.find(raw, "-", 1, true) then
+			return raw
+		end
+		return raw .. "-" .. raw
+	end
+
+	local function tryStoreFruitTool(t)
+		if not t or not t:IsA("Tool") then return false end
+		local low = string.lower(t.Name)
+		if not string.find(low, "fruit", 1, true) then return false end
+		local id = normalizeFruitStoreId(t.Name)
+		if not id then return false end
+		local ok = pcall(function()
+			commF("StoreFruit", id, t)
+		end)
+		return ok
+	end
+
+	local function isMatchingCollectible(obj)
+		if not obj or not obj:IsA("BasePart") or not obj.Parent then return false end
+		local pName = obj.Parent and obj.Parent.Name or ""
+		local nl = string.lower(pName .. " " .. obj.Name)
+		if CFG.AutoCollectBone and string.find(nl, "bone", 1, true) then return true end
+		if CFG.AutoCollectEgg and string.find(nl, "egg", 1, true) then return true end
+		if CFG.AutoCollectBerry and string.find(nl, "berry", 1, true) then return true end
+		if CFG.AutoGetItems then
+			if string.find(nl, "bone", 1, true)
+				or string.find(nl, "key", 1, true)
+				or string.find(nl, "chalice", 1, true)
+				or string.find(nl, "fist", 1, true)
+				or string.find(nl, "egg", 1, true)
+				or string.find(nl, "berry", 1, true)
+				or string.find(nl, "relic", 1, true)
+				or string.find(nl, "mirror", 1, true)
+				or string.find(nl, "drop", 1, true) then
+				return true
+			end
+		end
+		return false
+	end
+
+	local function scanCollectibleTarget(rootPos)
+		if not rootPos then return nil, nil end
+		local bestPart, bestModel, bestDist = nil, nil, 20000
+		local rootsToCheck = {
+			workspace:FindFirstChild("Map"),
+			workspace:FindFirstChild("_WorldOrigin"),
+			workspace,
+		}
+		for _, container in ipairs(rootsToCheck) do
+			if container then
+				local iterList = (container == workspace) and container:GetChildren() or container:GetDescendants()
+				for _, obj in ipairs(iterList) do
+					if isMatchingCollectible(obj) then
+						local d = (obj.Position - rootPos).Magnitude
+						if d < bestDist then
+							bestDist = d
+							bestPart = obj
+							bestModel = (obj.Parent and obj.Parent:IsA("Model")) and obj.Parent or nil
+						end
 					end
 				end
 			end
 		end
-
 		return bestPart, bestModel
 	end
 
-	local function interactWithItem(itemPart, itemModel)
-		if not itemPart then return end
+	local function getCollectibleTarget(rootPos, nowClock)
+		if cachedCollectPart and cachedCollectPart.Parent and isMatchingCollectible(cachedCollectPart) then
+			return cachedCollectPart, cachedCollectModel
+		end
+		if (nowClock - lastCollectScanClock) >= 0.45 then
+			lastCollectScanClock = nowClock
+			cachedCollectPart, cachedCollectModel = scanCollectibleTarget(rootPos)
+		end
+		return cachedCollectPart, cachedCollectModel
+	end
+
+	local function findNearestFruitHandle(rootPos)
+		if not rootPos then return nil, nil end
+		local bestHdl, bestObj, bestD = nil, nil, 20000
+		for _, obj in ipairs(workspace:GetChildren()) do
+			if obj:IsA("Tool") and string.find(string.lower(obj.Name), "fruit", 1, true) then
+				local hdl = obj:FindFirstChild("Handle") or obj:FindFirstChildWhichIsA("BasePart")
+				if hdl then
+					local d = (hdl.Position - rootPos).Magnitude
+					if d < bestD then
+						bestD, bestHdl, bestObj = d, hdl, obj
+					end
+				end
+			end
+		end
+		return bestHdl, bestObj
+	end
+
+	local function findNearestChestPart(rootPos)
+		if not rootPos then return nil, nil end
+		local bestPart, bestParent, bestD = nil, nil, 20000
+		local function checkCandidate(obj)
+			if not obj or not obj.Parent then return end
+			if string.find(string.lower(obj.Name), "chest", 1, true) then
+				local p = obj:IsA("BasePart") and obj or obj:FindFirstChildWhichIsA("BasePart")
+				if p and p.Parent then
+					local d = (p.Position - rootPos).Magnitude
+					if d < bestD then
+						bestD, bestPart, bestParent = d, p, obj
+					end
+				end
+			end
+		end
+		for _, obj in ipairs(workspace:GetChildren()) do
+			checkCandidate(obj)
+		end
+		local mapObj = workspace:FindFirstChild("Map")
+		if mapObj then
+			for _, obj in ipairs(mapObj:GetDescendants()) do
+				if string.find(string.lower(obj.Name), "chest", 1, true) then
+					checkCandidate(obj)
+				end
+			end
+		end
+		return bestPart, bestParent
+	end
+
+	local function interactWithItem(itemPart, itemModel, playerRoot)
+		if not itemPart or not itemPart.Parent then return end
 		local scope = itemModel or itemPart.Parent or itemPart
 		pcall(function()
+			if playerRoot then
+				itemPart.CFrame = playerRoot.CFrame
+				if type(firetouchinterest) == "function" then
+					firetouchinterest(playerRoot, itemPart, 0)
+					firetouchinterest(playerRoot, itemPart, 1)
+				end
+			end
 			for _, desc in ipairs(scope:GetDescendants()) do
 				if desc:IsA("ProximityPrompt") and type(fireproximityprompt) == "function" then
 					fireproximityprompt(desc)
@@ -693,17 +961,19 @@ return (function()
 		return found
 	end
 
-	local function tryAutoQuest(r)
+	local function tryAutoQuest(r, nowClock)
 		if not CFG.AutoQuest or not r or CFG.FarmBones or hasActiveQuest() then return end
+		if (nowClock - lastQuestScanClock) < 2.0 then return end
+		lastQuestScanClock = nowClock
 		pcall(function()
 			local qMod = ReplicatedStorage and ReplicatedStorage:FindFirstChild("Quests")
 			local enemies = workspace:FindFirstChild("Enemies")
-			local nearMob, nearD = nil, 1500
+			local nearMob, nearD = nil, 4500
 			if enemies then
 				for _, m in ipairs(enemies:GetChildren()) do
 					if m:IsA("Model") and isAlive(m) then
 						if CFG.IgnoreAttackKatakuri and isKatakuriModel(m.Name) then continue end
-						local mr = m:FindFirstChild("HumanoidRootPart")
+						local mr = m:FindFirstChild("HumanoidRootPart") or m:FindFirstChildWhichIsA("BasePart")
 						if mr then
 							local d = (mr.Position - r.Position).Magnitude
 							if d < nearD then nearD, nearMob = d, m.Name end
@@ -735,6 +1005,28 @@ return (function()
 		end)
 	end
 
+	local function findEnemySpawnFallback(rootPos)
+		if not rootPos then return nil end
+		local bestPos, bestD = nil, 25000
+		pcall(function()
+			local wo = workspace:FindFirstChild("_WorldOrigin")
+			local spFolder = wo and wo:FindFirstChild("EnemySpawns")
+			if spFolder then
+				for _, sp in ipairs(spFolder:GetChildren()) do
+					local pos = sp:IsA("BasePart") and sp.Position or (sp:IsA("Model") and sp:GetPivot().Position) or (sp:IsA("ValueBase") and typeof(sp.Value) == "Vector3" and sp.Value)
+					if typeof(pos) == "Vector3" then
+						local d = (pos - rootPos).Magnitude
+						if d < bestD then
+							bestD = d
+							bestPos = pos
+						end
+					end
+				end
+			end
+		end)
+		return bestPos
+	end
+
 	local function findFarmTarget(maxDist)
 		local c, _, r = getRig()
 		if not r then return nil end
@@ -743,14 +1035,14 @@ return (function()
 
 		local qMob = CFG.AutoQuest and getQuestMob() or nil
 		local chosenMob = (CFG.SelectedMobName ~= "Nearest Mob") and cleanMobName(CFG.SelectedMobName) or nil
-		local limit = math.max(tonumber(maxDist) or 1400, 1200)
+		local limit = math.max(tonumber(maxDist) or 5000, 4000)
 		local bestPri, bestPriD = nil, limit
 		local bestAny, bestAnyD = nil, limit
 
 		for _, m in ipairs(enemies:GetChildren()) do
 			if m:IsA("Model") and m ~= c and isAlive(m) then
 				if CFG.IgnoreAttackKatakuri and isKatakuriModel(m.Name) then continue end
-				local mr = m:FindFirstChild("HumanoidRootPart")
+				local mr = m:FindFirstChild("HumanoidRootPart") or m:FindFirstChildWhichIsA("BasePart")
 				if not mr then continue end
 				local d = (mr.Position - r.Position).Magnitude
 				if d < bestAnyD then bestAnyD, bestAny = d, m end
@@ -806,7 +1098,7 @@ return (function()
 	local HITBOX_SIZE = Vector3.new(18, 18, 18)
 
 	local function expandMobHitbox(m, mr)
-		if not m or not mr then return end
+		if not m or not mr or not mr:IsA("BasePart") then return end
 		pcall(function()
 			if mr.Size ~= HITBOX_SIZE then
 				mr.Size = HITBOX_SIZE
@@ -823,7 +1115,7 @@ return (function()
 		if not enemies then return end
 
 		if mainEnemy then
-			expandMobHitbox(mainEnemy, mainEnemy:FindFirstChild("HumanoidRootPart"))
+			expandMobHitbox(mainEnemy, mainEnemy:FindFirstChild("HumanoidRootPart") or mainEnemy:FindFirstChildWhichIsA("BasePart"))
 		end
 
 		local mainClean = mainEnemy and cleanMobName(mainEnemy.Name) or nil
@@ -833,7 +1125,7 @@ return (function()
 		for _, m in ipairs(enemies:GetChildren()) do
 			if m:IsA("Model") and m ~= mainEnemy and isAlive(m) then
 				if CFG.IgnoreAttackKatakuri and isKatakuriModel(m.Name) then continue end
-				local mr = m:FindFirstChild("HumanoidRootPart")
+				local mr = m:FindFirstChild("HumanoidRootPart") or m:FindFirstChildWhichIsA("BasePart")
 				local mh = m:FindFirstChildOfClass("Humanoid")
 				if mr and mh and (mr.Position - centerPos).Magnitude <= 350 then
 					local same = (mainClean and cleanMobName(m.Name) == mainClean)
@@ -988,18 +1280,11 @@ return (function()
 		local kc = keys[((skillCycleIdx - 1) % #keys) + 1]
 		skillCycleIdx = skillCycleIdx + 1
 		local holdTime = CFG.UseSkillFastNotHold and 0.02 or 0.25
-		if VirtualInputManager then
-			pcall(function()
-				VirtualInputManager:SendKeyEvent(true, kc, false, game)
-				task.delay(holdTime, function()
-					pcall(function() VirtualInputManager:SendKeyEvent(false, kc, false, game) end)
-				end)
-			end)
-		end
+		sendKeyTap(kc, holdTime)
 	end
 
 	local function teleportToIslandName(nameStr)
-		local _, _, r = getRig()
+		local c, h, r = getRig()
 		if not r or not nameStr then return end
 		local targetLow = string.lower(nameStr)
 		pcall(function()
@@ -1008,7 +1293,13 @@ return (function()
 				for _, item in ipairs(loc:GetChildren()) do
 					if string.find(string.lower(item.Name), targetLow, 1, true) then
 						local p = item:IsA("BasePart") and item or item:FindFirstChildWhichIsA("BasePart", true)
-						if p then r.CFrame = p.CFrame + Vector3.new(0, 14, 0); return end
+						if p then
+							applyNoClip(c, true)
+							setUprightHover(h, r, p.Position, true)
+							r.CFrame = p.CFrame + Vector3.new(0, 14, 0)
+							r.AssemblyLinearVelocity = Vector3.zero
+							return
+						end
 					end
 				end
 			end
@@ -1017,7 +1308,13 @@ return (function()
 				for _, item in ipairs(map:GetChildren()) do
 					if string.find(string.lower(item.Name), targetLow, 1, true) then
 						local p = item:IsA("BasePart") and item or item:FindFirstChildWhichIsA("BasePart", true)
-						if p then r.CFrame = p.CFrame + Vector3.new(0, 14, 0); return end
+						if p then
+							applyNoClip(c, true)
+							setUprightHover(h, r, p.Position, true)
+							r.CFrame = p.CFrame + Vector3.new(0, 14, 0)
+							r.AssemblyLinearVelocity = Vector3.zero
+							return
+						end
 					end
 				end
 			end
@@ -1166,7 +1463,9 @@ return (function()
 			end
 		end
 		if CFG.ESPBerry and rootPos then
-			for _, obj in ipairs(workspace:GetDescendants()) do
+			local mapObj = workspace:FindFirstChild("Map")
+			local berrySearch = mapObj and mapObj:GetDescendants() or workspace:GetChildren()
+			for _, obj in ipairs(berrySearch) do
 				if obj:IsA("BasePart") and string.find(string.lower(obj.Name), "berry", 1, true) and (obj.Position - rootPos).Magnitude <= 6000 then
 					local k = "B_" .. tostring(obj)
 					active[k] = true
@@ -1666,7 +1965,7 @@ return (function()
 				CFG.IgnoreAttackKatakuri = not CFG.IgnoreAttackKatakuri; saveConfig(); renderPage(true)
 			end },
 			{ tab = "FARMING", kind = "tog", label = "Hop Find Katakuri", val = CFG.HopFindKatakuri, fn = function()
-				CFG.HopFindKatakuri = not CFG.HopFindKatakuri; saveConfig(); renderPage(true)
+				CFG.HopFindKatakuri = not CFG.HopFindKatakuri; if CFG.HopFindKatakuri then hopServer() end; saveConfig(); renderPage(true)
 			end },
 			{ tab = "FARMING", kind = "sec", title = "Mastery & Material Farm" },
 			{ tab = "FARMING", kind = "sel", label = "Mastery Method:", val = CFG.SelectMethodMastery, fn = function()
@@ -1718,10 +2017,10 @@ return (function()
 				CFG.AutoKen = not CFG.AutoKen; saveConfig(); renderPage(true)
 			end },
 			{ tab = "SETTING_FARM", kind = "tog", label = "Auto Turn On V3", val = CFG.AutoV3, fn = function()
-				CFG.AutoV3 = not CFG.AutoV3; saveConfig(); renderPage(true)
+				CFG.AutoV3 = not CFG.AutoV3; if CFG.AutoV3 then sendKeyTap(Enum.KeyCode.T, 0.04) end; saveConfig(); renderPage(true)
 			end },
 			{ tab = "SETTING_FARM", kind = "tog", label = "Auto Turn On V4", val = CFG.AutoV4, fn = function()
-				CFG.AutoV4 = not CFG.AutoV4; saveConfig(); renderPage(true)
+				CFG.AutoV4 = not CFG.AutoV4; if CFG.AutoV4 then sendKeyTap(Enum.KeyCode.Y, 0.04) end; saveConfig(); renderPage(true)
 			end },
 
 			{ tab = "HOLD_SKILL", kind = "sec", title = "Select Skills" },
@@ -1778,7 +2077,7 @@ return (function()
 				CFG.AutoEliteHunter = not CFG.AutoEliteHunter; saveConfig(); renderPage(true)
 			end },
 			{ tab = "STACK_FARMING", kind = "tog", label = "Hop Server Elite Hunter", val = CFG.HopEliteHunter, fn = function()
-				CFG.HopEliteHunter = not CFG.HopEliteHunter; saveConfig(); renderPage(true)
+				CFG.HopEliteHunter = not CFG.HopEliteHunter; if CFG.HopEliteHunter then hopServer() end; saveConfig(); renderPage(true)
 			end },
 			{ tab = "STACK_FARMING", kind = "tog", label = "Auto Summon Rip Indra", val = CFG.AutoSummonRipIndra, fn = function()
 				CFG.AutoSummonRipIndra = not CFG.AutoSummonRipIndra
@@ -1801,7 +2100,7 @@ return (function()
 				CFG.AttackDoughKing = not CFG.AttackDoughKing; saveConfig(); renderPage(true)
 			end },
 			{ tab = "STACK_FARMING", kind = "tog", label = "Hop Find Dough King", val = CFG.HopDoughKing, fn = function()
-				CFG.HopDoughKing = not CFG.HopDoughKing; saveConfig(); renderPage(true)
+				CFG.HopDoughKing = not CFG.HopDoughKing; if CFG.HopDoughKing then hopServer() end; saveConfig(); renderPage(true)
 			end },
 
 			{ tab = "FARMING_OTHER", kind = "sec", title = "Mob & Boss Farm" },
@@ -1827,16 +2126,19 @@ return (function()
 				CFG.AutoCollectBerry = not CFG.AutoCollectBerry; saveConfig(); renderPage(true)
 			end },
 			{ tab = "FARMING_OTHER", kind = "tog", label = "Hop Find Berry", val = CFG.HopFindBerry, fn = function()
-				CFG.HopFindBerry = not CFG.HopFindBerry; saveConfig(); renderPage(true)
+				CFG.HopFindBerry = not CFG.HopFindBerry; if CFG.HopFindBerry then hopServer() end; saveConfig(); renderPage(true)
 			end },
 
 			{ tab = "FRUIT_RAID", kind = "sec", title = "Devil Fruit (Anywhere)" },
 			{ tab = "FRUIT_RAID", kind = "btn", label = "Random Trái Ngay (Mọi Nơi)", btn = "Roll Now", fn = function()
-				rollRandomDevilFruitAnywhere()
+				task.spawn(function() rollRandomDevilFruitAnywhere(true) end)
 			end },
 			{ tab = "FRUIT_RAID", kind = "tog", label = "Auto Random Fruit Anywhere", val = CFG.RandomDevilFruit, fn = function()
 				CFG.RandomDevilFruit = not CFG.RandomDevilFruit
-				if CFG.RandomDevilFruit then rollRandomDevilFruitAnywhere() end
+				if CFG.RandomDevilFruit then
+					lastFruitRollClock = os.clock()
+					task.spawn(function() rollRandomDevilFruitAnywhere(true) end)
+				end
 				saveConfig(); renderPage(true)
 			end },
 			{ tab = "FRUIT_RAID", kind = "tog", label = "Auto Store Fruit", val = CFG.AutoStoreFruit, fn = function()
@@ -2048,7 +2350,7 @@ return (function()
 			{ tab = "STATUS_SERVER", kind = "info", text = "Prehistoric Island: " .. (hasIsland("Prehistoric") and "Spawned" or "None") },
 			{ tab = "STATUS_SERVER", kind = "info", text = "Kitsune Island: " .. (hasIsland("Kitsune") and "Spawned" or "None") },
 			{ tab = "STATUS_SERVER", kind = "btn", label = "Hop Server", btn = "Hop", fn = function()
-				if TeleportService then pcall(function() TeleportService:Teleport(game.PlaceId, player) end) end
+				hopServer()
 			end },
 			{ tab = "STATUS_SERVER", kind = "btn", label = "Rejoin Server", btn = "Rejoin", fn = function()
 				triggerRejoin()
@@ -2275,10 +2577,10 @@ return (function()
 		end))
 	end
 
-	-- Vòng lặp nền tách riêng để không làm đứng Heartbeat
 	task.spawn(function()
 		while not isUnloaded do
 			pcall(function()
+				local nowTick = os.clock()
 				local c, h, r = getRig()
 				if c and h and r then
 					if CFG.AntiAFK and VirtualUser then
@@ -2291,22 +2593,26 @@ return (function()
 					if CFG.AutoKen then
 						pcall(function() commF("Ken") end)
 					end
-					if CFG.AutoV3 then
-						pcall(function() commF("VirtualInputKey", "T") end)
+					if CFG.AutoV3 and (nowTick - lastV3Clock) >= 6.0 then
+						lastV3Clock = nowTick
+						sendKeyTap(Enum.KeyCode.T, 0.04)
 					end
-					if CFG.AutoV4 then
-						pcall(function() commF("VirtualInputKey", "Y") end)
+					if CFG.AutoV4 and (nowTick - lastV4Clock) >= 6.0 then
+						lastV4Clock = nowTick
+						sendKeyTap(Enum.KeyCode.Y, 0.04)
 					end
 
 					local farmingNow = CFG.StartFarm or CFG.KillMob or CFG.KillBoss or CFG.KillAllBoss or CFG.AutoEliteHunter or CFG.AutoFactory or CFG.FarmMastery or CFG.FarmMaterial or CFG.AttackRipIndra or CFG.AttackSoulReaper or CFG.AttackDoughKing or CFG.AutoRaid or CFG.AutoKillDungeon
 					if farmingNow and CFG.AutoQuest then
-						tryAutoQuest(r)
+						tryAutoQuest(r, nowTick)
 					end
 
-					if CFG.AutoRaid then
+					if CFG.AutoRaid and (nowTick - lastRaidClock) >= 4.0 then
+						lastRaidClock = nowTick
 						pcall(function() commF("Raids", "Select", CFG.SelectRaid); commF("Raids", "Start") end)
 					end
-					if CFG.AutoAwakeFruit then
+					if CFG.AutoAwakeFruit and (nowTick - lastAwakeClock) >= 4.0 then
+						lastAwakeClock = nowTick
 						pcall(function() commF("Awakening", "Check"); commF("Awakening", "Buy") end)
 					end
 
@@ -2320,20 +2626,17 @@ return (function()
 						pcall(function() commF("RaceV4", "BuyGear"); commF("RaceV4", "UpgradeGear") end)
 					end
 
-					if CFG.RandomDevilFruit then
-						rollRandomDevilFruitAnywhere()
+					if CFG.RandomDevilFruit and not isRollingFruit and (nowTick - lastFruitRollClock) >= 3.0 then
+						lastFruitRollClock = nowTick
+						task.spawn(function() rollRandomDevilFruitAnywhere(false) end)
 					end
 					if CFG.AutoStoreFruit then
 						local bp = player:FindFirstChildOfClass("Backpack")
 						for _, bag in ipairs({ bp, c }) do
 							if bag then
 								for _, t in ipairs(bag:GetChildren()) do
-									if t:IsA("Tool") and string.find(string.lower(t.Name), "fruit", 1, true) then
-										local fn = string.gsub(t.Name, "%s*[Ff]ruit%s*", "")
-										commF("StoreFruit", fn .. "-" .. fn, t)
-										if CFG.WebhookStoreFruit then
-											sendWebhook("Stored Fruit", "Stored **" .. t.Name .. "** (" .. player.Name .. ")")
-										end
+									if tryStoreFruitTool(t) and CFG.WebhookStoreFruit then
+										sendWebhook("Stored Fruit", "Stored **" .. t.Name .. "** (" .. player.Name .. ")")
 									end
 								end
 							end
@@ -2359,11 +2662,10 @@ return (function()
 					updateEspDist(r.Position)
 				end
 			end)
-			task.wait(1.2)
+			task.wait(1.0)
 		end
 	end)
 
-	-- Vòng lặp thời gian thực cho di chuyển, gom quái và ra đòn
 	if RunService then
 		onConn(RunService.Heartbeat:Connect(function(dt)
 			if isUnloaded then return end
@@ -2372,6 +2674,7 @@ return (function()
 				local c, h, r = getRig()
 				if not (c and h and r) then
 					clearHover(nil)
+					isNoClipActive = false
 					return
 				end
 
@@ -2403,28 +2706,35 @@ return (function()
 					equipWeapon(c, h)
 					local target = findFarmTarget(CFG.DistanceFarmAura)
 					if target then
-						local tr = target:FindFirstChild("HumanoidRootPart")
+						local tr = target:FindFirstChild("HumanoidRootPart") or target:FindFirstChildWhichIsA("BasePart")
 						if tr then
 							expandMobHitbox(target, tr)
 							local clusterCenter = tr.Position
-							local off = -tr.CFrame.LookVector * 3.6
+							local off = -tr.CFrame.LookVector * 3.8
 							if CFG.FarmMastery and h.MaxHealth > 0 and ((h.Health / h.MaxHealth) * 100) <= (tonumber(CFG.HealthMasteryPct) or 40) then
 								off = Vector3.new(0, 10, 0)
 							elseif CFG.SelectMethodFarm == "Above" then
-								off = Vector3.new(0, 3.6, 0)
+								off = Vector3.new(0, 3.8, 0)
 							elseif CFG.SelectMethodFarm == "Below" then
-								off = Vector3.new(0, -3.6, 0)
+								off = Vector3.new(0, -3.8, 0)
 							end
 							flyOrHoverTo(c, h, r, clusterCenter + off, clusterCenter, dt)
 							bringMobs(clusterCenter, target, now)
 							autoAttackTool(c, now, dt)
 							rotateSkill(now)
 						else
+							applyNoClip(c, true)
 							setUprightHover(h, r, nil, true)
 							autoAttackTool(c, now, dt)
 						end
 					else
-						setUprightHover(h, r, nil, true)
+						local spPos = findEnemySpawnFallback(r.Position)
+						if spPos and (spPos - r.Position).Magnitude > 8 then
+							flyOrHoverTo(c, h, r, spPos + Vector3.new(0, 14, 0), spPos, dt)
+						else
+							applyNoClip(c, true)
+							setUprightHover(h, r, nil, true)
+						end
 					end
 				elseif seaAttackNow then
 					local sb = workspace:FindFirstChild("SeaBeasts")
@@ -2441,10 +2751,12 @@ return (function()
 						end
 					end
 				elseif (CFG.AutoGetItems or CFG.AutoCollectBone or CFG.AutoCollectEgg or CFG.AutoCollectBerry) then
-					local itemPart, itemModel = findCollectibleTarget(r.Position)
-					if itemPart then
+					local itemPart, itemModel = getCollectibleTarget(r.Position, now)
+					if itemPart and itemPart.Parent then
 						flyOrHoverTo(c, h, r, itemPart.CFrame.Position + Vector3.new(0, 1.5, 0), itemPart.Position, dt)
-						interactWithItem(itemPart, itemModel)
+						interactWithItem(itemPart, itemModel, r)
+					else
+						cachedCollectPart, cachedCollectModel = nil, nil
 					end
 				elseif CFG.TeleportPlayer and CFG.SelectedPlayerPVP ~= "Nearest" and Players then
 					local tp = Players:FindFirstChild(CFG.SelectedPlayerPVP)
@@ -2456,24 +2768,16 @@ return (function()
 						end
 					end
 				elseif CFG.TeleportToFruit then
-					for _, obj in ipairs(workspace:GetChildren()) do
-						if obj:IsA("Tool") and string.find(string.lower(obj.Name), "fruit", 1, true) then
-							local hdl = obj:FindFirstChild("Handle")
-							if hdl then
-								flyOrHoverTo(c, h, r, hdl.CFrame.Position + Vector3.new(0, 2, 0), hdl.Position, dt)
-								break
-							end
-						end
+					local hdl, fruitObj = findNearestFruitHandle(r.Position)
+					if hdl and hdl.Parent then
+						flyOrHoverTo(c, h, r, hdl.CFrame.Position + Vector3.new(0, 1.5, 0), hdl.Position, dt)
+						interactWithItem(hdl, fruitObj, r)
 					end
 				elseif CFG.AutoCollectChests then
-					for _, obj in ipairs(workspace:GetChildren()) do
-						if string.find(string.lower(obj.Name), "chest", 1, true) then
-							local p = obj:IsA("BasePart") and obj or obj:FindFirstChildWhichIsA("BasePart")
-							if p then
-								flyOrHoverTo(c, h, r, p.Position + Vector3.new(0, 2, 0), p.Position, dt)
-								break
-							end
-						end
+					local chestPart, chestObj = findNearestChestPart(r.Position)
+					if chestPart and chestPart.Parent then
+						flyOrHoverTo(c, h, r, chestPart.CFrame.Position + Vector3.new(0, 1.5, 0), chestPart.Position, dt)
+						interactWithItem(chestPart, chestObj, r)
 					end
 				else
 					applyNoClip(c, false)
@@ -2540,6 +2844,5 @@ return (function()
 		scanEsp(initRoot.Position)
 		updateEspDist(initRoot.Position)
 	end
-	print("[ARI Banana Hub V5.9 - Stable Farm & Functions Ready]")
+	print("[ARI Banana Hub V5.9 - Full Check & Stabilized Ready]")
 end)()
-
