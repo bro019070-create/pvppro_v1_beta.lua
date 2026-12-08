@@ -1,4 +1,4 @@
--- ARI Anime Hub V5.7 - Full Functional Logic, Raid/Awake/Boat/Mastery/Material/Hop & Stability Fix (Hover + No Attack Anim + Bigger Hitbox + Fast Attack)
+-- ARI Anime Hub V5.7 - Max 2 Mobs Bring + No Auto Click + Direct Tool Auto Attack
 return (function()
 	local function safeSrv(n)
 		local ok, s = pcall(function() return game:GetService(n) end)
@@ -57,7 +57,7 @@ return (function()
 	local MASTERY_METHOD_CHOICES = { "Level Farm", "Mob Farm", "Boss Farm" }
 	local MATERIAL_CHOICES = { "All Materials", "Ectoplasm", "Mystic Droplet", "Magma Ore", "Demonic Wisp", "Vampire Fang" }
 	local AURA_DIST_CHOICES = { 400, 800, 1400, 2200 }
-	local BRING_COUNT_CHOICES = { 6, 12, 20, 30, 40 }
+	local BRING_COUNT_CHOICES = { 1, 2 }
 	local TWEEN_SPEED_CHOICES = { 250, 350, 450 }
 	local SKILL_LIST_CHOICES = { "Z, X, C, V, F", "Z, X, C, V", "Z, X, C", "Z, X" }
 	local RAID_CHOICES = { "Flame", "Ice", "Quake", "Light", "Dark", "Magma", "Buddha", "Dough" }
@@ -82,12 +82,12 @@ return (function()
 		SelectWeapon = "Melee",
 		FastAttackSafe = true,
 		UseSkillsPlusM1 = true,
-		AutoClick = true,
+		AutoClick = false,
 		AutoBuso = true,
 		AutoKen = false,
 		AutoV3 = false,
 		AutoV4 = false,
-		BringMobCount = 12,
+		BringMobCount = 2,
 		BringMob = true,
 		FastTweenSpeed = 350,
 
@@ -213,6 +213,8 @@ return (function()
 
 	local CFG = {}
 	for k, v in pairs(DEFAULT_CFG) do CFG[k] = v end
+	CFG.BringMobCount = math.clamp(tonumber(CFG.BringMobCount) or 2, 1, 2)
+	CFG.AutoClick = false
 
 	local function safeEncode(tbl)
 		if not HttpService then return nil end
@@ -227,6 +229,8 @@ return (function()
 	end
 
 	local function saveConfig()
+		CFG.BringMobCount = math.clamp(tonumber(CFG.BringMobCount) or 2, 1, 2)
+		CFG.AutoClick = false
 		local enc = safeEncode(CFG)
 		if not enc then return end
 		pcall(function()
@@ -253,6 +257,8 @@ return (function()
 				end
 			end
 		end)
+		CFG.BringMobCount = math.clamp(tonumber(CFG.BringMobCount) or 2, 1, 2)
+		CFG.AutoClick = false
 	end
 
 	loadConfig()
@@ -321,6 +327,7 @@ return (function()
 	local lastRejoinClock = 0
 	local waterPart = nil
 	local hoverBodyVel = nil
+	local hoverBodyGyro = nil
 	local espStore = {}
 	local sentEventHooks = {}
 
@@ -346,6 +353,10 @@ return (function()
 			pcall(function() hoverBodyVel:Destroy() end)
 			hoverBodyVel = nil
 		end
+		if hoverBodyGyro then
+			pcall(function() hoverBodyGyro:Destroy() end)
+			hoverBodyGyro = nil
+		end
 		if h then
 			pcall(function()
 				h.PlatformStand = false
@@ -353,11 +364,11 @@ return (function()
 		end
 	end
 
-	local function setHoverPose(h, r, active)
+	local function setUprightHover(h, r, lookAtPos, active)
 		if not h or not r then return end
 		pcall(function()
 			if active then
-				h.PlatformStand = true
+				h.PlatformStand = false
 				r.AssemblyLinearVelocity = Vector3.zero
 				r.AssemblyAngularVelocity = Vector3.zero
 				if not hoverBodyVel or not hoverBodyVel.Parent then
@@ -369,6 +380,26 @@ return (function()
 				else
 					hoverBodyVel.Velocity = Vector3.zero
 				end
+
+				if lookAtPos then
+					if not hoverBodyGyro or not hoverBodyGyro.Parent then
+						hoverBodyGyro = Instance.new("BodyGyro")
+						hoverBodyGyro.Name = "AriHoverGyro"
+						hoverBodyGyro.MaxTorque = Vector3.new(1e5, 1e5, 1e5)
+						hoverBodyGyro.P = 15000
+						hoverBodyGyro.D = 500
+						hoverBodyGyro.Parent = r
+					end
+					local flatLook = Vector3.new(lookAtPos.X, r.Position.Y, lookAtPos.Z)
+					if (flatLook - r.Position).Magnitude > 0.05 then
+						hoverBodyGyro.CFrame = CFrame.lookAt(r.Position, flatLook)
+					else
+						hoverBodyGyro.CFrame = CFrame.new(r.Position)
+					end
+				elseif hoverBodyGyro then
+					hoverBodyGyro:Destroy()
+					hoverBodyGyro = nil
+				end
 			else
 				clearHover(h)
 			end
@@ -377,39 +408,33 @@ return (function()
 
 	local function stripAttackAnimations(c, h)
 		pcall(function()
-			if h then
-				local animator = h:FindFirstChildOfClass("Animator")
-				if animator then
-					for _, tr in ipairs(animator:GetPlayingAnimationTracks()) do
-						local n = string.lower(tostring(tr.Name or ""))
-						local animId = tr.Animation and string.lower(tostring(tr.Animation.AnimationId or "")) or ""
-						if string.find(n, "punch", 1, true)
-							or string.find(n, "slash", 1, true)
-							or string.find(n, "attack", 1, true)
-							or string.find(n, "combat", 1, true)
-							or string.find(n, "m1", 1, true)
-							or string.find(n, "hit", 1, true)
-							or string.find(animId, "attack", 1, true)
-							or string.find(animId, "combat", 1, true)
-							or tr.Priority == Enum.AnimationPriority.Action
-							or tr.Priority == Enum.AnimationPriority.Action2
-						then
-							tr:Stop(0)
-						end
-					end
-				end
-			end
-			if c then
-				for _, desc in ipairs(c:GetDescendants()) do
+			local function stopTracksIn(container)
+				if not container then return end
+				for _, desc in ipairs(container:GetDescendants()) do
 					if desc:IsA("Animator") then
 						for _, tr in ipairs(desc:GetPlayingAnimationTracks()) do
-							if tr.Priority == Enum.AnimationPriority.Action or tr.Priority == Enum.AnimationPriority.Action2 then
+							local n = string.lower(tostring(tr.Name or ""))
+							local id = tr.Animation and string.lower(tostring(tr.Animation.AnimationId or "")) or ""
+							if tr.Priority == Enum.AnimationPriority.Action
+								or tr.Priority == Enum.AnimationPriority.Action2
+								or tr.Priority == Enum.AnimationPriority.Action3
+								or tr.Priority == Enum.AnimationPriority.Action4
+								or string.find(n, "punch", 1, true)
+								or string.find(n, "slash", 1, true)
+								or string.find(n, "attack", 1, true)
+								or string.find(n, "combat", 1, true)
+								or string.find(n, "fruit", 1, true)
+								or string.find(n, "m1", 1, true)
+								or string.find(id, "attack", 1, true)
+							then
 								tr:Stop(0)
 							end
 						end
 					end
 				end
 			end
+			stopTracksIn(h)
+			stopTracksIn(c)
 		end)
 	end
 
@@ -814,7 +839,7 @@ return (function()
 			or string.find(n, "breath", 1, true)
 	end
 
-	local HITBOX_SIZE = Vector3.new(26, 26, 26)
+	local HITBOX_SIZE = Vector3.new(10, 10, 10)
 
 	local function expandMobHitbox(m, mr)
 		if not m or not mr then return end
@@ -829,7 +854,7 @@ return (function()
 	end
 
 	local function bringMobs(centerPos, mainEnemy, nowClock)
-		if not CFG.BringMob or not centerPos or (nowClock - lastBringClock) < 0.04 then return end
+		if not CFG.BringMob or not centerPos or (nowClock - lastBringClock) < 0.06 then return end
 		lastBringClock = nowClock
 		local enemies = workspace:FindFirstChild("Enemies")
 		if not enemies then return end
@@ -839,29 +864,28 @@ return (function()
 		end
 
 		local mainClean = mainEnemy and cleanMobName(mainEnemy.Name) or nil
-		local maxCount = tonumber(CFG.BringMobCount) or 12
-		local count = 0
+		local maxCount = math.clamp(tonumber(CFG.BringMobCount) or 2, 1, 2)
+		local pulledCount = 0
 
 		for _, m in ipairs(enemies:GetChildren()) do
 			if m:IsA("Model") and m ~= mainEnemy and isAlive(m) then
 				if CFG.IgnoreAttackKatakuri and isKatakuriModel(m.Name) then continue end
 				local mr = m:FindFirstChild("HumanoidRootPart")
 				local mh = m:FindFirstChildOfClass("Humanoid")
-				if mr and mh and (mr.Position - centerPos).Magnitude <= 400 then
+				if mr and mh and (mr.Position - centerPos).Magnitude <= 350 then
 					local same = (mainClean and cleanMobName(m.Name) == mainClean)
 						or (CFG.FarmBones and isBoneMob(m.Name))
 						or (not mainClean)
 					if same then
-						count = count + 1
-						if count > maxCount then break end
+						pulledCount = pulledCount + 1
+						if pulledCount > maxCount then break end
 						expandMobHitbox(m, mr)
-						local ang = count * 0.85
-						local radius = (count <= 6) and 0.6 or 1.4
+						local ang = pulledCount * 1.4
 						pcall(function()
 							if sethiddenproperty then pcall(sethiddenproperty, player, "SimulationRadius", 1000) end
 							mh.WalkSpeed = 0
 							mh.JumpPower = 0
-							mh.PlatformStand = true
+							mh.PlatformStand = false
 							mr.Anchored = false
 							mr.AssemblyLinearVelocity = Vector3.zero
 							mr.AssemblyAngularVelocity = Vector3.zero
@@ -871,7 +895,7 @@ return (function()
 									part.AssemblyLinearVelocity = Vector3.zero
 								end
 							end
-							mr.CFrame = CFrame.new(centerPos + Vector3.new(math.cos(ang) * radius, 0, math.sin(ang) * radius))
+							mr.CFrame = CFrame.new(centerPos + Vector3.new(math.cos(ang) * 0.7, 0, math.sin(ang) * 0.7))
 						end)
 					end
 				end
@@ -901,34 +925,26 @@ return (function()
 	local function getSafeAttackInterval(tool)
 		if not CFG.FastAttackSafe then return 0.10 end
 		if tool and tool:IsA("Tool") then
-			if isMeleeTool(tool) then return 0.045 end
+			if isMeleeTool(tool) then return 0.055 end
 			local n = string.lower(tool.Name .. " " .. tostring(tool.ToolTip or ""))
-			if string.find(n, "sword", 1, true) then return 0.055
-			elseif string.find(n, "fruit", 1, true) then return 0.06 end
+			if string.find(n, "sword", 1, true) then return 0.065
+			elseif string.find(n, "fruit", 1, true) then return 0.07 end
 		end
 		local sel = string.lower(CFG.SelectWeapon or "Melee")
-		if sel == "sword" then return 0.055 end
-		if sel == "fruit" then return 0.06 end
-		return 0.045
+		if sel == "sword" then return 0.065 end
+		if sel == "fruit" then return 0.07 end
+		return 0.055
 	end
 
-	local function attackNow(c, nowClock)
+	local function autoAttackTool(c, nowClock)
 		local tool = c and c:FindFirstChildOfClass("Tool")
 		if not tool then return end
 		local interval = getSafeAttackInterval(tool)
 		if (nowClock - lastAttackClock) < interval then return end
 		lastAttackClock = nowClock
 		local hum = c and c:FindFirstChildOfClass("Humanoid")
-		stripAttackAnimations(c, hum)
 		pcall(function()
 			tool:Activate()
-			if VirtualInputManager then
-				local cam = workspace.CurrentCamera
-				local vp = cam and cam.ViewportSize or Vector2.new(640, 360)
-				local cx, cy = vp.X * 0.5, vp.Y * 0.5
-				VirtualInputManager:SendMouseButtonEvent(cx, cy, 0, true, game, 0)
-				VirtualInputManager:SendMouseButtonEvent(cx, cy, 0, false, game, 0)
-			end
 		end)
 		stripAttackAnimations(c, hum)
 	end
@@ -1755,11 +1771,8 @@ return (function()
 			{ tab = "SETTING_FARM", kind = "tog", label = "Fast Attack (No Dmg Bug)", val = CFG.FastAttackSafe, fn = function()
 				CFG.FastAttackSafe = not CFG.FastAttackSafe; saveConfig(); renderPage(true)
 			end },
-			{ tab = "SETTING_FARM", kind = "tog", label = "Use Skills + M1", val = CFG.UseSkillsPlusM1, fn = function()
+			{ tab = "SETTING_FARM", kind = "tog", label = "Use Skills + Auto Attack", val = CFG.UseSkillsPlusM1, fn = function()
 				CFG.UseSkillsPlusM1 = not CFG.UseSkillsPlusM1; saveConfig(); renderPage(true)
-			end },
-			{ tab = "SETTING_FARM", kind = "tog", label = "Auto Click (Melee / Sword / Fruit M1)", val = CFG.AutoClick, fn = function()
-				CFG.AutoClick = not CFG.AutoClick; saveConfig(); renderPage(true)
 			end },
 			{ tab = "SETTING_FARM", kind = "tog", label = "Auto Buso Haki", val = CFG.AutoBuso, fn = function()
 				CFG.AutoBuso = not CFG.AutoBuso; saveConfig(); renderPage(true)
@@ -1773,11 +1786,11 @@ return (function()
 			{ tab = "SETTING_FARM", kind = "tog", label = "Auto Turn On V4", val = CFG.AutoV4, fn = function()
 				CFG.AutoV4 = not CFG.AutoV4; saveConfig(); renderPage(true)
 			end },
-			{ tab = "SETTING_FARM", kind = "sel", label = "Bring Mob Count:", val = CFG.BringMobCount, fn = function()
-				local i = table.find(BRING_COUNT_CHOICES, CFG.BringMobCount) or 2
-				CFG.BringMobCount = BRING_COUNT_CHOICES[(i % #BRING_COUNT_CHOICES) + 1]; saveConfig(); renderPage(true)
+			{ tab = "SETTING_FARM", kind = "sel", label = "Bring Mob Count (Max 2):", val = math.clamp(tonumber(CFG.BringMobCount) or 2, 1, 2), fn = function()
+				local cur = math.clamp(tonumber(CFG.BringMobCount) or 2, 1, 2)
+				CFG.BringMobCount = (cur == 2) and 1 or 2; saveConfig(); renderPage(true)
 			end },
-			{ tab = "SETTING_FARM", kind = "tog", label = "Bring Mob (Hitbox Gom Quái)", val = CFG.BringMob, fn = function()
+			{ tab = "SETTING_FARM", kind = "tog", label = "Bring Mob (Max 2 Quái)", val = CFG.BringMob, fn = function()
 				CFG.BringMob = not CFG.BringMob; saveConfig(); renderPage(true)
 			end },
 			{ tab = "SETTING_FARM", kind = "sel", label = "FastTween Speed:", val = CFG.FastTweenSpeed, fn = function()
@@ -2377,7 +2390,6 @@ return (function()
 				local seaAttackNow = CFG.AutoSeaAttack and not farmingNow
 
 				if farmingNow then
-					setHoverPose(h, r, true)
 					if CFG.AutoBuso and (now - lastBusoClock) >= 5 then
 						lastBusoClock = now
 						if not c:FindFirstChild("HasBuso") then pcall(function() commF("Buso") end) end
@@ -2392,74 +2404,83 @@ return (function()
 						local tr = target:FindFirstChild("HumanoidRootPart")
 						if tr then
 							local clusterCenter = tr.Position
-							local off = Vector3.new(0, 8.5, 0)
+							local off = Vector3.new(0, 7.0, 0)
 							if CFG.FarmMastery and h.MaxHealth > 0 and ((h.Health / h.MaxHealth) * 100) <= (tonumber(CFG.HealthMasteryPct) or 40) then
-								off = Vector3.new(0, 22, 0)
+								off = Vector3.new(0, 20, 0)
 							elseif CFG.SelectMethodFarm == "Behind" then
-								off = -tr.CFrame.LookVector * 6.5
+								off = -tr.CFrame.LookVector * 5.5
 							elseif CFG.SelectMethodFarm == "Below" then
-								off = Vector3.new(0, -8.5, 0)
+								off = Vector3.new(0, -7.0, 0)
 							end
-							r.CFrame = CFrame.lookAt(clusterCenter + off, clusterCenter)
+							setUprightHover(h, r, clusterCenter, true)
+							r.CFrame = CFrame.new(clusterCenter + off)
 							bringMobs(clusterCenter, target, now)
-							attackNow(c, now)
+							autoAttackTool(c, now)
 							if CFG.UseSkillsPlusM1 or CFG.AutoUseSkills then rotateSkill(now) end
+						else
+							setUprightHover(h, r, nil, true)
 						end
+					else
+						setUprightHover(h, r, nil, true)
 					end
 				elseif seaAttackNow and (now - lastAttackClock) >= 0.06 then
-					setHoverPose(h, r, true)
 					local sb = workspace:FindFirstChild("SeaBeasts")
 					if sb then
 						for _, m in ipairs(sb:GetChildren()) do
 							local p = m:FindFirstChildWhichIsA("BasePart")
 							if p and (p.Position - r.Position).Magnitude <= 1500 then
 								equipWeapon(c, h)
-								r.CFrame = CFrame.lookAt(p.Position + Vector3.new(0, 24, 0), p.Position)
-								attackNow(c, now)
+								setUprightHover(h, r, p.Position, true)
+								r.CFrame = CFrame.new(p.Position + Vector3.new(0, 24, 0))
+								autoAttackTool(c, now)
 								rotateSkill(now)
 								break
 							end
 						end
 					end
 				elseif (CFG.AutoGetItems or CFG.AutoCollectBone or CFG.AutoCollectEgg or CFG.AutoCollectBerry) and (now - lastItemClock) >= 1.1 then
-					setHoverPose(h, r, true)
 					lastItemClock = now
 					local itemPart, itemModel = findCollectibleTarget(r.Position)
 					if itemPart then
-						r.CFrame = itemPart.CFrame + Vector3.new(0, 1.5, 0)
+						setUprightHover(h, r, itemPart.Position, true)
+						r.CFrame = CFrame.new(itemPart.CFrame.Position + Vector3.new(0, 1.5, 0))
 						interactWithItem(itemPart, itemModel)
 					end
 				elseif CFG.TeleportPlayer and CFG.SelectedPlayerPVP ~= "Nearest" and Players then
-					setHoverPose(h, r, true)
 					local tp = Players:FindFirstChild(CFG.SelectedPlayerPVP)
 					local tr = tp and tp.Character and tp.Character:FindFirstChild("HumanoidRootPart")
 					if tr then
-						r.CFrame = tr.CFrame + Vector3.new(0, 6, 0)
+						setUprightHover(h, r, tr.Position, true)
+						r.CFrame = CFrame.new(tr.CFrame.Position + Vector3.new(0, 6, 0))
 						if CFG.AimbotPlayer and workspace.CurrentCamera then
 							workspace.CurrentCamera.CFrame = CFrame.lookAt(workspace.CurrentCamera.CFrame.Position, tr.Position)
 						end
 					end
 				elseif CFG.TeleportToFruit then
-					setHoverPose(h, r, true)
 					for _, obj in ipairs(workspace:GetChildren()) do
 						if obj:IsA("Tool") and string.find(string.lower(obj.Name), "fruit", 1, true) then
 							local hdl = obj:FindFirstChild("Handle")
-							if hdl then r.CFrame = hdl.CFrame + Vector3.new(0, 2, 0); break end
+							if hdl then
+								setUprightHover(h, r, hdl.Position, true)
+								r.CFrame = CFrame.new(hdl.CFrame.Position + Vector3.new(0, 2, 0))
+								break
+							end
 						end
 					end
 				elseif CFG.AutoCollectChests then
-					setHoverPose(h, r, true)
 					for _, obj in ipairs(workspace:GetChildren()) do
 						if string.find(string.lower(obj.Name), "chest", 1, true) then
 							local p = obj:IsA("BasePart") and obj or obj:FindFirstChildWhichIsA("BasePart")
-							if p then r.CFrame = p.CFrame + Vector3.new(0, 2, 0); break end
+							if p then
+								setUprightHover(h, r, p.Position, true)
+								r.CFrame = CFrame.new(p.CFrame.Position + Vector3.new(0, 2, 0))
+								break
+							end
 						end
 					end
 				else
 					clearHover(h)
 				end
-
-				if CFG.AutoClick then attackNow(c, now) end
 
 				if CFG.WalkOnWater and (now - lastWaterClock) >= 0.15 then
 					lastWaterClock = now
