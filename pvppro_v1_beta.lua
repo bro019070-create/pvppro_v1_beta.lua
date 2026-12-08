@@ -1,4 +1,4 @@
--- ARI BANANA HUB V6.2 (ALL-IN-ONE: V6.1 FULL HUB + V6.2 VIP FARM LOGIC)
+-- ARI BANANA HUB V6.2 (ALL-IN-ONE + FRAMEWORK FLY/REMOTE/SPIN/FARM MECHANICS)
 return (function()
 	local function safeSrv(n)
 		local ok, s = pcall(function() return game:GetService(n) end)
@@ -91,6 +91,43 @@ return (function()
 	local FULL_MOON_TEXTURES = {
 		["rbxassetid://9709149431"] = true,
 		["rbxassetid://9709143733"] = true,
+	}
+
+	local FRAMEWORK_CONFIG = {
+		TargetName = "Dough King",
+		HoverHeight = 15,
+		AttackRange = 20,
+		AttackCooldown = 0.5,
+		TeleportSpeed = 0.12,
+		AutoTarget = true,
+		EnableFly = true,
+		RemoteEvents = {
+			["Fire"] = "Fire",
+			["UseFruit"] = "UseFruit",
+			["BuyFruit"] = "BuyFruit",
+			["Spin"] = "Spin",
+			["Teleport"] = "Teleport",
+			["AcceptQuest"] = "AcceptQuest",
+			["AutoEat"] = "AutoEat",
+			["MoveTo"] = "MoveTo",
+		},
+		AutoFarm = {
+			Enabled = false,
+			TargetFruit = "Magma",
+			MinLevel = 700,
+			FarmLocation = Vector3.new(0, 0, 0),
+			AutoTeleport = false,
+		},
+		AutoSpin = {
+			Enabled = false,
+			TargetFruit = "Spirit",
+			MaxSpins = 9999,
+			WaitTime = 0.5,
+		},
+		Speedhack = {
+			Enabled = false,
+			SpeedMultiplier = 2.0,
+		},
 	}
 
 	local DEFAULT_CFG = {
@@ -287,6 +324,40 @@ return (function()
 
 	loadConfig()
 
+	local function GetRemote(name)
+		if not name or name == "" then return nil end
+		local mappedName = FRAMEWORK_CONFIG.RemoteEvents[name] or name
+		local roots = { ReplicatedStorage, player }
+		for _, rootObj in ipairs(roots) do
+			if rootObj then
+				local direct = rootObj:FindFirstChild(mappedName) or rootObj:FindFirstChild(name)
+				if direct and (direct:IsA("RemoteEvent") or direct:IsA("RemoteFunction")) then
+					return direct
+				end
+				for _, d in ipairs(rootObj:GetDescendants()) do
+					if (d:IsA("RemoteEvent") or d:IsA("RemoteFunction")) and (d.Name == mappedName or d.Name == name) then
+						return d
+					end
+				end
+			end
+		end
+		return nil
+	end
+
+	local function FireRemote(name, ...)
+		local remote = GetRemote(name)
+		if not remote then return false end
+		local args = { ... }
+		local ok = pcall(function()
+			if remote:IsA("RemoteEvent") then
+				remote:FireServer(table.unpack(args))
+			elseif remote:IsA("RemoteFunction") then
+				remote:InvokeServer(table.unpack(args))
+			end
+		end)
+		return ok
+	end
+
 	local origLightingState = nil
 	local function captureLightingOnce()
 		if origLightingState or not Lighting then return end
@@ -389,6 +460,7 @@ return (function()
 	local lastQuestChainClock = 0
 	local lastSpyPrintClock = 0
 	local lastSecretClock = 0
+	local lastFrameworkSpinClock = 0
 	local isRollingFruit = false
 	local isHopping = false
 	local cachedCollectPart = nil
@@ -523,6 +595,7 @@ return (function()
 		local delta = desiredPos - r.Position
 		local dist = delta.Magnitude
 		local speed = math.clamp(tonumber(CFG.FastTweenSpeed) or 400, 180, 750)
+		local lerpAlpha = math.clamp(tonumber(FRAMEWORK_CONFIG.TeleportSpeed) or 0.12, 0.05, 0.85)
 
 		pcall(function()
 			if dist > 300 then
@@ -531,8 +604,9 @@ return (function()
 				r.AssemblyAngularVelocity = Vector3.zero
 			elseif dist > 1.2 then
 				local step = math.min(dist, speed * safeDt)
-				local nextPos = r.Position + (delta.Unit * step)
-				r.CFrame = CFrame.new(nextPos)
+				local linearPos = r.Position + (delta.Unit * step)
+				local lerpedCf = r.CFrame:Lerp(CFrame.new(linearPos), math.clamp(lerpAlpha * 4, 0.25, 1))
+				r.CFrame = CFrame.new(lerpedCf.Position)
 				r.AssemblyLinearVelocity = Vector3.zero
 				r.AssemblyAngularVelocity = Vector3.zero
 			else
@@ -543,11 +617,31 @@ return (function()
 		end)
 	end
 
+	local function stopFlyMechanism()
+		FRAMEWORK_CONFIG.EnableFly = false
+		local c, h, r = getRig()
+		clearHover(h)
+		applyNoClip(c, false)
+		if h and r then
+			pcall(function()
+				h.PlatformStand = false
+				h:ChangeState(Enum.HumanoidStateType.GettingUp)
+				r.AssemblyLinearVelocity = Vector3.zero
+			end)
+		end
+	end
+
 	local function applyMovementStats(h)
 		if not h then return end
 		pcall(function()
 			if CFG.ChangeWalkSpeed then
-				h.WalkSpeed = tonumber(CFG.WalkSpeedVal) or 85
+				local baseSpd = tonumber(CFG.WalkSpeedVal) or 85
+				if FRAMEWORK_CONFIG.Speedhack.Enabled then
+					baseSpd = baseSpd * (tonumber(FRAMEWORK_CONFIG.Speedhack.SpeedMultiplier) or 2.0)
+				end
+				h.WalkSpeed = math.clamp(baseSpd, 8, 350)
+			elseif FRAMEWORK_CONFIG.Speedhack.Enabled then
+				h.WalkSpeed = math.clamp(16 * (tonumber(FRAMEWORK_CONFIG.Speedhack.SpeedMultiplier) or 2.0), 16, 350)
 			end
 			if CFG.ChangeJumpPower then
 				h.JumpPower = tonumber(CFG.JumpPowerVal) or 65
@@ -954,6 +1048,7 @@ return (function()
 	}
 
 	local function tryRemoteFruitRoll()
+		if FireRemote("Spin") then return true end
 		for _, args in ipairs(FRUIT_ROLL_PAYLOADS) do
 			local ok, res = pcall(function()
 				local rem = ReplicatedStorage and ReplicatedStorage:FindFirstChild("Remotes")
@@ -1076,15 +1171,30 @@ return (function()
 		return cachedCollectPart, cachedCollectModel
 	end
 
-	local function findNearestFruitHandle(rootPos)
+	local function findNearestFruitHandle(rootPos, maxRange)
 		if not rootPos then return nil, nil end
-		local bestHdl, bestObj, bestD = nil, nil, 25000
+		local limit = tonumber(maxRange) or 25000
+		local bestHdl, bestObj, bestD = nil, nil, limit
 		for _, obj in ipairs(workspace:GetChildren()) do
 			if obj:IsA("Tool") and string.find(string.lower(obj.Name), "fruit", 1, true) then
 				local hdl = obj:FindFirstChild("Handle") or obj:FindFirstChildWhichIsA("BasePart")
 				if hdl then
 					local d = (hdl.Position - rootPos).Magnitude
 					if d < bestD then bestD, bestHdl, bestObj = d, hdl, obj end
+				end
+			end
+		end
+		if not bestHdl then
+			for _, obj in ipairs(workspace:GetDescendants()) do
+				if obj:IsA("Model") and string.find(string.lower(obj.Name), "fruit", 1, true) then
+					local okPivot, cf = pcall(function() return obj:GetPivot() end)
+					if okPivot and typeof(cf) == "CFrame" then
+						local d = (cf.Position - rootPos).Magnitude
+						if d < bestD then
+							local part = obj:FindFirstChildWhichIsA("BasePart", true)
+							if part then bestD, bestHdl, bestObj = d, part, obj end
+						end
+					end
 				end
 			end
 		end
@@ -1116,6 +1226,7 @@ return (function()
 		if not itemPart or not itemPart.Parent then return end
 		local scope = itemModel or itemPart.Parent or itemPart
 		pcall(function()
+			FireRemote("UseFruit", scope)
 			if playerRoot then
 				itemPart.CFrame = playerRoot.CFrame
 				if type(firetouchinterest) == "function" then
@@ -1228,6 +1339,7 @@ return (function()
 		if (nowClock - lastQuestScanClock) < 1.5 then return end
 		lastQuestScanClock = nowClock
 		pcall(function()
+			FireRemote("AcceptQuest")
 			local qMod = ReplicatedStorage and ReplicatedStorage:FindFirstChild("Quests")
 			if not qMod then return end
 
@@ -1584,6 +1696,7 @@ return (function()
 		if not c or not rootPos or (nowClock - lastHitPacketClock) < 0.07 then return end
 		lastHitPacketClock = nowClock
 		pcall(function()
+			FireRemote("Fire")
 			local rem = ReplicatedStorage and ReplicatedStorage:FindFirstChild("Remotes")
 			if not rem then return end
 			local hitTargets = {}
@@ -2378,6 +2491,22 @@ return (function()
 				local i = table.find(TWEEN_SPEED_CHOICES, CFG.FastTweenSpeed) or 2
 				CFG.FastTweenSpeed = TWEEN_SPEED_CHOICES[(i % #TWEEN_SPEED_CHOICES) + 1]; saveConfig(); renderPage(true)
 			end },
+			{ tab = "SETTING_FARM", kind = "input", title = "HoverHeight (Studs)", ph = "15", val = FRAMEWORK_CONFIG.HoverHeight, fn = function(v)
+				local n = tonumber(v)
+				if n then FRAMEWORK_CONFIG.HoverHeight = math.clamp(n, 2, 40) end
+			end },
+			{ tab = "SETTING_FARM", kind = "input", title = "TeleportSpeed Lerp (0.05 - 0.85)", ph = "0.12", val = FRAMEWORK_CONFIG.TeleportSpeed, fn = function(v)
+				local n = tonumber(v)
+				if n then FRAMEWORK_CONFIG.TeleportSpeed = math.clamp(n, 0.05, 0.85) end
+			end },
+			{ tab = "SETTING_FARM", kind = "tog", label = "Speedhack Multiplier", val = FRAMEWORK_CONFIG.Speedhack.Enabled, fn = function()
+				FRAMEWORK_CONFIG.Speedhack.Enabled = not FRAMEWORK_CONFIG.Speedhack.Enabled
+				local _, h = getRig(); applyMovementStats(h); renderPage(true)
+			end },
+			{ tab = "SETTING_FARM", kind = "input", title = "Speed Multiplier (e.g. 2.0)", ph = "2.0", val = FRAMEWORK_CONFIG.Speedhack.SpeedMultiplier, fn = function(v)
+				local n = tonumber(v)
+				if n then FRAMEWORK_CONFIG.Speedhack.SpeedMultiplier = math.clamp(n, 1.0, 6.0) end
+			end },
 			{ tab = "SETTING_FARM", kind = "tog", label = "Fast Attack (Lag-Proof)", val = CFG.FastAttackSafe, fn = function()
 				CFG.FastAttackSafe = not CFG.FastAttackSafe; saveConfig(); renderPage(true)
 			end },
@@ -2529,6 +2658,9 @@ return (function()
 					task.spawn(function() rollRandomDevilFruitAnywhere(true) end)
 				end
 				saveConfig(); renderPage(true)
+			end },
+			{ tab = "FRUIT_RAID", kind = "tog", label = "Auto Spin (Framework)", val = FRAMEWORK_CONFIG.AutoSpin.Enabled, fn = function()
+				FRAMEWORK_CONFIG.AutoSpin.Enabled = not FRAMEWORK_CONFIG.AutoSpin.Enabled; renderPage(true)
 			end },
 			{ tab = "FRUIT_RAID", kind = "tog", label = "Auto Store Fruit", val = CFG.AutoStoreFruit, fn = function()
 				CFG.AutoStoreFruit = not CFG.AutoStoreFruit; saveConfig(); renderPage(true)
@@ -2821,18 +2953,9 @@ return (function()
 			{ tab = "LOCAL_PLAYER", kind = "tog", label = "Walk On Water", val = CFG.WalkOnWater, fn = function()
 				CFG.WalkOnWater = not CFG.WalkOnWater; saveConfig(); renderPage(true)
 			end },
-			{ tab = "LOCAL_PLAYER", kind = "btn", label = "Stop Tween", btn = "Click", fn = function()
-				local c, h, r = getRig()
-				clearHover(h)
-				applyNoClip(c, false)
+			{ tab = "LOCAL_PLAYER", kind = "btn", label = "Stop Tween / StopFly", btn = "Click", fn = function()
+				stopFlyMechanism()
 				restoreMobHitboxes()
-				if h and r then
-					pcall(function()
-						h.PlatformStand = false
-						h:ChangeState(Enum.HumanoidStateType.GettingUp)
-						r.AssemblyLinearVelocity = Vector3.zero
-					end)
-				end
 			end },
 			{ tab = "LOCAL_PLAYER", kind = "sel", label = "Select Team:", val = CFG.SelectedTeam, fn = function()
 				local i = table.find(TEAM_CHOICES, CFG.SelectedTeam) or 1
@@ -3161,6 +3284,15 @@ return (function()
 						tryAutoQuest(r, nowTick)
 					end
 
+					if FRAMEWORK_CONFIG.AutoSpin.Enabled and (nowTick - lastFrameworkSpinClock) >= math.max(0.25, tonumber(FRAMEWORK_CONFIG.AutoSpin.WaitTime) or 0.5) then
+						lastFrameworkSpinClock = nowTick
+						local bfTool = c:FindFirstChild("Blox Fruit")
+						local curLv = (bfTool and tonumber(bfTool:GetAttribute("CurrentLevel"))) or 0
+						if curLv < (tonumber(FRAMEWORK_CONFIG.AutoSpin.MaxSpins) or 9999) then
+							FireRemote("Spin", FRAMEWORK_CONFIG.AutoSpin.TargetFruit)
+						end
+					end
+
 					if CFG.AutoRaid and (nowTick - lastRaidClock) >= 4.0 then
 						lastRaidClock = nowTick
 						pcall(function() commF("Raids", "Select", CFG.SelectRaid); commF("Raids", "Start") end)
@@ -3256,6 +3388,10 @@ return (function()
 				applyMovementStats(h)
 				updateEspDist(r.Position)
 
+				if not FRAMEWORK_CONFIG.EnableFly then
+					return
+				end
+
 				if CFG.AutoDodgeLowHp and h.MaxHealth > 0 and ((h.Health / h.MaxHealth) * 100) <= (tonumber(CFG.DodgeHpThreshold) or 30) then
 					pcall(function() commF("Ken") end)
 					flyOrHoverTo(c, h, r, r.Position + Vector3.new(0, 26, 0), nil, dt)
@@ -3286,10 +3422,17 @@ return (function()
 					end
 				end
 
-				local farmingNow = CFG.StartFarm or CFG.FarmBones or CFG.KillMob or CFG.KillBoss or CFG.KillAllBoss or CFG.AutoEliteHunter or CFG.AutoFactory or CFG.FarmMastery or CFG.FarmMaterial or CFG.AttackRipIndra or CFG.AttackSoulReaper or CFG.AttackDoughKing or CFG.AutoRaid or CFG.AutoKillDungeon
+				local farmingNow = CFG.StartFarm or CFG.FarmBones or CFG.KillMob or CFG.KillBoss or CFG.KillAllBoss or CFG.AutoEliteHunter or CFG.AutoFactory or CFG.FarmMastery or CFG.FarmMaterial or CFG.AttackRipIndra or CFG.AttackSoulReaper or CFG.AttackDoughKing or CFG.AutoRaid or CFG.AutoKillDungeon or FRAMEWORK_CONFIG.AutoFarm.Enabled
 				local seaAttackNow = CFG.AutoSeaAttack and not farmingNow
 
 				if farmingNow then
+					local nearFruitHdl, nearFruitObj = findNearestFruitHandle(r.Position, tonumber(FRAMEWORK_CONFIG.AttackRange) or 20)
+					if nearFruitHdl and nearFruitHdl.Parent then
+						flyOrHoverTo(c, h, r, nearFruitHdl.Position + Vector3.new(0, 1.5, 0), nearFruitHdl.Position, dt)
+						interactWithItem(nearFruitHdl, nearFruitObj, r)
+						return
+					end
+
 					local target = findFarmTarget(CFG.DistanceFarmAura)
 					local wantedCategory = nil
 					if target and CFG.FarmMastery and (CFG.SelectWeapon == "Gun" or CFG.SelectWeapon == "Fruit" or CFG.SelectWeapon == "Sword") then
@@ -3309,7 +3452,8 @@ return (function()
 						if tr then
 							expandMobHitbox(target, tr)
 							local clusterCenter = tr.Position
-							local off = Vector3.new(0, 11, 0)
+							local hoverH = math.max(11, tonumber(FRAMEWORK_CONFIG.HoverHeight) or 15)
+							local off = Vector3.new(0, hoverH, 0)
 							if CFG.SelectMethodFarm == "Behind" then
 								off = -tr.CFrame.LookVector * 5 + Vector3.new(0, 2, 0)
 							elseif CFG.SelectMethodFarm == "Below" then
@@ -3317,13 +3461,19 @@ return (function()
 							end
 							flyOrHoverTo(c, h, r, clusterCenter + off, clusterCenter, dt)
 							bringMobs(clusterCenter, target, now)
-							autoAttackTool(c, r, now)
-							rotateSkill(now)
+							local distToMob = (clusterCenter - r.Position).Magnitude
+							if distToMob <= math.max(tonumber(FRAMEWORK_CONFIG.AttackRange) or 20, 60) then
+								autoAttackTool(c, r, now)
+								rotateSkill(now)
+							end
 						end
 					else
 						local spPos = findEnemySpawnFallback(r.Position)
+						if not spPos and FRAMEWORK_CONFIG.AutoFarm.AutoTeleport and typeof(FRAMEWORK_CONFIG.AutoFarm.FarmLocation) == "Vector3" and FRAMEWORK_CONFIG.AutoFarm.FarmLocation.Magnitude > 5 then
+							spPos = FRAMEWORK_CONFIG.AutoFarm.FarmLocation
+						end
 						if spPos and (spPos - r.Position).Magnitude > 6 then
-							flyOrHoverTo(c, h, r, spPos + Vector3.new(0, 16, 0), spPos, dt)
+							flyOrHoverTo(c, h, r, spPos + Vector3.new(0, tonumber(FRAMEWORK_CONFIG.HoverHeight) or 16, 0), spPos, dt)
 						else
 							applyNoClip(c, true)
 							setUprightHover(h, r, nil, true)
@@ -3375,7 +3525,7 @@ return (function()
 						workspace.CurrentCamera.CFrame = CFrame.lookAt(workspace.CurrentCamera.CFrame.Position, nearTr.Position)
 					end
 				elseif CFG.TeleportToFruit then
-					local hdl, fruitObj = findNearestFruitHandle(r.Position)
+					local hdl, fruitObj = findNearestFruitHandle(r.Position, 25000)
 					if hdl and hdl.Parent then
 						flyOrHoverTo(c, h, r, hdl.CFrame.Position + Vector3.new(0, 1.5, 0), hdl.Position, dt)
 						interactWithItem(hdl, fruitObj, r)
@@ -3425,6 +3575,7 @@ return (function()
 	_G.AriBananaHubV62Cleanup = function()
 		if isUnloaded then return end
 		isUnloaded = true
+		FRAMEWORK_CONFIG.EnableFly = false
 		CFG.NoFogFullBright = false
 		applyEnvironmentLighting()
 		if loadBlur then pcall(function() loadBlur:Destroy() end) end
@@ -3462,5 +3613,5 @@ return (function()
 		updateEspDist(initRoot.Position)
 	end
 	task.spawn(playLoadingTransition)
-	print("[ARI Banana Hub V6.2 - All-In-One Ready]")
+	print("[ARI Banana Hub V6.2 - Framework Integrated Ready]")
 end)()
