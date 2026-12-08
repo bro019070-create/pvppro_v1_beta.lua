@@ -1,4 +1,4 @@
--- ARI Anime Hub V5.7 - Max 2 Mobs Bring + No Auto Click + Direct Tool Auto Attack
+-- ARI Anime Hub V5.7 - Max 2 Mobs Bring + Real Auto Attack (No Auto Click Spam) + Upright Hover
 return (function()
 	local function safeSrv(n)
 		local ok, s = pcall(function() return game:GetService(n) end)
@@ -880,7 +880,7 @@ return (function()
 						pulledCount = pulledCount + 1
 						if pulledCount > maxCount then break end
 						expandMobHitbox(m, mr)
-						local ang = pulledCount * 1.4
+						local ang = pulledCount * 1.5
 						pcall(function()
 							if sethiddenproperty then pcall(sethiddenproperty, player, "SimulationRadius", 1000) end
 							mh.WalkSpeed = 0
@@ -895,7 +895,7 @@ return (function()
 									part.AssemblyLinearVelocity = Vector3.zero
 								end
 							end
-							mr.CFrame = CFrame.new(centerPos + Vector3.new(math.cos(ang) * 0.7, 0, math.sin(ang) * 0.7))
+							mr.CFrame = CFrame.new(centerPos + Vector3.new(math.cos(ang) * 0.5, 0, math.sin(ang) * 0.5))
 						end)
 					end
 				end
@@ -925,15 +925,40 @@ return (function()
 	local function getSafeAttackInterval(tool)
 		if not CFG.FastAttackSafe then return 0.10 end
 		if tool and tool:IsA("Tool") then
-			if isMeleeTool(tool) then return 0.055 end
+			if isMeleeTool(tool) then return 0.06 end
 			local n = string.lower(tool.Name .. " " .. tostring(tool.ToolTip or ""))
-			if string.find(n, "sword", 1, true) then return 0.065
-			elseif string.find(n, "fruit", 1, true) then return 0.07 end
+			if string.find(n, "sword", 1, true) then return 0.07
+			elseif string.find(n, "fruit", 1, true) then return 0.075 end
 		end
 		local sel = string.lower(CFG.SelectWeapon or "Melee")
-		if sel == "sword" then return 0.065 end
-		if sel == "fruit" then return 0.07 end
-		return 0.055
+		if sel == "sword" then return 0.07 end
+		if sel == "fruit" then return 0.075 end
+		return 0.06
+	end
+
+	local function triggerMobileAttackButton()
+		if not playerGui then return false end
+		local ok, fired = pcall(function()
+			for _, sg in ipairs(playerGui:GetChildren()) do
+				if sg:IsA("ScreenGui") and sg.Enabled and sg.Name ~= "AriAnimeHubV57Gui" and sg.Name ~= "AriV57ScreenGui" then
+					for _, desc in ipairs(sg:GetDescendants()) do
+						if desc:IsA("ImageButton") or desc:IsA("TextButton") then
+							if desc.Visible and desc.AbsoluteSize.X >= 36 and desc.AbsoluteSize.Y >= 36 then
+								local n = string.lower(desc.Name .. " " .. tostring(desc.Parent and desc.Parent.Name or ""))
+								if string.find(n, "attack", 1, true) or string.find(n, "m1", 1, true) or string.find(n, "punch", 1, true) or string.find(n, "combat", 1, true) then
+									if type(firesignal) == "function" then
+										firesignal(desc.MouseButton1Click)
+										return true
+									end
+								end
+							end
+						end
+					end
+				end
+			end
+			return false
+		end)
+		return ok and fired == true
 	end
 
 	local function autoAttackTool(c, nowClock)
@@ -943,9 +968,19 @@ return (function()
 		if (nowClock - lastAttackClock) < interval then return end
 		lastAttackClock = nowClock
 		local hum = c and c:FindFirstChildOfClass("Humanoid")
+
 		pcall(function()
 			tool:Activate()
+			local firedUi = triggerMobileAttackButton()
+			if not firedUi and VirtualInputManager then
+				local cam = workspace.CurrentCamera
+				local vp = cam and cam.ViewportSize or Vector2.new(854, 480)
+				local bx, by = vp.X * 0.85, vp.Y * 0.72
+				VirtualInputManager:SendMouseButtonEvent(bx, by, 0, true, game, 0)
+				VirtualInputManager:SendMouseButtonEvent(bx, by, 0, false, game, 0)
+			end
 		end)
+
 		stripAttackAnimations(c, hum)
 	end
 
@@ -2404,13 +2439,13 @@ return (function()
 						local tr = target:FindFirstChild("HumanoidRootPart")
 						if tr then
 							local clusterCenter = tr.Position
-							local off = Vector3.new(0, 7.0, 0)
+							local off = Vector3.new(0, 4.5, 0)
 							if CFG.FarmMastery and h.MaxHealth > 0 and ((h.Health / h.MaxHealth) * 100) <= (tonumber(CFG.HealthMasteryPct) or 40) then
-								off = Vector3.new(0, 20, 0)
+								off = Vector3.new(0, 14, 0)
 							elseif CFG.SelectMethodFarm == "Behind" then
-								off = -tr.CFrame.LookVector * 5.5
+								off = -tr.CFrame.LookVector * 4.0
 							elseif CFG.SelectMethodFarm == "Below" then
-								off = Vector3.new(0, -7.0, 0)
+								off = Vector3.new(0, -4.5, 0)
 							end
 							setUprightHover(h, r, clusterCenter, true)
 							r.CFrame = CFrame.new(clusterCenter + off)
@@ -2431,7 +2466,7 @@ return (function()
 							if p and (p.Position - r.Position).Magnitude <= 1500 then
 								equipWeapon(c, h)
 								setUprightHover(h, r, p.Position, true)
-								r.CFrame = CFrame.new(p.Position + Vector3.new(0, 24, 0))
+								r.CFrame = CFrame.new(p.Position + Vector3.new(0, 18, 0))
 								autoAttackTool(c, now)
 								rotateSkill(now)
 								break
@@ -2451,7 +2486,7 @@ return (function()
 					local tr = tp and tp.Character and tp.Character:FindFirstChild("HumanoidRootPart")
 					if tr then
 						setUprightHover(h, r, tr.Position, true)
-						r.CFrame = CFrame.new(tr.CFrame.Position + Vector3.new(0, 6, 0))
+						r.CFrame = CFrame.new(tr.CFrame.Position + Vector3.new(0, 5, 0))
 						if CFG.AimbotPlayer and workspace.CurrentCamera then
 							workspace.CurrentCamera.CFrame = CFrame.lookAt(workspace.CurrentCamera.CFrame.Position, tr.Position)
 						end
