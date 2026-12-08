@@ -1,4 +1,4 @@
--- ARI BANANA HUB V5.9 (BLOX FRUITS - CLEAR HIT & AUTO FLOW)
+-- ARI BANANA HUB V5.9 (BLOX FRUITS - STABLE FARM & ALL FUNCTIONS FIXED)
 return (function()
 	local function safeSrv(n)
 		local ok, s = pcall(function() return game:GetService(n) end)
@@ -15,6 +15,7 @@ return (function()
 	local Lighting = safeSrv("Lighting")
 	local TeleportService = safeSrv("TeleportService")
 	local GuiService = safeSrv("GuiService")
+	local CoreGui = safeSrv("CoreGui")
 
 	if not Players then return end
 	local player = Players.LocalPlayer
@@ -72,7 +73,6 @@ return (function()
 	local DEFAULT_CFG = {
 		ThemeName = "Banana Gold",
 
-		-- LocalPlayer / Misc
 		SelectedTeam = "Pirates",
 		SelectedIslandTP = "Mirage Island",
 		WalkSpeedVal = 85,
@@ -81,7 +81,6 @@ return (function()
 		ChangeJumpPower = false,
 		WalkOnWater = true,
 
-		-- Setting Farm
 		SelectWeapon = "Melee",
 		FastAttackSafe = true,
 		UseSkillsPlusM1 = true,
@@ -94,7 +93,6 @@ return (function()
 		BringMob = true,
 		FastTweenSpeed = 350,
 
-		-- Hold and Select Skill
 		SelectSkillsMelee = "Z, X, C, V, F",
 		SelectSkillsSword = "Z, X, C, V, F",
 		SelectSkillsGun = "Z, X, C, V, F",
@@ -106,9 +104,8 @@ return (function()
 		DelayFruit = 0.25,
 		AutoUseSkills = false,
 
-		-- Main / Farming
 		SelectMethodFarm = "Behind",
-		DistanceFarmAura = 400,
+		DistanceFarmAura = 1400,
 		IgnoreAttackKatakuri = false,
 		HopFindKatakuri = false,
 		AutoQuest = true,
@@ -121,7 +118,6 @@ return (function()
 		SelectMaterial = "All Materials",
 		FarmMaterial = false,
 
-		-- Stack Farming
 		AutoNewWorld = false,
 		AutoThirdWorld = false,
 		TeleportToFruit = false,
@@ -137,7 +133,6 @@ return (function()
 		AttackDoughKing = false,
 		HopDoughKing = false,
 
-		-- Farming Other
 		SelectedMobName = "Nearest Mob",
 		KillMob = false,
 		KillBoss = false,
@@ -145,7 +140,6 @@ return (function()
 		AutoCollectBerry = false,
 		HopFindBerry = false,
 
-		-- Fruit, Raid & Dungeon
 		RandomDevilFruit = false,
 		AutoStoreFruit = false,
 		SelectRaid = "Ice",
@@ -154,7 +148,6 @@ return (function()
 		AutoJoinDungeon = false,
 		AutoKillDungeon = false,
 
-		-- Sea Event
 		AutoSeaAttack = false,
 		AutoFindMirage = false,
 		AutoFindKitsune = false,
@@ -163,14 +156,12 @@ return (function()
 		BoatSpeedVal = 300,
 		ChangeBoatSpeed = false,
 
-		-- Upgrade Race / Race V4
 		AutoUpgradeRaceV2 = false,
 		AutoUpgradeRaceV3 = false,
 		AutoTrial = false,
 		SelectGear = "Gear 1",
 		AutoBuyGear = false,
 
-		-- Get and Upgrade Items
 		AutoGetCDK = false,
 		AutoGetSoulGuitar = false,
 		AutoGetYama = false,
@@ -179,23 +170,19 @@ return (function()
 		AutoUpgradeSwordInv = false,
 		AutoUpgradeGunInv = false,
 
-		-- Volcano Event
 		AutoFindPrehistoric = false,
 		AutoCollectBone = false,
 		AutoCollectEgg = false,
 
-		-- ESP
 		ESPBerry = false,
 		ESPIsland = true,
 		ESPFruit = true,
 		ESPPlayer = true,
 
-		-- PVP
 		SelectedPlayerPVP = "Nearest",
 		TeleportPlayer = false,
 		AimbotPlayer = false,
 
-		-- Webhook
 		WebhookUrl = "",
 		DiscordPingId = "",
 		PingEveryoneOrId = false,
@@ -206,11 +193,10 @@ return (function()
 		WebhookLeviathan = false,
 		WebhookMirage = false,
 
-		-- Setting / Server
 		WhiteScreen = false,
 		BlackScreen = false,
-		AutoRejoinDisconnect = true,
-		BoostFps = true,
+		AutoRejoinDisconnect = false,
+		BoostFps = false,
 		AntiAFK = true,
 	}
 
@@ -313,23 +299,7 @@ return (function()
 	local lastAttackClock = 0
 	local lastSkillClock = 0
 	local skillCycleIdx = 1
-	local lastQuestClock = 0
 	local lastBringClock = 0
-	local lastBusoClock = 0
-	local lastKenClock = 0
-	local lastHakiBuffClock = 0
-	local lastFruitClock = 0
-	local lastFruitAttemptClock = 0
-	local lastWaterClock = 0
-	local lastAntiAfkClock = 0
-	local lastHopCheckClock = 0
-	local lastEspScanClock = 0
-	local lastEspDistClock = 0
-	local lastUpgradeClock = 0
-	local lastItemClock = 0
-	local lastEventHookClock = 0
-	local lastRaidClock = 0
-	local lastBoatClock = 0
 	local lastRejoinClock = 0
 	local waterPart = nil
 	local hoverBodyVel = nil
@@ -365,9 +335,7 @@ return (function()
 			hoverBodyGyro = nil
 		end
 		if h then
-			pcall(function()
-				h.PlatformStand = false
-			end)
+			pcall(function() h.PlatformStand = false end)
 		end
 		isHoverActive = false
 	end
@@ -436,9 +404,9 @@ return (function()
 
 		if dist > 220 then
 			local dir = delta.Unit
-			r.CFrame = CFrame.new(desiredPos - dir * 12)
+			r.CFrame = CFrame.new(desiredPos - dir * 8)
 			r.AssemblyLinearVelocity = Vector3.zero
-		elseif dist > 0.75 then
+		elseif dist > 0.6 then
 			local step = math.min(dist, speed * safeDt)
 			local nextPos = r.Position + (delta.Unit * step)
 			r.CFrame = CFrame.new(nextPos)
@@ -562,13 +530,7 @@ return (function()
 		pcall(function() commF(remoteCmd) end)
 	end
 
-	local function rollRandomDevilFruitAnywhere(forceNow)
-		local now = os.clock()
-		if not forceNow and (now - lastFruitAttemptClock) < 3.0 then
-			return false
-		end
-		lastFruitAttemptClock = now
-
+	local function rollRandomDevilFruitAnywhere()
 		local payloads = {
 			{ "Cousin", "Buy" },
 			{ "Cousin", "BuyFruit" },
@@ -580,31 +542,11 @@ return (function()
 			local ok, res = pcall(function()
 				local rem = ReplicatedStorage and ReplicatedStorage:FindFirstChild("Remotes")
 				local cf = rem and rem:FindFirstChild("CommF_")
-				if cf then
-					return cf:InvokeServer(table.unpack(args))
-				end
+				if cf then return cf:InvokeServer(table.unpack(args)) end
 				return nil
 			end)
-			if ok and res ~= nil then
-				return true
-			end
+			if ok and res ~= nil then return true end
 		end
-
-		local npcs = workspace:FindFirstChild("NPCs")
-		if npcs then
-			for _, npc in ipairs(npcs:GetChildren()) do
-				local nl = string.lower(tostring(npc.Name or ""))
-				if string.find(nl, "cousin", 1, true) or string.find(nl, "gacha", 1, true) then
-					for _, pr in ipairs(npc:GetDescendants()) do
-						if pr:IsA("ProximityPrompt") and type(fireproximityprompt) == "function" then
-							pcall(function() fireproximityprompt(pr) end)
-							return true
-						end
-					end
-				end
-			end
-		end
-
 		return false
 	end
 
@@ -693,8 +635,6 @@ return (function()
 		end)
 	end
 
-	if CFG.BoostFps then applyAntiLag() end
-
 	local function isKatakuriModel(n)
 		local l = string.lower(tostring(n or ""))
 		return string.find(l, "katakuri", 1, true)
@@ -774,15 +714,17 @@ return (function()
 			if qMod and nearMob then
 				local cMob = cleanMobName(nearMob)
 				for _, qTbl in ipairs(qMod:GetChildren()) do
-					local okReq, modData = pcall(require, qTbl)
-					if okReq and type(modData) == "table" then
-						for _, qData in pairs(modData) do
-							if type(qData) == "table" and type(qData.Task) == "table" then
-								for mobName in pairs(qData.Task) do
-									local qM = string.lower(tostring(mobName))
-									if string.find(cMob, qM, 1, true) or string.find(qM, cMob, 1, true) then
-										commF("StartQuest", qTbl.Name, 1)
-										return
+					if qTbl:IsA("ModuleScript") then
+						local okReq, modData = pcall(require, qTbl)
+						if okReq and type(modData) == "table" then
+							for _, qData in pairs(modData) do
+								if type(qData) == "table" and type(qData.Task) == "table" then
+									for mobName in pairs(qData.Task) do
+										local qM = string.lower(tostring(mobName))
+										if string.find(cMob, qM, 1, true) or string.find(qM, cMob, 1, true) then
+											commF("StartQuest", qTbl.Name, 1)
+											return
+										end
 									end
 								end
 							end
@@ -801,8 +743,9 @@ return (function()
 
 		local qMob = CFG.AutoQuest and getQuestMob() or nil
 		local chosenMob = (CFG.SelectedMobName ~= "Nearest Mob") and cleanMobName(CFG.SelectedMobName) or nil
-		local bestPri, bestPriD = nil, maxDist or 2200
-		local bestAny, bestAnyD = nil, maxDist or 2200
+		local limit = math.max(tonumber(maxDist) or 1400, 1200)
+		local bestPri, bestPriD = nil, limit
+		local bestAny, bestAnyD = nil, limit
 
 		for _, m in ipairs(enemies:GetChildren()) do
 			if m:IsA("Model") and m ~= c and isAlive(m) then
@@ -870,12 +813,11 @@ return (function()
 			end
 			mr.Transparency = 1
 			mr.CanCollide = false
-			mr.Massless = true
 		end)
 	end
 
 	local function bringMobs(centerPos, mainEnemy, nowClock)
-		if not CFG.BringMob or not centerPos or (nowClock - lastBringClock) < 0.05 then return end
+		if not CFG.BringMob or not centerPos or (nowClock - lastBringClock) < 0.06 then return end
 		lastBringClock = nowClock
 		local enemies = workspace:FindFirstChild("Enemies")
 		if not enemies then return end
@@ -903,7 +845,6 @@ return (function()
 						expandMobHitbox(m, mr)
 						local ang = pulledCount * 1.57
 						pcall(function()
-							if sethiddenproperty then pcall(sethiddenproperty, player, "SimulationRadius", 1000) end
 							mh.WalkSpeed = 0
 							mh.JumpPower = 0
 							mh.PlatformStand = false
@@ -916,7 +857,7 @@ return (function()
 									part.AssemblyLinearVelocity = Vector3.zero
 								end
 							end
-							mr.CFrame = CFrame.new(centerPos + Vector3.new(math.cos(ang) * 0.25, 0, math.sin(ang) * 0.25))
+							mr.CFrame = CFrame.new(centerPos + Vector3.new(math.cos(ang) * 0.2, 0, math.sin(ang) * 0.2))
 						end)
 					end
 				end
@@ -958,12 +899,12 @@ return (function()
 	local function getSafeAttackInterval(tool)
 		if not CFG.FastAttackSafe then return 0.09 end
 		if tool and tool:IsA("Tool") then
-			if isMeleeTool(tool) then return 0.065 end
+			if isMeleeTool(tool) then return 0.07 end
 			local n = string.lower(tool.Name .. " " .. tostring(tool.ToolTip or ""))
-			if string.find(n, "sword", 1, true) then return 0.075
-			elseif string.find(n, "fruit", 1, true) then return 0.08 end
+			if string.find(n, "sword", 1, true) then return 0.08
+			elseif string.find(n, "fruit", 1, true) then return 0.085 end
 		end
-		return 0.07
+		return 0.075
 	end
 
 	local function tapMobileAttackArea()
@@ -1001,35 +942,16 @@ return (function()
 		end
 	end
 
-	local function pulseAttackRemotes(centerPos, mainEnemy)
-		if not ReplicatedStorage then return end
-		pcall(function()
-			local targetPart = mainEnemy and (mainEnemy:FindFirstChild("HumanoidRootPart") or mainEnemy:FindFirstChild("Head"))
-			for _, desc in ipairs(ReplicatedStorage:GetDescendants()) do
-				if desc:IsA("RemoteEvent") then
-					local nl = string.lower(desc.Name)
-					if string.find(nl, "registerattack", 1, true) or string.find(nl, "attack", 1, true) or string.find(nl, "hit", 1, true) then
-						pcall(function() desc:FireServer(0) end)
-						if targetPart then
-							pcall(function() desc:FireServer(targetPart, {}) end)
-						end
-					end
-				end
-			end
-		end)
-	end
-
-	local function autoAttackTool(c, nowClock, centerPos, mainEnemy, frameDt)
+	local function autoAttackTool(c, nowClock, frameDt)
 		local tool = c and c:FindFirstChildOfClass("Tool")
 		if not tool then return end
 		local isLagging = (tonumber(frameDt) or 0) > 0.06 or ((nowClock - lastAttackClock) > 0.35)
-		local interval = isLagging and 0.05 or getSafeAttackInterval(tool)
+		local interval = isLagging and 0.055 or getSafeAttackInterval(tool)
 		if (nowClock - lastAttackClock) < interval then return end
 		lastAttackClock = nowClock
 
 		pcall(function()
 			tool:Activate()
-			pulseAttackRemotes(centerPos, mainEnemy)
 			tapMobileAttackArea()
 		end)
 	end
@@ -1055,7 +977,7 @@ return (function()
 		if #keys == 0 then
 			keys = { Enum.KeyCode.Z, Enum.KeyCode.X, Enum.KeyCode.C, Enum.KeyCode.V, Enum.KeyCode.F }
 		end
-		return keys, math.max(0.12, dly)
+		return keys, math.max(0.15, dly)
 	end
 
 	local function rotateSkill(nowClock)
@@ -1065,7 +987,7 @@ return (function()
 		lastSkillClock = nowClock
 		local kc = keys[((skillCycleIdx - 1) % #keys) + 1]
 		skillCycleIdx = skillCycleIdx + 1
-		local holdTime = CFG.UseSkillFastNotHold and 0.02 or 0.30
+		local holdTime = CFG.UseSkillFastNotHold and 0.02 or 0.25
 		if VirtualInputManager then
 			pcall(function()
 				VirtualInputManager:SendKeyEvent(true, kc, false, game)
@@ -1074,50 +996,6 @@ return (function()
 				end)
 			end)
 		end
-	end
-
-	local function applyBoatSettings(c, h, nowClock)
-		if not CFG.AutoRepairShip and not CFG.ChangeBoatSpeed then return end
-		if not h or not h.SeatPart then return end
-		local seat = h.SeatPart
-		local boatModel = seat:FindFirstAncestorOfClass("Model")
-		if not boatModel then return end
-
-		if CFG.AutoRepairShip and (nowClock - lastBoatClock) >= 3 then
-			lastBoatClock = nowClock
-			pcall(function()
-				commF("RepairBoat", boatModel)
-				commF("RepairBoat")
-			end)
-		end
-
-		if CFG.ChangeBoatSpeed then
-			local spd = tonumber(CFG.BoatSpeedVal) or 300
-			pcall(function()
-				local prim = boatModel.PrimaryPart or seat
-				if prim and seat.Throttle ~= 0 then
-					local dir = seat.CFrame.LookVector * seat.Throttle
-					prim.AssemblyLinearVelocity = Vector3.new(dir.X * spd, prim.AssemblyLinearVelocity.Y, dir.Z * spd)
-				end
-			end)
-		end
-	end
-
-	local function runRaidAndAwake(nowClock)
-		if not CFG.AutoRaid and not CFG.AutoAwakeFruit then return end
-		if (nowClock - lastRaidClock) < 2.5 then return end
-		lastRaidClock = nowClock
-
-		pcall(function()
-			if CFG.AutoRaid then
-				commF("Raids", "Select", CFG.SelectRaid)
-				commF("Raids", "Start")
-			end
-			if CFG.AutoAwakeFruit then
-				commF("Awakening", "Check")
-				commF("Awakening", "Buy")
-			end
-		end)
 	end
 
 	local function teleportToIslandName(nameStr)
@@ -1160,6 +1038,28 @@ return (function()
 		return found
 	end
 
+	local function getEspGuiParent()
+		if CoreGui then
+			local ok, cg = pcall(function()
+				local f = CoreGui:FindFirstChild("AriEspGuiFolder")
+				if not f then
+					f = Instance.new("Folder")
+					f.Name = "AriEspGuiFolder"
+					f.Parent = CoreGui
+				end
+				return f
+			end)
+			if ok and cg then return cg end
+		end
+		local pgf = playerGui:FindFirstChild("AriEspGuiFolder")
+		if not pgf then
+			pgf = Instance.new("Folder")
+			pgf.Name = "AriEspGuiFolder"
+			pgf.Parent = playerGui
+		end
+		return pgf
+	end
+
 	local function clearEsp()
 		for k, entry in pairs(espStore) do
 			if entry then
@@ -1172,24 +1072,28 @@ return (function()
 
 	local function ensureEsp(key, adornee, hlTarget, prefix, col, yOff, maxD, useHl)
 		if not adornee or not adornee.Parent then return end
+		local parentObj = getEspGuiParent()
+
 		local entry = espStore[key]
 		if not entry or not entry.bb or not entry.bb.Parent then
 			local bb = Instance.new("BillboardGui")
-			bb.Size = UDim2.fromOffset(160, 20)
-			bb.StudsOffset = Vector3.new(0, yOff or 2.8, 0)
-			bb.MaxDistance = maxD or 4500
+			bb.Name = "AriBB_" .. tostring(key)
+			bb.Size = UDim2.fromOffset(190, 28)
+			bb.StudsOffset = Vector3.new(0, yOff or 3.0, 0)
+			bb.MaxDistance = maxD or 6000
 			bb.AlwaysOnTop = true
 			bb.Adornee = adornee
-			bb.Parent = adornee
+			bb.Parent = parentObj
 
 			local lbl = Instance.new("TextLabel")
 			lbl.Size = UDim2.fromScale(1, 1)
 			lbl.BackgroundTransparency = 1
 			lbl.Font = Enum.Font.GothamBold
-			lbl.TextSize = 11
+			lbl.TextSize = 12.5
 			lbl.TextStrokeColor3 = Color3.new(0, 0, 0)
 			lbl.TextStrokeTransparency = 0
 			lbl.TextColor3 = col
+			lbl.TextWrapped = true
 			lbl.Parent = bb
 
 			entry = { bb = bb, lbl = lbl, part = adornee, prefix = prefix, hl = nil }
@@ -1205,13 +1109,14 @@ return (function()
 				local hl = Instance.new("Highlight")
 				hl.FillColor = col
 				hl.OutlineColor = Color3.fromRGB(255, 255, 255)
-				hl.FillTransparency = 0.75
-				hl.OutlineTransparency = 0.25
+				hl.FillTransparency = 0.65
+				hl.OutlineTransparency = 0.15
 				hl.Adornee = hlTarget
 				hl.Parent = hlTarget
 				entry.hl = hl
 			else
 				entry.hl.FillColor = col
+				entry.hl.Adornee = hlTarget
 			end
 		elseif entry.hl then
 			pcall(function() entry.hl:Destroy() end)
@@ -1226,11 +1131,12 @@ return (function()
 		if CFG.ESPPlayer and Players then
 			for _, p in ipairs(Players:GetPlayers()) do
 				if p ~= player and isAlive(p.Character) then
-					local pr = p.Character:FindFirstChild("HumanoidRootPart")
+					local pr = p.Character:FindFirstChild("HumanoidRootPart") or p.Character:FindFirstChild("Head")
 					if pr then
 						local k = "P_" .. p.Name
 						active[k] = true
-						ensureEsp(k, pr, p.Character, p.Name, Color3.fromRGB(255, 80, 110), 3.2, 4500, true)
+						local disp = (p.DisplayName and p.DisplayName ~= "" and p.DisplayName ~= p.Name) and (p.DisplayName .. "\n" .. p.Name) or p.Name
+						ensureEsp(k, pr, p.Character, disp, Color3.fromRGB(255, 72, 102), 3.4, 6000, true)
 					end
 				end
 			end
@@ -1238,11 +1144,11 @@ return (function()
 		if CFG.ESPFruit then
 			for _, obj in ipairs(workspace:GetChildren()) do
 				if obj:IsA("Tool") and string.find(string.lower(obj.Name), "fruit", 1, true) then
-					local hdl = obj:FindFirstChild("Handle")
+					local hdl = obj:FindFirstChild("Handle") or obj:FindFirstChildWhichIsA("BasePart", true)
 					if hdl then
 						local k = "F_" .. tostring(obj)
 						active[k] = true
-						ensureEsp(k, hdl, obj, "[Fruit] " .. obj.Name, Color3.fromRGB(250, 204, 21), 2.5, 5000, true)
+						ensureEsp(k, hdl, obj, "[Fruit] " .. obj.Name, Color3.fromRGB(250, 204, 21), 2.8, 6000, true)
 					end
 				end
 			end
@@ -1251,20 +1157,20 @@ return (function()
 			local loc = workspace:FindFirstChild("_WorldOrigin") and workspace._WorldOrigin:FindFirstChild("Locations")
 			if loc then
 				for _, isl in ipairs(loc:GetChildren()) do
-					if isl:IsA("BasePart") and (isl.Position - rootPos).Magnitude <= 5000 then
+					if isl:IsA("BasePart") and (isl.Position - rootPos).Magnitude <= 6000 then
 						local k = "I_" .. isl.Name
 						active[k] = true
-						ensureEsp(k, isl, nil, "[" .. isl.Name .. "]", Color3.fromRGB(120, 225, 255), 11, 5000, false)
+						ensureEsp(k, isl, nil, "[" .. isl.Name .. "]", Color3.fromRGB(110, 230, 255), 10, 6000, false)
 					end
 				end
 			end
 		end
 		if CFG.ESPBerry and rootPos then
 			for _, obj in ipairs(workspace:GetDescendants()) do
-				if obj:IsA("BasePart") and string.find(string.lower(obj.Name), "berry", 1, true) and (obj.Position - rootPos).Magnitude <= 5000 then
+				if obj:IsA("BasePart") and string.find(string.lower(obj.Name), "berry", 1, true) and (obj.Position - rootPos).Magnitude <= 6000 then
 					local k = "B_" .. tostring(obj)
 					active[k] = true
-					ensureEsp(k, obj, nil, "[Berry]", Color3.fromRGB(140, 255, 175), 1.8, 5000, false)
+					ensureEsp(k, obj, nil, "[Berry]", Color3.fromRGB(130, 255, 170), 2.0, 6000, false)
 				end
 			end
 		end
@@ -1926,11 +1832,11 @@ return (function()
 
 			{ tab = "FRUIT_RAID", kind = "sec", title = "Devil Fruit (Anywhere)" },
 			{ tab = "FRUIT_RAID", kind = "btn", label = "Random Trái Ngay (Mọi Nơi)", btn = "Roll Now", fn = function()
-				rollRandomDevilFruitAnywhere(true)
+				rollRandomDevilFruitAnywhere()
 			end },
 			{ tab = "FRUIT_RAID", kind = "tog", label = "Auto Random Fruit Anywhere", val = CFG.RandomDevilFruit, fn = function()
 				CFG.RandomDevilFruit = not CFG.RandomDevilFruit
-				if CFG.RandomDevilFruit then rollRandomDevilFruitAnywhere(true) end
+				if CFG.RandomDevilFruit then rollRandomDevilFruitAnywhere() end
 				saveConfig(); renderPage(true)
 			end },
 			{ tab = "FRUIT_RAID", kind = "tog", label = "Auto Store Fruit", val = CFG.AutoStoreFruit, fn = function()
@@ -2075,16 +1981,16 @@ return (function()
 
 			{ tab = "ESP", kind = "sec", title = "ESP" },
 			{ tab = "ESP", kind = "tog", label = "ESP Berry", val = CFG.ESPBerry, fn = function()
-				CFG.ESPBerry = not CFG.ESPBerry; saveConfig(); local _, _, r = getRig(); scanEsp(r and r.Position); renderPage(true)
+				CFG.ESPBerry = not CFG.ESPBerry; saveConfig(); local _, _, r = getRig(); scanEsp(r and r.Position); updateEspDist(r and r.Position); renderPage(true)
 			end },
 			{ tab = "ESP", kind = "tog", label = "ESP Island", val = CFG.ESPIsland, fn = function()
-				CFG.ESPIsland = not CFG.ESPIsland; saveConfig(); local _, _, r = getRig(); scanEsp(r and r.Position); renderPage(true)
+				CFG.ESPIsland = not CFG.ESPIsland; saveConfig(); local _, _, r = getRig(); scanEsp(r and r.Position); updateEspDist(r and r.Position); renderPage(true)
 			end },
 			{ tab = "ESP", kind = "tog", label = "ESP Fruit", val = CFG.ESPFruit, fn = function()
-				CFG.ESPFruit = not CFG.ESPFruit; saveConfig(); local _, _, r = getRig(); scanEsp(r and r.Position); renderPage(true)
+				CFG.ESPFruit = not CFG.ESPFruit; saveConfig(); local _, _, r = getRig(); scanEsp(r and r.Position); updateEspDist(r and r.Position); renderPage(true)
 			end },
 			{ tab = "ESP", kind = "tog", label = "ESP Player", val = CFG.ESPPlayer, fn = function()
-				CFG.ESPPlayer = not CFG.ESPPlayer; saveConfig(); local _, _, r = getRig(); scanEsp(r and r.Position); renderPage(true)
+				CFG.ESPPlayer = not CFG.ESPPlayer; saveConfig(); local _, _, r = getRig(); scanEsp(r and r.Position); updateEspDist(r and r.Position); renderPage(true)
 			end },
 
 			{ tab = "PVP", kind = "sec", title = "PVP" },
@@ -2369,30 +2275,20 @@ return (function()
 		end))
 	end
 
-	if RunService then
-		onConn(RunService.Heartbeat:Connect(function(dt)
-			if isUnloaded then return end
+	-- Vòng lặp nền tách riêng để không làm đứng Heartbeat
+	task.spawn(function()
+		while not isUnloaded do
 			pcall(function()
-				local now = os.clock()
-				if CFG.AntiAFK and (now - lastAntiAfkClock) >= 45 then
-					lastAntiAfkClock = now
-					if VirtualUser then pcall(function() VirtualUser:CaptureController(); VirtualUser:ClickButton2(Vector2.zero) end) end
-				end
-
 				local c, h, r = getRig()
-				if not (c and h and r) then
-					clearHover(nil)
-					return
-				end
+				if c and h and r then
+					if CFG.AntiAFK and VirtualUser then
+						pcall(function() VirtualUser:CaptureController(); VirtualUser:ClickButton2(Vector2.zero) end)
+					end
 
-				applyMovementStats(h)
-				applyBoatSettings(c, h, now)
-				runRaidAndAwake(now)
-
-				if (CFG.AutoKen or CFG.AutoV3 or CFG.AutoV4) and (now - lastHakiBuffClock) >= 8 then
-					lastHakiBuffClock = now
-					if CFG.AutoKen and (now - lastKenClock) >= 8 then
-						lastKenClock = now
+					if CFG.AutoBuso and not c:FindFirstChild("HasBuso") then
+						pcall(function() commF("Buso") end)
+					end
+					if CFG.AutoKen then
 						pcall(function() commF("Ken") end)
 					end
 					if CFG.AutoV3 then
@@ -2401,74 +2297,109 @@ return (function()
 					if CFG.AutoV4 then
 						pcall(function() commF("VirtualInputKey", "Y") end)
 					end
-				end
 
-				if (CFG.HopFindKatakuri or CFG.HopEliteHunter or CFG.HopDoughKing or CFG.HopFindBerry) and (now - lastHopCheckClock) >= 12 then
-					lastHopCheckClock = now
-					local foundSpecial = false
-					local enemies = workspace:FindFirstChild("Enemies")
-					if enemies then
-						for _, m in ipairs(enemies:GetChildren()) do
-							if m:IsA("Model") and isAlive(m) then
-								local nl = string.lower(tostring(m.Name or ""))
-								if CFG.HopFindKatakuri and isKatakuriModel(m.Name) then foundSpecial = true; break end
-								if CFG.HopDoughKing and string.find(nl, "dough king", 1, true) then foundSpecial = true; break end
-								if CFG.HopEliteHunter and (string.find(nl, "diablo", 1, true) or string.find(nl, "deandre", 1, true) or string.find(nl, "urban", 1, true)) then foundSpecial = true; break end
+					local farmingNow = CFG.StartFarm or CFG.KillMob or CFG.KillBoss or CFG.KillAllBoss or CFG.AutoEliteHunter or CFG.AutoFactory or CFG.FarmMastery or CFG.FarmMaterial or CFG.AttackRipIndra or CFG.AttackSoulReaper or CFG.AttackDoughKing or CFG.AutoRaid or CFG.AutoKillDungeon
+					if farmingNow and CFG.AutoQuest then
+						tryAutoQuest(r)
+					end
+
+					if CFG.AutoRaid then
+						pcall(function() commF("Raids", "Select", CFG.SelectRaid); commF("Raids", "Start") end)
+					end
+					if CFG.AutoAwakeFruit then
+						pcall(function() commF("Awakening", "Check"); commF("Awakening", "Buy") end)
+					end
+
+					if CFG.AutoUpgradeRaceV2 then
+						pcall(function() commF("Alchemist", "1"); commF("Alchemist", "2"); commF("Alchemist", "3") end)
+					end
+					if CFG.AutoUpgradeRaceV3 then
+						pcall(function() commF("Wenlocktoad", "1"); commF("Wenlocktoad", "2"); commF("Wenlocktoad", "3") end)
+					end
+					if CFG.AutoBuyGear then
+						pcall(function() commF("RaceV4", "BuyGear"); commF("RaceV4", "UpgradeGear") end)
+					end
+
+					if CFG.RandomDevilFruit then
+						rollRandomDevilFruitAnywhere()
+					end
+					if CFG.AutoStoreFruit then
+						local bp = player:FindFirstChildOfClass("Backpack")
+						for _, bag in ipairs({ bp, c }) do
+							if bag then
+								for _, t in ipairs(bag:GetChildren()) do
+									if t:IsA("Tool") and string.find(string.lower(t.Name), "fruit", 1, true) then
+										local fn = string.gsub(t.Name, "%s*[Ff]ruit%s*", "")
+										commF("StoreFruit", fn .. "-" .. fn, t)
+										if CFG.WebhookStoreFruit then
+											sendWebhook("Stored Fruit", "Stored **" .. t.Name .. "** (" .. player.Name .. ")")
+										end
+									end
+								end
 							end
 						end
 					end
-					if not foundSpecial and CFG.HopFindBerry then
-						for _, obj in ipairs(workspace:GetDescendants()) do
-							if obj:IsA("BasePart") and string.find(string.lower(obj.Name), "berry", 1, true) then
-								foundSpecial = true; break
+
+					if CFG.WebhookUrl ~= "" then
+						if CFG.WebhookPrehistoric and hasIsland("Prehistoric") and not sentEventHooks["Prehistoric"] then
+							sentEventHooks["Prehistoric"] = true
+							sendWebhook("Prehistoric Island Spawned", "Player: " .. player.Name)
+						end
+						if CFG.WebhookMirage and hasIsland("Mirage") and not sentEventHooks["Mirage"] then
+							sentEventHooks["Mirage"] = true
+							sendWebhook("Mirage Island Spawned", "Player: " .. player.Name)
+						end
+						if CFG.WebhookLeviathan and hasIsland("Leviathan") and not sentEventHooks["Leviathan"] then
+							sentEventHooks["Leviathan"] = true
+							sendWebhook("Leviathan Spawned", "Player: " .. player.Name)
+						end
+					end
+
+					scanEsp(r.Position)
+					updateEspDist(r.Position)
+				end
+			end)
+			task.wait(1.2)
+		end
+	end)
+
+	-- Vòng lặp thời gian thực cho di chuyển, gom quái và ra đòn
+	if RunService then
+		onConn(RunService.Heartbeat:Connect(function(dt)
+			if isUnloaded then return end
+			pcall(function()
+				local now = os.clock()
+				local c, h, r = getRig()
+				if not (c and h and r) then
+					clearHover(nil)
+					return
+				end
+
+				applyMovementStats(h)
+				updateEspDist(r.Position)
+
+				if (CFG.AutoRepairShip or CFG.ChangeBoatSpeed) and h.SeatPart then
+					local seat = h.SeatPart
+					local boatModel = seat:FindFirstAncestorOfClass("Model")
+					if boatModel then
+						if CFG.AutoRepairShip then
+							pcall(function() commF("RepairBoat", boatModel); commF("RepairBoat") end)
+						end
+						if CFG.ChangeBoatSpeed then
+							local spd = tonumber(CFG.BoatSpeedVal) or 300
+							local prim = boatModel.PrimaryPart or seat
+							if prim and seat.Throttle ~= 0 then
+								local dir = seat.CFrame.LookVector * seat.Throttle
+								prim.AssemblyLinearVelocity = Vector3.new(dir.X * spd, prim.AssemblyLinearVelocity.Y, dir.Z * spd)
 							end
 						end
 					end
-					if not foundSpecial and TeleportService then
-						pcall(function() TeleportService:Teleport(game.PlaceId, player) end)
-					end
-				end
-
-				if (now - lastEspDistClock) >= 0.16 then lastEspDistClock = now; updateEspDist(r.Position) end
-				if (now - lastEspScanClock) >= 0.7 then lastEspScanClock = now; scanEsp(r.Position) end
-
-				if (now - lastEventHookClock) >= 5 and CFG.WebhookUrl ~= "" then
-					lastEventHookClock = now
-					if CFG.WebhookPrehistoric and hasIsland("Prehistoric") and not sentEventHooks["Prehistoric"] then
-						sentEventHooks["Prehistoric"] = true
-						sendWebhook("Prehistoric Island Spawned", "Player: " .. player.Name)
-					end
-					if CFG.WebhookMirage and hasIsland("Mirage") and not sentEventHooks["Mirage"] then
-						sentEventHooks["Mirage"] = true
-						sendWebhook("Mirage Island Spawned", "Player: " .. player.Name)
-					end
-					if CFG.WebhookLeviathan and hasIsland("Leviathan") and not sentEventHooks["Leviathan"] then
-						sentEventHooks["Leviathan"] = true
-						sendWebhook("Leviathan Spawned", "Player: " .. player.Name)
-					end
-				end
-
-				if (CFG.AutoUpgradeRaceV2 or CFG.AutoUpgradeRaceV3 or CFG.AutoTrial or CFG.AutoBuyGear) and (now - lastUpgradeClock) >= 3 then
-					lastUpgradeClock = now
-					pcall(function()
-						if CFG.AutoUpgradeRaceV2 then commF("Alchemist", "1"); commF("Alchemist", "2"); commF("Alchemist", "3") end
-						if CFG.AutoUpgradeRaceV3 then commF("Wenlocktoad", "1"); commF("Wenlocktoad", "2"); commF("Wenlocktoad", "3") end
-						if CFG.AutoBuyGear then commF("RaceV4", "BuyGear"); commF("RaceV4", "UpgradeGear") end
-					end)
 				end
 
 				local farmingNow = CFG.StartFarm or CFG.KillMob or CFG.KillBoss or CFG.KillAllBoss or CFG.AutoEliteHunter or CFG.AutoFactory or CFG.FarmMastery or CFG.FarmMaterial or CFG.AttackRipIndra or CFG.AttackSoulReaper or CFG.AttackDoughKing or CFG.AutoRaid or CFG.AutoKillDungeon
 				local seaAttackNow = CFG.AutoSeaAttack and not farmingNow
 
 				if farmingNow then
-					if CFG.AutoBuso and (now - lastBusoClock) >= 5 then
-						lastBusoClock = now
-						if not c:FindFirstChild("HasBuso") then pcall(function() commF("Buso") end) end
-					end
-					if CFG.AutoQuest and (now - lastQuestClock) >= 1.2 then
-						lastQuestClock = now
-						tryAutoQuest(r)
-					end
 					equipWeapon(c, h)
 					local target = findFarmTarget(CFG.DistanceFarmAura)
 					if target then
@@ -2476,26 +2407,26 @@ return (function()
 						if tr then
 							expandMobHitbox(target, tr)
 							local clusterCenter = tr.Position
-							local off = -tr.CFrame.LookVector * 3.8
+							local off = -tr.CFrame.LookVector * 3.6
 							if CFG.FarmMastery and h.MaxHealth > 0 and ((h.Health / h.MaxHealth) * 100) <= (tonumber(CFG.HealthMasteryPct) or 40) then
 								off = Vector3.new(0, 10, 0)
 							elseif CFG.SelectMethodFarm == "Above" then
-								off = Vector3.new(0, 3.8, 0)
+								off = Vector3.new(0, 3.6, 0)
 							elseif CFG.SelectMethodFarm == "Below" then
-								off = Vector3.new(0, -3.8, 0)
+								off = Vector3.new(0, -3.6, 0)
 							end
 							flyOrHoverTo(c, h, r, clusterCenter + off, clusterCenter, dt)
 							bringMobs(clusterCenter, target, now)
-							autoAttackTool(c, now, clusterCenter, target, dt)
+							autoAttackTool(c, now, dt)
 							rotateSkill(now)
 						else
 							setUprightHover(h, r, nil, true)
-							autoAttackTool(c, now, r.Position, target, dt)
+							autoAttackTool(c, now, dt)
 						end
 					else
 						setUprightHover(h, r, nil, true)
 					end
-				elseif seaAttackNow and (now - lastAttackClock) >= 0.08 then
+				elseif seaAttackNow then
 					local sb = workspace:FindFirstChild("SeaBeasts")
 					if sb then
 						for _, m in ipairs(sb:GetChildren()) do
@@ -2503,14 +2434,13 @@ return (function()
 							if p and (p.Position - r.Position).Magnitude <= 1500 then
 								equipWeapon(c, h)
 								flyOrHoverTo(c, h, r, p.Position + Vector3.new(0, 14, 0), p.Position, dt)
-								autoAttackTool(c, now, p.Position, m, dt)
+								autoAttackTool(c, now, dt)
 								rotateSkill(now)
 								break
 							end
 						end
 					end
-				elseif (CFG.AutoGetItems or CFG.AutoCollectBone or CFG.AutoCollectEgg or CFG.AutoCollectBerry) and (now - lastItemClock) >= 1.1 then
-					lastItemClock = now
+				elseif (CFG.AutoGetItems or CFG.AutoCollectBone or CFG.AutoCollectEgg or CFG.AutoCollectBerry) then
 					local itemPart, itemModel = findCollectibleTarget(r.Position)
 					if itemPart then
 						flyOrHoverTo(c, h, r, itemPart.CFrame.Position + Vector3.new(0, 1.5, 0), itemPart.Position, dt)
@@ -2550,8 +2480,7 @@ return (function()
 					if isHoverActive then clearHover(h) end
 				end
 
-				if CFG.WalkOnWater and (now - lastWaterClock) >= 0.15 then
-					lastWaterClock = now
+				if CFG.WalkOnWater then
 					local minB = Vector3.new(math.floor((r.Position.X - 2)/4)*4, math.floor((r.Position.Y - 12)/4)*4, math.floor((r.Position.Z - 2)/4)*4)
 					local maxB = Vector3.new(math.floor((r.Position.X + 2)/4)*4, math.floor((r.Position.Y + 1)/4)*4, math.floor((r.Position.Z + 2)/4)*4)
 					local reg = Region3.new(minB, maxB):ExpandToGrid(4)
@@ -2573,27 +2502,6 @@ return (function()
 						waterPart.CFrame = CFrame.new(r.Position.X, topY - 0.5, r.Position.Z)
 					elseif waterPart then
 						waterPart:Destroy(); waterPart = nil
-					end
-				end
-
-				if (now - lastFruitClock) >= 3.0 then
-					lastFruitClock = now
-					if CFG.RandomDevilFruit then rollRandomDevilFruitAnywhere(false) end
-					if CFG.AutoStoreFruit then
-						local bp = player:FindFirstChildOfClass("Backpack")
-						for _, bag in ipairs({ bp, c }) do
-							if bag then
-								for _, t in ipairs(bag:GetChildren()) do
-									if t:IsA("Tool") and string.find(string.lower(t.Name), "fruit", 1, true) then
-										local fn = string.gsub(t.Name, "%s*[Ff]ruit%s*", "")
-										commF("StoreFruit", fn .. "-" .. fn, t)
-										if CFG.WebhookStoreFruit then
-											sendWebhook("Stored Fruit", "Stored **" .. t.Name .. "** (" .. player.Name .. ")")
-										end
-									end
-								end
-							end
-						end
 					end
 				end
 			end)
@@ -2627,5 +2535,11 @@ return (function()
 
 	applyTheme()
 	renderPage(false)
-	print("[ARI Banana Hub V5.9 - Clear Hit & Auto Flow Ready]")
+	local _, _, initRoot = getRig()
+	if initRoot then
+		scanEsp(initRoot.Position)
+		updateEspDist(initRoot.Position)
+	end
+	print("[ARI Banana Hub V5.9 - Stable Farm & Functions Ready]")
 end)()
+
