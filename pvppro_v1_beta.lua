@@ -1,4 +1,4 @@
--- ARI Anime Hub V4.7 (Delta Checked + Hop Priority) | Black & Red Tactical Button + Fixed UI
+-- ARI Anime Hub V4.7 (Delta Checked + Hop Priority) | Fixed Black Frame + ZIndex + Reload UI
 return (function()
 	local function safeSrv(n)
 		local ok, s = pcall(function() return game:GetService(n) end)
@@ -1415,6 +1415,7 @@ return (function()
 	screenOverlay.Text = "Tap to exit Screen Mode"
 	screenOverlay.Font = Enum.Font.GothamBold
 	screenOverlay.TextSize = 14
+	screenOverlay.ZIndex = 100
 	screenOverlay.Visible = false
 	screenOverlay.Parent = screenModeGui
 
@@ -1422,7 +1423,7 @@ return (function()
 	gui.Name = "AriAnimeHubV3Gui"
 	gui.ResetOnSpawn = false
 	gui.IgnoreGuiInset = true
-	pcall(function() gui.DisplayOrder = 999999 end)
+	pcall(function() gui.DisplayOrder = 2147483647 end)
 	gui.Parent = playerGui
 
 	local PAL = {
@@ -1501,7 +1502,7 @@ return (function()
 	floatingStopBtn.TextSize = 11
 	floatingStopBtn.Text = "Stop Tween"
 	floatingStopBtn.Visible = false
-	floatingStopBtn.ZIndex = 20
+	floatingStopBtn.ZIndex = 70
 	sharp(floatingStopBtn)
 	floatingStopBtn.Parent = gui
 	Instance.new("UICorner", floatingStopBtn).CornerRadius = UDim.new(0, 6)
@@ -1516,7 +1517,7 @@ return (function()
 	chibiBtn.BackgroundTransparency = 0
 	chibiBtn.Text = ""
 	chibiBtn.AutoButtonColor = false
-	chibiBtn.ZIndex = 25
+	chibiBtn.ZIndex = 80
 	chibiBtn.Parent = gui
 	Instance.new("UICorner", chibiBtn).CornerRadius = UDim.new(0, 14)
 
@@ -1532,27 +1533,25 @@ return (function()
 	chibiStroke.Thickness = 2
 	chibiStroke.Color = Color3.fromRGB(255, 34, 62)
 
-	-- Khung góc đỏ chiến thuật
 	local cornerAccent = Instance.new("Frame")
 	cornerAccent.Size = UDim2.fromOffset(48, 48)
 	cornerAccent.Position = UDim2.fromOffset(6, 5)
 	cornerAccent.BackgroundColor3 = Color3.fromRGB(20, 12, 15)
 	cornerAccent.BorderSizePixel = 0
-	cornerAccent.ZIndex = 26
+	cornerAccent.ZIndex = 81
 	cornerAccent.Parent = chibiBtn
 	Instance.new("UICorner", cornerAccent).CornerRadius = UDim.new(0, 10)
 	local innerSt = Instance.new("UIStroke", cornerAccent)
 	innerSt.Thickness = 1.2
 	innerSt.Color = Color3.fromRGB(165, 18, 36)
 
-	-- Biểu tượng lưỡi dao / tia chớp đỏ chéo ngầu
 	local bladeSlash = Instance.new("Frame")
 	bladeSlash.Size = UDim2.fromOffset(30, 4)
 	bladeSlash.Position = UDim2.fromOffset(9, 19)
 	bladeSlash.Rotation = -38
 	bladeSlash.BackgroundColor3 = Color3.fromRGB(255, 42, 68)
 	bladeSlash.BorderSizePixel = 0
-	bladeSlash.ZIndex = 27
+	bladeSlash.ZIndex = 82
 	bladeSlash.Parent = cornerAccent
 	Instance.new("UICorner", bladeSlash).CornerRadius = UDim.new(1, 0)
 
@@ -1562,7 +1561,7 @@ return (function()
 	bladeSlash2.Rotation = -38
 	bladeSlash2.BackgroundColor3 = Color3.fromRGB(180, 16, 34)
 	bladeSlash2.BorderSizePixel = 0
-	bladeSlash2.ZIndex = 27
+	bladeSlash2.ZIndex = 82
 	bladeSlash2.Parent = cornerAccent
 	Instance.new("UICorner", bladeSlash2).CornerRadius = UDim.new(1, 0)
 
@@ -1572,7 +1571,7 @@ return (function()
 	coreDiamond.Rotation = 45
 	coreDiamond.BackgroundColor3 = Color3.fromRGB(255, 28, 54)
 	coreDiamond.BorderSizePixel = 0
-	coreDiamond.ZIndex = 28
+	coreDiamond.ZIndex = 83
 	coreDiamond.Parent = cornerAccent
 	Instance.new("UICorner", coreDiamond).CornerRadius = UDim.new(0, 2)
 
@@ -1584,7 +1583,7 @@ return (function()
 	chibiTag.TextSize = 8
 	chibiTag.TextColor3 = Color3.fromRGB(255, 56, 82)
 	chibiTag.Text = "ARI V4.7"
-	chibiTag.ZIndex = 29
+	chibiTag.ZIndex = 84
 	sharp(chibiTag)
 	chibiTag.Parent = chibiBtn
 
@@ -1596,19 +1595,21 @@ return (function()
 	mainFrame.BackgroundColor3 = PAL.Bg
 	mainFrame.BackgroundTransparency = 0
 	mainFrame.BorderSizePixel = 0
-	mainFrame.ZIndex = 10
+	mainFrame.ClipsDescendants = true
+	mainFrame.Visible = true
+	mainFrame.ZIndex = 50
 	mainFrame.Parent = gui
 	Instance.new("UICorner", mainFrame).CornerRadius = UDim.new(0, 8)
 	local mSt = Instance.new("UIStroke", mainFrame)
 	mSt.Thickness = 1.6
 
 	local dragHandle = Instance.new("TextButton")
-	dragHandle.Size = UDim2.new(1, -60, 0, 26)
+	dragHandle.Size = UDim2.new(1, -96, 0, 26)
 	dragHandle.Position = UDim2.fromOffset(12, 2)
 	dragHandle.BackgroundTransparency = 1
 	dragHandle.Text = ""
 	dragHandle.AutoButtonColor = false
-	dragHandle.ZIndex = 12
+	dragHandle.ZIndex = 55
 	dragHandle.Parent = mainFrame
 
 	local topTitle = Instance.new("TextLabel")
@@ -1618,16 +1619,31 @@ return (function()
 	topTitle.Font = Enum.Font.GothamBold
 	topTitle.TextSize = 13
 	topTitle.Text = "ARI Anime Hub V4.7 - Blox Fruit"
+	topTitle.ZIndex = 56
 	sharp(topTitle)
 	topTitle.Parent = dragHandle
 
+	local reloadBtn = Instance.new("TextButton")
+	reloadBtn.Size = UDim2.fromOffset(54, 22)
+	reloadBtn.Position = UDim2.new(1, -90, 0, 4)
+	reloadBtn.BackgroundColor3 = PAL.Row
+	reloadBtn.Font = Enum.Font.GothamBold
+	reloadBtn.TextSize = 10
+	reloadBtn.TextColor3 = PAL.Text
+	reloadBtn.Text = "Reload UI"
+	reloadBtn.ZIndex = 56
+	sharp(reloadBtn)
+	reloadBtn.Parent = mainFrame
+	Instance.new("UICorner", reloadBtn).CornerRadius = UDim.new(0, 5)
+
 	local hideBtn = Instance.new("TextButton")
-	hideBtn.Size = UDim2.fromOffset(24, 22)
+	hideBtn.Size = UDim2.fromOffset(26, 22)
 	hideBtn.Position = UDim2.new(1, -32, 0, 4)
 	hideBtn.BackgroundColor3 = PAL.Row
 	hideBtn.Font = Enum.Font.GothamBold
-	hideBtn.TextSize = 12
+	hideBtn.TextSize = 13
 	hideBtn.Text = "-"
+	hideBtn.ZIndex = 56
 	sharp(hideBtn)
 	hideBtn.Parent = mainFrame
 	Instance.new("UICorner", hideBtn).CornerRadius = UDim.new(0, 5)
@@ -1638,6 +1654,8 @@ return (function()
 	leftSide.BackgroundColor3 = PAL.Panel
 	leftSide.BackgroundTransparency = 0
 	leftSide.BorderSizePixel = 0
+	leftSide.ClipsDescendants = true
+	leftSide.ZIndex = 52
 	leftSide.Parent = mainFrame
 	Instance.new("UICorner", leftSide).CornerRadius = UDim.new(0, 6)
 
@@ -1653,6 +1671,7 @@ return (function()
 	searchInput.TextXAlignment = Enum.TextXAlignment.Left
 	searchInput.ClearTextOnFocus = false
 	searchInput.Text = ""
+	searchInput.ZIndex = 54
 	searchInput.Parent = leftSide
 	Instance.new("UICorner", searchInput).CornerRadius = UDim.new(0, 5)
 	local sPad = Instance.new("UIPadding", searchInput)
@@ -1665,6 +1684,7 @@ return (function()
 	tabListScroll.BorderSizePixel = 0
 	tabListScroll.ScrollBarThickness = 2
 	tabListScroll.CanvasSize = UDim2.fromOffset(0, 0)
+	tabListScroll.ZIndex = 53
 	tabListScroll.Parent = leftSide
 	local tabLayout = Instance.new("UIListLayout", tabListScroll)
 	tabLayout.SortOrder = Enum.SortOrder.LayoutOrder
@@ -1676,6 +1696,8 @@ return (function()
 	rightSide.BackgroundColor3 = PAL.Panel
 	rightSide.BackgroundTransparency = 0
 	rightSide.BorderSizePixel = 0
+	rightSide.ClipsDescendants = true
+	rightSide.ZIndex = 52
 	rightSide.Parent = mainFrame
 	Instance.new("UICorner", rightSide).CornerRadius = UDim.new(0, 6)
 
@@ -1688,6 +1710,7 @@ return (function()
 	rightTitle.Font = Enum.Font.GothamBold
 	rightTitle.TextSize = 13
 	rightTitle.Text = "Farming"
+	rightTitle.ZIndex = 54
 	sharp(rightTitle)
 	rightTitle.Parent = rightSide
 
@@ -1695,6 +1718,7 @@ return (function()
 	accentRule.Position = UDim2.fromOffset(8, 29)
 	accentRule.Size = UDim2.new(1, -16, 0, 1.5)
 	accentRule.BorderSizePixel = 0
+	accentRule.ZIndex = 54
 	accentRule.Parent = rightSide
 
 	local contentScroll = Instance.new("ScrollingFrame")
@@ -1704,6 +1728,7 @@ return (function()
 	contentScroll.BorderSizePixel = 0
 	contentScroll.ScrollBarThickness = 3
 	contentScroll.CanvasSize = UDim2.fromOffset(0, 0)
+	contentScroll.ZIndex = 53
 	contentScroll.Parent = rightSide
 	local cLayout = Instance.new("UIListLayout", contentScroll)
 	cLayout.SortOrder = Enum.SortOrder.LayoutOrder
@@ -1731,6 +1756,7 @@ return (function()
 		mSt.Color = th.accent
 		topTitle.TextColor3 = th.accent
 		hideBtn.TextColor3 = th.accent
+		reloadBtn.TextColor3 = th.accent
 		accentRule.BackgroundColor3 = th.accent
 		tabListScroll.ScrollBarImageColor3 = th.accent
 		contentScroll.ScrollBarImageColor3 = th.accent
@@ -1753,6 +1779,7 @@ return (function()
 		hdr.LayoutOrder = orderIdx
 		hdr.Size = UDim2.new(1, 0, 0, 22)
 		hdr.BackgroundTransparency = 1
+		hdr.ZIndex = 54
 		hdr.Parent = contentScroll
 
 		local lbl = Instance.new("TextLabel")
@@ -1763,6 +1790,7 @@ return (function()
 		lbl.Font = Enum.Font.GothamBold
 		lbl.TextSize = 11.5
 		lbl.Text = titleTxt
+		lbl.ZIndex = 55
 		sharp(lbl)
 		lbl.Parent = hdr
 
@@ -1772,6 +1800,7 @@ return (function()
 		line.BackgroundColor3 = th.accent
 		line.BackgroundTransparency = 0.25
 		line.BorderSizePixel = 0
+		line.ZIndex = 55
 		line.Parent = hdr
 	end
 
@@ -1782,6 +1811,7 @@ return (function()
 		row.Size = UDim2.new(1, 0, 0, 34)
 		row.BackgroundColor3 = PAL.Row
 		row.BorderSizePixel = 0
+		row.ZIndex = 54
 		row.Parent = contentScroll
 		Instance.new("UICorner", row).CornerRadius = UDim.new(0, 6)
 
@@ -1795,6 +1825,7 @@ return (function()
 		lbl.TextSize = 11
 		lbl.Text = labelTxt
 		lbl.TextTruncate = Enum.TextTruncate.AtEnd
+		lbl.ZIndex = 55
 		sharp(lbl)
 		lbl.Parent = row
 
@@ -1806,6 +1837,7 @@ return (function()
 		b.Font = Enum.Font.GothamBold
 		b.TextSize = 10.5
 		b.Text = btnTxt or "Click"
+		b.ZIndex = 55
 		b.Parent = row
 		Instance.new("UICorner", b).CornerRadius = UDim.new(0, 5)
 		onConn(b.MouseButton1Click:Connect(onClick))
@@ -1820,6 +1852,7 @@ return (function()
 		row.BackgroundColor3 = PAL.Row
 		row.Text = ""
 		row.AutoButtonColor = false
+		row.ZIndex = 54
 		row.Parent = contentScroll
 		Instance.new("UICorner", row).CornerRadius = UDim.new(0, 6)
 
@@ -1833,6 +1866,7 @@ return (function()
 		lbl.TextSize = 11
 		lbl.Text = labelTxt
 		lbl.TextTruncate = Enum.TextTruncate.AtEnd
+		lbl.ZIndex = 55
 		sharp(lbl)
 		lbl.Parent = row
 
@@ -1847,6 +1881,7 @@ return (function()
 			sub.TextSize = 9
 			sub.TextWrapped = true
 			sub.Text = subTxt
+			sub.ZIndex = 55
 			sub.Parent = row
 		end
 
@@ -1854,6 +1889,7 @@ return (function()
 		sq.Position = UDim2.new(1, -42, 0.5, -9)
 		sq.Size = UDim2.fromOffset(32, 18)
 		sq.BackgroundColor3 = isOn and th.accent or PAL.RowAlt
+		sq.ZIndex = 55
 		sq.Parent = row
 		Instance.new("UICorner", sq).CornerRadius = UDim.new(1, 0)
 		local sqSt = Instance.new("UIStroke", sq)
@@ -1866,6 +1902,7 @@ return (function()
 		tick.Font = Enum.Font.GothamBold
 		tick.TextSize = 9.5
 		tick.Text = isOn and "ON" or "OFF"
+		tick.ZIndex = 56
 		tick.Parent = sq
 
 		onConn(row.MouseButton1Click:Connect(onToggle))
@@ -1879,6 +1916,7 @@ return (function()
 		row.BackgroundColor3 = PAL.Row
 		row.Text = ""
 		row.AutoButtonColor = false
+		row.ZIndex = 54
 		row.Parent = contentScroll
 		Instance.new("UICorner", row).CornerRadius = UDim.new(0, 6)
 
@@ -1892,6 +1930,7 @@ return (function()
 		lbl.TextSize = 11
 		lbl.Text = labelTxt
 		lbl.TextTruncate = Enum.TextTruncate.AtEnd
+		lbl.ZIndex = 55
 		sharp(lbl)
 		lbl.Parent = row
 
@@ -1905,6 +1944,7 @@ return (function()
 		vLbl.TextSize = 10.5
 		vLbl.Text = tostring(valTxt)
 		vLbl.TextTruncate = Enum.TextTruncate.AtEnd
+		vLbl.ZIndex = 55
 		sharp(vLbl)
 		vLbl.Parent = row
 
@@ -1916,6 +1956,7 @@ return (function()
 		arr.Font = Enum.Font.GothamBold
 		arr.TextSize = 13
 		arr.Text = ">"
+		arr.ZIndex = 55
 		sharp(arr)
 		arr.Parent = row
 
@@ -1927,6 +1968,7 @@ return (function()
 		row.LayoutOrder = orderIdx
 		row.Size = UDim2.new(1, 0, 0, 34)
 		row.BackgroundColor3 = PAL.Row
+		row.ZIndex = 54
 		row.Parent = contentScroll
 		Instance.new("UICorner", row).CornerRadius = UDim.new(0, 6)
 
@@ -1939,6 +1981,7 @@ return (function()
 		lbl.Font = Enum.Font.GothamBold
 		lbl.TextSize = 11
 		lbl.Text = labelTxt
+		lbl.ZIndex = 55
 		sharp(lbl)
 		lbl.Parent = row
 
@@ -1950,6 +1993,7 @@ return (function()
 		box.Font = Enum.Font.GothamBold
 		box.TextSize = 10.5
 		box.Text = tostring(valTxt)
+		box.ZIndex = 55
 		sharp(box)
 		box.Parent = row
 		Instance.new("UICorner", box).CornerRadius = UDim.new(0, 5)
@@ -1961,6 +2005,7 @@ return (function()
 		card.LayoutOrder = orderIdx
 		card.Size = UDim2.new(1, 0, 0, 52)
 		card.BackgroundColor3 = PAL.Row
+		card.ZIndex = 54
 		card.Parent = contentScroll
 		Instance.new("UICorner", card).CornerRadius = UDim.new(0, 6)
 
@@ -1973,6 +2018,7 @@ return (function()
 		lbl.Font = Enum.Font.GothamBold
 		lbl.TextSize = 10.5
 		lbl.Text = titleTxt
+		lbl.ZIndex = 55
 		sharp(lbl)
 		lbl.Parent = card
 
@@ -1988,6 +2034,7 @@ return (function()
 		tb.Font = Enum.Font.Gotham
 		tb.TextSize = 10
 		tb.TextXAlignment = Enum.TextXAlignment.Left
+		tb.ZIndex = 55
 		tb.Parent = card
 		Instance.new("UICorner", tb).CornerRadius = UDim.new(0, 5)
 		local pad = Instance.new("UIPadding", tb)
@@ -2003,6 +2050,7 @@ return (function()
 		row.LayoutOrder = orderIdx
 		row.Size = UDim2.new(1, 0, 0, 30)
 		row.BackgroundColor3 = PAL.Row
+		row.ZIndex = 54
 		row.Parent = contentScroll
 		Instance.new("UICorner", row).CornerRadius = UDim.new(0, 6)
 
@@ -2016,6 +2064,7 @@ return (function()
 		lbl.TextSize = 10.5
 		lbl.Text = txt
 		lbl.TextTruncate = Enum.TextTruncate.AtEnd
+		lbl.ZIndex = 55
 		sharp(lbl)
 		lbl.Parent = row
 	end
@@ -2495,9 +2544,27 @@ return (function()
 		}
 	end
 
+	local function fitScreen()
+		local cam = workspace and workspace.CurrentCamera
+		local vp = cam and cam.ViewportSize or Vector2.new(1280, 720)
+		local w = math.clamp(vp.X - 48, 360, 560)
+		local h = math.clamp(vp.Y - 76, 230, 330)
+		mainFrame.Size = UDim2.fromOffset(w, h)
+		leftSide.Size = UDim2.new(0, math.clamp(math.floor(w * 0.32), 135, 175), 1, -38)
+		rightSide.Position = UDim2.fromOffset(leftSide.Size.X.Offset + 14, 30)
+		rightSide.Size = UDim2.new(1, -(leftSide.Size.X.Offset + 22), 1, -38)
+	end
+
 	renderPage = function(preserveScroll)
 		if isUnloaded then return end
 		pcall(function()
+			fitScreen()
+			mainFrame.Visible = true
+			leftSide.Visible = true
+			rightSide.Visible = true
+			contentScroll.Visible = true
+			tabListScroll.Visible = true
+
 			local th = getTheme()
 			local prevY = preserveScroll and contentScroll.CanvasPosition.Y or 0
 			local q = string.lower(string.gsub(searchInput.Text or "", "^%s*(.-)%s*$", "%1"))
@@ -2573,6 +2640,7 @@ return (function()
 		b.TextSize = 10.5
 		b.Text = t.title
 		b.TextTruncate = Enum.TextTruncate.AtEnd
+		b.ZIndex = 54
 		sharp(b)
 		b.Parent = tabListScroll
 		Instance.new("UICorner", b).CornerRadius = UDim.new(0, 5)
@@ -2584,6 +2652,7 @@ return (function()
 		bar.Size = UDim2.fromOffset(3, 14)
 		bar.BorderSizePixel = 0
 		bar.Visible = false
+		bar.ZIndex = 55
 		bar.Parent = b
 		Instance.new("UICorner", bar).CornerRadius = UDim.new(1, 0)
 
@@ -2596,16 +2665,6 @@ return (function()
 	end
 	tabListScroll.CanvasSize = UDim2.fromOffset(0, (#TABS * 30) + 8)
 
-	local function fitScreen()
-		local cam = workspace and workspace.CurrentCamera
-		local vp = cam and cam.ViewportSize or Vector2.new(1280, 720)
-		local w = math.clamp(vp.X - 48, 360, 560)
-		local h = math.clamp(vp.Y - 76, 230, 330)
-		mainFrame.Size = UDim2.fromOffset(w, h)
-		leftSide.Size = UDim2.new(0, math.clamp(math.floor(w * 0.32), 135, 175), 1, -38)
-		rightSide.Position = UDim2.fromOffset(leftSide.Size.X.Offset + 14, 30)
-		rightSide.Size = UDim2.new(1, -(leftSide.Size.X.Offset + 22), 1, -38)
-	end
 	fitScreen()
 
 	local bDragging, bMoved, bStart, bPosStart = false, false, Vector2.zero, UDim2.new()
@@ -2649,7 +2708,10 @@ return (function()
 			if inp.UserInputType == Enum.UserInputType.Touch or inp.UserInputType == Enum.UserInputType.MouseButton1 then
 				if bDragging then
 					bDragging = false
-					if not bMoved then mainFrame.Visible = not mainFrame.Visible end
+					if not bMoved then
+						mainFrame.Visible = not mainFrame.Visible
+						if mainFrame.Visible then renderPage(true) end
+					end
 				end
 				mDragging = false
 			end
@@ -2664,6 +2726,10 @@ return (function()
 		end))
 	end
 
+	onConn(reloadBtn.MouseButton1Click:Connect(function()
+		applyThemeVisuals()
+		renderPage(false)
+	end))
 	onConn(hideBtn.MouseButton1Click:Connect(function() mainFrame.Visible = false end))
 	onConn(searchInput:GetPropertyChangedSignal("Text"):Connect(function() renderPage(false) end))
 	if Players then
