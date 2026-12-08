@@ -1,4 +1,4 @@
--- ARI Anime Hub V5.7 - Max 2 Mobs Bring + Real Auto Attack (No Auto Click Spam) + Upright Hover
+-- ARI Anime Hub V5.7 - Max 2 Mobs Bring + Hit Remote + Safer Hover Height + Auto Attack
 return (function()
 	local function safeSrv(n)
 		local ok, s = pcall(function() return game:GetService(n) end)
@@ -923,45 +923,65 @@ return (function()
 	end
 
 	local function getSafeAttackInterval(tool)
-		if not CFG.FastAttackSafe then return 0.10 end
+		if not CFG.FastAttackSafe then return 0.11 end
 		if tool and tool:IsA("Tool") then
-			if isMeleeTool(tool) then return 0.06 end
+			if isMeleeTool(tool) then return 0.065 end
 			local n = string.lower(tool.Name .. " " .. tostring(tool.ToolTip or ""))
-			if string.find(n, "sword", 1, true) then return 0.07
-			elseif string.find(n, "fruit", 1, true) then return 0.075 end
+			if string.find(n, "sword", 1, true) then return 0.075
+			elseif string.find(n, "fruit", 1, true) then return 0.08 end
 		end
 		local sel = string.lower(CFG.SelectWeapon or "Melee")
-		if sel == "sword" then return 0.07 end
-		if sel == "fruit" then return 0.075 end
-		return 0.06
+		if sel == "sword" then return 0.075 end
+		if sel == "fruit" then return 0.08 end
+		return 0.065
 	end
 
-	local function triggerMobileAttackButton()
-		if not playerGui then return false end
-		local ok, fired = pcall(function()
-			for _, sg in ipairs(playerGui:GetChildren()) do
-				if sg:IsA("ScreenGui") and sg.Enabled and sg.Name ~= "AriAnimeHubV57Gui" and sg.Name ~= "AriV57ScreenGui" then
-					for _, desc in ipairs(sg:GetDescendants()) do
-						if desc:IsA("ImageButton") or desc:IsA("TextButton") then
-							if desc.Visible and desc.AbsoluteSize.X >= 36 and desc.AbsoluteSize.Y >= 36 then
-								local n = string.lower(desc.Name .. " " .. tostring(desc.Parent and desc.Parent.Name or ""))
-								if string.find(n, "attack", 1, true) or string.find(n, "m1", 1, true) or string.find(n, "punch", 1, true) or string.find(n, "combat", 1, true) then
-									if type(firesignal) == "function" then
-										firesignal(desc.MouseButton1Click)
-										return true
-									end
-								end
-							end
-						end
+	local function collectHitParts(centerPos, mainEnemy)
+		local hits = {}
+		local enemies = workspace:FindFirstChild("Enemies")
+		if enemies then
+			for _, m in ipairs(enemies:GetChildren()) do
+				if m:IsA("Model") and isAlive(m) then
+					local mr = m:FindFirstChild("HumanoidRootPart")
+					local head = m:FindFirstChild("Head") or mr
+					if mr and head and (mr.Position - centerPos).Magnitude <= 65 then
+						table.insert(hits, { m, head })
+						if #hits >= 4 then break end
 					end
 				end
 			end
-			return false
-		end)
-		return ok and fired == true
+		end
+		if #hits == 0 and mainEnemy and isAlive(mainEnemy) then
+			local part = mainEnemy:FindFirstChild("HumanoidRootPart") or mainEnemy:FindFirstChild("Head")
+			if part then table.insert(hits, { mainEnemy, part }) end
+		end
+		return hits
 	end
 
-	local function autoAttackTool(c, nowClock)
+	local function fireCombatRemotes(hits)
+		if not ReplicatedStorage or #hits == 0 then return end
+		local rem = ReplicatedStorage:FindFirstChild("Remotes")
+		if not rem then return end
+		pcall(function()
+			local regHit = rem:FindFirstChild("RegisterAttack")
+			if regHit and regHit:IsA("RemoteEvent") then
+				regHit:FireServer(0)
+			end
+			for _, obj in ipairs(rem:GetChildren()) do
+				if obj:IsA("RemoteEvent") then
+					local nl = string.lower(obj.Name)
+					if string.find(nl, "hit", 1, true) and not string.find(nl, "register", 1, true) then
+						local primaryHit = hits[1]
+						local extras = {}
+						for i = 2, #hits do table.insert(extras, hits[i]) end
+						obj:FireServer(primaryHit[2], extras)
+					end
+				end
+			end
+		end)
+	end
+
+	local function autoAttackTool(c, nowClock, centerPos, mainEnemy)
 		local tool = c and c:FindFirstChildOfClass("Tool")
 		if not tool then return end
 		local interval = getSafeAttackInterval(tool)
@@ -971,13 +991,8 @@ return (function()
 
 		pcall(function()
 			tool:Activate()
-			local firedUi = triggerMobileAttackButton()
-			if not firedUi and VirtualInputManager then
-				local cam = workspace.CurrentCamera
-				local vp = cam and cam.ViewportSize or Vector2.new(854, 480)
-				local bx, by = vp.X * 0.85, vp.Y * 0.72
-				VirtualInputManager:SendMouseButtonEvent(bx, by, 0, true, game, 0)
-				VirtualInputManager:SendMouseButtonEvent(bx, by, 0, false, game, 0)
+			if centerPos then
+				fireCombatRemotes(collectHitParts(centerPos, mainEnemy))
 			end
 		end)
 
@@ -2439,18 +2454,18 @@ return (function()
 						local tr = target:FindFirstChild("HumanoidRootPart")
 						if tr then
 							local clusterCenter = tr.Position
-							local off = Vector3.new(0, 4.5, 0)
+							local off = Vector3.new(0, 7.5, 0)
 							if CFG.FarmMastery and h.MaxHealth > 0 and ((h.Health / h.MaxHealth) * 100) <= (tonumber(CFG.HealthMasteryPct) or 40) then
-								off = Vector3.new(0, 14, 0)
+								off = Vector3.new(0, 15, 0)
 							elseif CFG.SelectMethodFarm == "Behind" then
-								off = -tr.CFrame.LookVector * 4.0
+								off = -tr.CFrame.LookVector * 6.5
 							elseif CFG.SelectMethodFarm == "Below" then
-								off = Vector3.new(0, -4.5, 0)
+								off = Vector3.new(0, -7.5, 0)
 							end
 							setUprightHover(h, r, clusterCenter, true)
 							r.CFrame = CFrame.new(clusterCenter + off)
 							bringMobs(clusterCenter, target, now)
-							autoAttackTool(c, now)
+							autoAttackTool(c, now, clusterCenter, target)
 							if CFG.UseSkillsPlusM1 or CFG.AutoUseSkills then rotateSkill(now) end
 						else
 							setUprightHover(h, r, nil, true)
@@ -2467,7 +2482,7 @@ return (function()
 								equipWeapon(c, h)
 								setUprightHover(h, r, p.Position, true)
 								r.CFrame = CFrame.new(p.Position + Vector3.new(0, 18, 0))
-								autoAttackTool(c, now)
+								autoAttackTool(c, now, p.Position, m)
 								rotateSkill(now)
 								break
 							end
