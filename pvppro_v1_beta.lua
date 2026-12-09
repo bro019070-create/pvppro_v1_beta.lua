@@ -1,4 +1,4 @@
--- ARI BANANA HUB V9.9 (AUTO FIND HAKI NPC & DO QUESTS TO UNLOCK ALL HAKI COLORS)
+-- ARI BANANA HUB V12.0 (EXPANDED REACH FOR MELEE + FRUIT + SWORD + FIXED HOVER + WATER + BOAT)
 return (function()
 	local function srv(n)
 		local ok, s = pcall(function() return game:GetService(n) end)
@@ -34,7 +34,7 @@ return (function()
 
 	local guiRoot = getGuiRoot()
 
-	for _, name in ipairs({ "AriBananaHubV99Gui", "AriBananaHubV98Gui", "AriBananaHubV97Gui", "AriBananaHubV96Gui", "AriBananaHubV95Gui", "AriBananaHubV94Gui", "AriBananaHubV93Gui", "AriBananaHubV92Gui", "AriBananaHubV91Gui", "AriBananaHubV90Gui", "AriBananaHubV89Gui", "AriBananaHubV88Gui", "AriBananaHubV87Gui", "AriBananaHubV86Gui", "AriBananaHubV85Gui", "AriBananaHubV84Gui", "AriBananaHubV83Gui", "AriBananaHubV82Gui", "AriBananaHubV81Gui", "AriBananaHubV80Gui", "AriBananaHubV79Gui", "AriBananaHubV78Gui", "AriBananaHubV77Gui", "AriBananaHubV76Gui", "AriBananaHubV75Gui", "AriBananaHubV74Gui", "AriBananaHubV73Gui", "AriBananaHubV72Gui", "AriBananaHubV71Gui", "AriBananaHubV70Gui", "AriBananaHubV69Gui", "AriBananaHubV68Gui", "AriBananaHubV67Gui", "AriBananaHubV66Gui", "AriBananaHubV65Gui", "AriBananaHubV64Gui", "AriBananaHubV63Gui", "AriBananaHubV62Gui", "AriV62ScreenGui" }) do
+	for _, name in ipairs({ "AriBananaHubV120Gui", "AriBananaHubV110Gui", "AriBananaHubV100Gui", "AriBananaHubV99Gui", "AriBananaHubV98Gui", "AriBananaHubV97Gui", "AriBananaHubV96Gui", "AriBananaHubV95Gui", "AriBananaHubV94Gui", "AriBananaHubV93Gui", "AriBananaHubV92Gui", "AriBananaHubV91Gui", "AriBananaHubV90Gui", "AriBananaHubV89Gui", "AriBananaHubV88Gui", "AriBananaHubV87Gui", "AriBananaHubV86Gui", "AriBananaHubV85Gui", "AriBananaHubV84Gui", "AriBananaHubV83Gui", "AriBananaHubV82Gui", "AriBananaHubV81Gui", "AriBananaHubV80Gui", "AriBananaHubV79Gui", "AriBananaHubV78Gui", "AriBananaHubV77Gui", "AriBananaHubV76Gui", "AriBananaHubV75Gui", "AriBananaHubV74Gui", "AriBananaHubV73Gui", "AriBananaHubV72Gui", "AriBananaHubV71Gui", "AriBananaHubV70Gui", "AriBananaHubV69Gui", "AriBananaHubV68Gui", "AriBananaHubV67Gui", "AriBananaHubV66Gui", "AriBananaHubV65Gui", "AriBananaHubV64Gui", "AriBananaHubV63Gui", "AriBananaHubV62Gui", "AriV62ScreenGui" }) do
 		for _, root in ipairs({ playerGui, CoreGui, guiRoot }) do
 			if root then
 				local old = root:FindFirstChild(name)
@@ -117,8 +117,9 @@ return (function()
 	local SPEED_PRESETS = { 240, 310, 380, 450 }
 	local WALK_SPEED_PRESETS = { 85, 120, 160, 210 }
 	local JUMP_POWER_PRESETS = { 85, 115, 145, 180 }
-	local HOVER_HEIGHT_PRESETS = { 5.0, 6.5, 8.0, 9.5 }
-	local HITBOX_PRESETS = { 18, 22, 26 }
+	local HOVER_HEIGHT_PRESETS = { 4.5, 5.5, 6.5, 7.5 }
+	local HITBOX_PRESETS = { 22, 28, 34 }
+	local REACH_PRESETS = { 18, 26, 36, 45 }
 	local FARM_POS_CHOICES = { "Above", "Behind", "Below" }
 
 	local THEMES = {
@@ -138,17 +139,19 @@ return (function()
 		EspMob = false,
 		EspPlayer = false,
 		EspChestFruit = false,
+		ExpandAllWeaponReach = true,
+		WeaponReachSize = 26,
 		BigMobHitbox = true,
-		MobHitboxSize = 22,
-		FastHitInterval = 0.12,
+		MobHitboxSize = 28,
+		FastHitInterval = 0.08,
 		AutoClickM1 = true,
 		AutoBuso = true,
 		AutoKen = true,
 		BringMobCount = 4,
 		BringMob = true,
-		GatherLiftOffset = 0.6,
-		FastTweenSpeed = 310,
-		HoverHeight = 6.5,
+		GatherLiftOffset = 0.5,
+		FastTweenSpeed = 320,
+		HoverHeight = 5.5,
 		SelectMethodFarm = "Above",
 		DistanceFarmAura = 6000,
 		AutoQuest = true,
@@ -450,8 +453,8 @@ return (function()
 		if not seat then return false end
 
 		pcall(function()
-			if h.SeatPart ~= seat and (seat.Position - r.Position).Magnitude <= 90 then
-				r.CFrame = seat.CFrame * CFrame.new(0, 2.2, 0)
+			if h.SeatPart ~= seat and (seat.Position - r.Position).Magnitude <= 140 then
+				r.CFrame = seat.CFrame * CFrame.new(0, 2.5, 0)
 				seat:Sit(h)
 			end
 		end)
@@ -476,9 +479,9 @@ return (function()
 				seat.MaxSpeed = math.max(seat.MaxSpeed or 120, spd)
 				seat.Throttle = 1
 				local curPos = seat.Position
-				local newY = curPos.Y + ((desiredY - curPos.Y) * math.clamp(stepDt * 8, 0.05, 0.45))
+				local newY = desiredY
 				local nextFlatPos = curPos
-				if dist > 4 then
+				if dist > 3 then
 					nextFlatPos = curPos + (delta.Unit * math.min(dist, spd * stepDt))
 				end
 				local finalPos = Vector3.new(nextFlatPos.X, newY, nextFlatPos.Z)
@@ -550,7 +553,8 @@ return (function()
 				statusState.haki = string.format("%sB%d/4: Làm nhiệm vụ/đánh quái", prefix, st.step)
 				setDest(mob.Name, mr.Position, r)
 				equipToolFn(c, h)
-				hoverAtFn(c, h, r, mr.Position + getAboveMobPosFn(mr), mr.Position, dt, CFG.FastTweenSpeed)
+				local fixedGoal = Vector3.new(mr.Position.X, mr.Position.Y + getAboveMobPosFn(mr).Y, mr.Position.Z)
+				hoverAtFn(c, h, r, fixedGoal, mr.Position, dt, CFG.FastTweenSpeed, fixedGoal.Y)
 				bringMobsFn(mr.Position, mob, now)
 				attackMobFn(c, mob, now)
 				if hakiStepTimer >= 4.2 then
@@ -569,7 +573,8 @@ return (function()
 		if targetPos and (targetPos - r.Position).Magnitude > 14 then
 			statusState.haki = string.format("%sB%d/4: Tới %s", prefix, st.step, destName)
 			setDest(destName, targetPos, r)
-			hoverAtFn(c, h, r, targetPos + Vector3.new(0, 5, 0), targetPos, dt, CFG.FastTweenSpeed)
+			local fixedY = targetPos.Y + 5
+			hoverAtFn(c, h, r, Vector3.new(targetPos.X, fixedY, targetPos.Z), targetPos, dt, CFG.FastTweenSpeed, fixedY)
 		else
 			if CFG.AutoFindHakiNpcAndQuest then
 				interactWithNpcAndQuest(npcObj, col)
@@ -656,7 +661,7 @@ return (function()
 		end
 	end
 
-	local function hoverAt(c, h, r, pos, lookPos, dt, speed)
+	local function hoverAt(c, h, r, pos, lookPos, dt, speed, lockedY)
 		if not r or not pos then return end
 		if not isNoClip then
 			isNoClip = true
@@ -694,18 +699,26 @@ return (function()
 				hoverGyro:Destroy(); hoverGyro = nil
 			end
 
-			local delta = pos - r.Position
+			local targetGoal = (lockedY ~= nil) and Vector3.new(pos.X, lockedY, pos.Z) or pos
+			local delta = targetGoal - r.Position
 			local dist = delta.Magnitude
-			local spd = math.clamp(tonumber(speed or CFG.FastTweenSpeed) or 310, 120, 650)
-			if dist < 40 then spd = math.max(90, spd * (dist / 40)) end
+			local spd = math.clamp(tonumber(speed or CFG.FastTweenSpeed) or 320, 120, 650)
+			if dist < 35 then spd = math.max(110, spd * (dist / 35)) end
 			local stepDt = math.clamp(tonumber(dt) or 0.016, 0.008, 0.05)
 
-			if dist > 0.6 then
+			local nextPos
+			if dist > 0.35 then
 				local step = math.min(dist, spd * stepDt)
-				r.CFrame = CFrame.new(r.Position + (delta.Unit * step))
+				nextPos = r.Position + (delta.Unit * step)
 			else
-				r.CFrame = CFrame.new(pos)
+				nextPos = targetGoal
 			end
+
+			if lockedY ~= nil then
+				nextPos = Vector3.new(nextPos.X, lockedY, nextPos.Z)
+			end
+
+			r.CFrame = CFrame.new(nextPos)
 			r.AssemblyLinearVelocity = Vector3.zero
 		end)
 	end
@@ -729,8 +742,8 @@ return (function()
 
 	local function sampleWaterTopY(pos)
 		local okW, wy = pcall(function()
-			local bMin = Vector3.new(math.floor((pos.X - 4)/4)*4, math.floor((pos.Y - 12)/4)*4, math.floor((pos.Z - 4)/4)*4)
-			local bMax = Vector3.new(math.floor((pos.X + 4)/4)*4, math.floor((pos.Y + 4)/4)*4, math.floor((pos.Z + 4)/4)*4)
+			local bMin = Vector3.new(math.floor((pos.X - 6)/4)*4, math.floor((pos.Y - 20)/4)*4, math.floor((pos.Z - 6)/4)*4)
+			local bMax = Vector3.new(math.floor((pos.X + 6)/4)*4, math.floor((pos.Y + 8)/4)*4, math.floor((pos.Z + 6)/4)*4)
 			local reg = Region3.new(bMin, bMax):ExpandToGrid(4)
 			local mats = workspace.Terrain:ReadVoxels(reg, 4)
 			local foundY = nil
@@ -753,7 +766,7 @@ return (function()
 		return cachedWaterY
 	end
 
-	local function syncWalkOnWater(r, activeWalkMode, now)
+	local function syncWalkOnWater(r, activeWalkMode)
 		if not CFG.WalkOnWater or not activeWalkMode or not r then
 			if waterPart and waterPart.Parent then
 				pcall(function() waterPart.CanCollide = false end)
@@ -761,18 +774,24 @@ return (function()
 			return cachedWaterY
 		end
 		local wy = sampleWaterTopY(r.Position)
-		if wy and r.Position.Y >= (wy - 8) then
+		if wy and r.Position.Y >= (wy - 18) then
 			if not waterPart or not waterPart.Parent then
 				waterPart = Instance.new("Part")
 				waterPart.Name = "AriWalkOnWaterFloor"
 				waterPart.Anchored = true
 				waterPart.CanCollide = true
 				waterPart.Transparency = 1
-				waterPart.Size = Vector3.new(52, 2, 52)
+				waterPart.Size = Vector3.new(84, 6, 84)
 				waterPart.Parent = workspace
 			end
 			waterPart.CanCollide = true
-			waterPart.CFrame = CFrame.new(r.Position.X, wy - 1.0, r.Position.Z)
+			waterPart.CFrame = CFrame.new(r.Position.X, wy - 3.0, r.Position.Z)
+			if r.Position.Y < (wy + 1.5) then
+				pcall(function()
+					r.CFrame = CFrame.new(r.Position.X, wy + 3.2, r.Position.Z)
+					r.AssemblyLinearVelocity = Vector3.zero
+				end)
+			end
 		elseif waterPart and waterPart.Parent then
 			pcall(function() waterPart.CanCollide = false end)
 		end
@@ -811,6 +830,62 @@ return (function()
 
 	local originalSizes = setmetatable({}, { __mode = "k" })
 	local hitboxMobs = {}
+	local expandedWeaponParts = {}
+
+	local function restoreWeaponReach()
+		for part, origSize in pairs(expandedWeaponParts) do
+			if part and part.Parent and part:IsA("BasePart") and origSize then
+				pcall(function()
+					part.Size = origSize
+					part.Massless = false
+				end)
+			end
+			expandedWeaponParts[part] = nil
+		end
+	end
+
+	local function applyExpandedWeaponReach(c, tool)
+		if not CFG.ExpandAllWeaponReach or not c then
+			restoreWeaponReach()
+			return
+		end
+		local reach = math.clamp(tonumber(CFG.WeaponReachSize) or 26, 8, 50)
+		local activeSet = {}
+		local function expandPart(p)
+			if p and p:IsA("BasePart") and p.Name ~= "HumanoidRootPart" then
+				activeSet[p] = true
+				if not expandedWeaponParts[p] then
+					expandedWeaponParts[p] = p.Size
+				end
+				pcall(function()
+					p.Massless = true
+					p.CanCollide = false
+					p.Size = Vector3.new(reach, reach, reach)
+				end)
+			end
+		end
+		if tool then
+			for _, d in ipairs(tool:GetDescendants()) do
+				if d:IsA("BasePart") then expandPart(d) end
+			end
+		end
+		for _, d in ipairs(c:GetDescendants()) do
+			if d:IsA("BasePart") and (d.Name == "Right Arm" or d.Name == "Left Arm" or d.Name == "RightHand" or d.Name == "LeftHand") then
+				expandPart(d)
+			end
+		end
+		for p, origSize in pairs(expandedWeaponParts) do
+			if not activeSet[p] then
+				if p and p.Parent then
+					pcall(function()
+						p.Size = origSize
+						p.Massless = false
+					end)
+				end
+				expandedWeaponParts[p] = nil
+			end
+		end
+	end
 
 	local function restoreHitboxes()
 		for m, _ in pairs(hitboxMobs) do
@@ -833,7 +908,7 @@ return (function()
 		local hrp = mob:FindFirstChild("HumanoidRootPart")
 		if hrp and hrp:IsA("BasePart") then
 			if not originalSizes[hrp] then originalSizes[hrp] = hrp.Size end
-			local sz = math.clamp(tonumber(CFG.MobHitboxSize) or 22, 10, 34)
+			local sz = math.clamp(tonumber(CFG.MobHitboxSize) or 28, 12, 45)
 			pcall(function()
 				hrp.Size = Vector3.new(sz, sz, sz)
 				hrp.Transparency = 1
@@ -844,6 +919,7 @@ return (function()
 	end
 
 	local lastAttack = 0
+	local lastSkill = 0
 	local lastBring = 0
 	local lastQuest = 0
 	local lastFruitTick = 0
@@ -853,7 +929,6 @@ return (function()
 	local lastAwakenTick = 0
 	local lastStatsTick = 0
 	local lastBoatTick = 0
-	local lastWater = 0
 	local lastUiSync = 0
 	local lastFixLag = 0
 	local lastRejoin = 0
@@ -861,12 +936,12 @@ return (function()
 	local sailAngle = 0
 
 	local function equipTool(c, h)
-		if not c or not h then return end
+		if not c or not h then return nil end
 		local cur = c:FindFirstChildOfClass("Tool")
 		if cur then
 			local low = string.lower(cur.Name)
 			if not (string.find(low, "chip", 1, true) or string.find(low, "microchip", 1, true)) then
-				return
+				return cur
 			end
 		end
 		local bp = player:FindFirstChildOfClass("Backpack")
@@ -876,50 +951,64 @@ return (function()
 					local low = string.lower(t.Name)
 					if not (string.find(low, "chip", 1, true) or string.find(low, "microchip", 1, true)) then
 						pcall(function() h:EquipTool(t) end)
-						return
+						return t
 					end
 				end
 			end
 		end
+		return nil
 	end
 
 	local function attackMob(c, mob, now)
 		if not CFG.BigMobHitbox then restoreHitboxes() else applyTargetHitbox(mob) end
-		local interval = math.clamp(tonumber(CFG.FastHitInterval) or 0.12, 0.08, 0.35)
+		local tool = c and c:FindFirstChildOfClass("Tool")
+		applyExpandedWeaponReach(c, tool)
+		local interval = math.clamp(tonumber(CFG.FastHitInterval) or 0.08, 0.06, 0.35)
 		if (now - lastAttack) >= interval then
 			lastAttack = now
-			local tool = c and c:FindFirstChildOfClass("Tool")
 			if tool then
 				pcall(function() tool:Activate() end)
-				if CFG.AutoClickM1 and VirtualUser then
-					pcall(function()
-						VirtualUser:CaptureController()
-						VirtualUser:ClickButton1(Vector2.new(640, 360), workspace.CurrentCamera and workspace.CurrentCamera.CFrame or CFrame.identity)
-					end)
-				end
 			end
+			if CFG.AutoClickM1 and VirtualUser then
+				pcall(function()
+					VirtualUser:CaptureController()
+					VirtualUser:ClickButton1(Vector2.new(640, 360), workspace.CurrentCamera and workspace.CurrentCamera.CFrame or CFrame.identity)
+				end)
+			end
+		end
+		if (now - lastSkill) >= 1.0 then
+			lastSkill = now
+			pcall(function()
+				local vim = srv("VirtualInputManager")
+				if vim then
+					for _, keyCode in ipairs({ Enum.KeyCode.Z, Enum.KeyCode.X, Enum.KeyCode.C, Enum.KeyCode.V }) do
+						vim:SendKeyEvent(true, keyCode, false, game)
+						vim:SendKeyEvent(false, keyCode, false, game)
+					end
+				end
+			end)
 		end
 	end
 
 	local function bringMobs(mainAnchorPos, mainMob, now)
-		if not CFG.BringMob or not mainAnchorPos or (now - lastBring) < 0.14 then return end
+		if not CFG.BringMob or not mainAnchorPos or (now - lastBring) < 0.12 then return end
 		lastBring = now
 		local enemies = workspace:FindFirstChild("Enemies")
 		if not enemies then return end
 		local mainClean = mainMob and cleanMobName(mainMob.Name) or nil
 		local maxC = math.clamp(tonumber(CFG.BringMobCount) or 4, 1, 5)
-		local lift = math.clamp(tonumber(CFG.GatherLiftOffset) or 0.6, 0, 2.0)
+		local lift = math.clamp(tonumber(CFG.GatherLiftOffset) or 0.5, 0, 2.0)
 		local n = 0
 		for _, m in ipairs(enemies:GetChildren()) do
 			if m:IsA("Model") and m ~= mainMob and isAlive(m) and n < maxC then
 				local mr = m:FindFirstChild("HumanoidRootPart")
 				local mh = m:FindFirstChildOfClass("Humanoid")
-				if mr and mh and (mr.Position - mainAnchorPos).Magnitude <= 170 then
+				if mr and mh and (mr.Position - mainAnchorPos).Magnitude <= 180 then
 					if (not mainClean) or cleanMobName(m.Name) == mainClean then
 						n = n + 1
 						local ang = (n / math.max(1, maxC)) * math.pi * 2
-						local gx = mainAnchorPos.X + math.cos(ang) * 1.4
-						local gz = mainAnchorPos.Z + math.sin(ang) * 1.4
+						local gx = mainAnchorPos.X + math.cos(ang) * 0.8
+						local gz = mainAnchorPos.Z + math.sin(ang) * 0.8
 						local gy = mainAnchorPos.Y + lift
 						pcall(function()
 							mh.WalkSpeed = 0
@@ -934,11 +1023,11 @@ return (function()
 	end
 
 	local function getAboveMobPos(mr)
-		local hOff = math.clamp(tonumber(CFG.HoverHeight) or 6.5, 4.5, 11.0)
+		local hOff = math.clamp(tonumber(CFG.HoverHeight) or 5.5, 4.0, 9.0)
 		if CFG.SelectMethodFarm == "Behind" then
-			return (-mr.CFrame.LookVector * 3.5) + Vector3.new(0, math.min(hOff, 5.5), 0)
+			return (-mr.CFrame.LookVector * 2.5) + Vector3.new(0, math.min(hOff, 4.5), 0)
 		elseif CFG.SelectMethodFarm == "Below" then
-			return Vector3.new(0, -3.5, 0)
+			return Vector3.new(0, -3.2, 0)
 		end
 		return Vector3.new(0, hOff, 0)
 	end
@@ -1072,7 +1161,7 @@ return (function()
 	end
 
 	local gui = Instance.new("ScreenGui")
-	gui.Name = "AriBananaHubV99Gui"
+	gui.Name = "AriBananaHubV120Gui"
 	gui.ResetOnSpawn = false
 	gui.IgnoreGuiInset = true
 	pcall(function() gui.DisplayOrder = 999999 end)
@@ -1118,7 +1207,7 @@ return (function()
 	menuBtn.Position = UDim2.fromOffset(14, 118)
 	menuBtn.Font = Enum.Font.GothamBold
 	menuBtn.TextSize = 11.5
-	menuBtn.Text = "ARI V9.9"
+	menuBtn.Text = "ARI V12.0"
 	menuBtn.ZIndex = 80
 	menuBtn.Visible = false
 	menuBtn.Parent = gui
@@ -1155,7 +1244,7 @@ return (function()
 	topTitle.TextXAlignment = Enum.TextXAlignment.Left
 	topTitle.Font = Enum.Font.GothamBold
 	topTitle.TextSize = 13
-	topTitle.Text = "ARI Banana Hub V9.9"
+	topTitle.Text = "ARI Banana Hub V12.0"
 	topTitle.ZIndex = 56
 	topTitle.Parent = dragHandle
 
@@ -1506,23 +1595,32 @@ return (function()
 			end },
 			{ tab = "AUTO_RAID", kind = "btn", label = "Mua & Kích Hoạt Chip Raid Ngay", btn = "KÍCH CHIP", fn = function() startRaidNow(); renderPage(true) end },
 
-			{ tab = "FARMING", kind = "sec", title = "Đánh Quái Nhanh Mượt (Fix M1 + Bay Trên Đầu)" },
+			{ tab = "FARMING", kind = "sec", title = "Tăng Tầm Võ + Trái Ác Quỷ + Kiếm & Đánh Quái" },
 			{ tab = "FARMING", kind = "info", key = "dest", text = "Dest: " .. statusState.dest },
 			{ tab = "FARMING", kind = "info", key = "step", text = "Step: " .. statusState.step },
-			{ tab = "FARMING", kind = "tog", label = "Bắt Đầu Farm (Bay Trên Đầu + Đánh M1)", val = CFG.StartFarm, fn = function()
+			{ tab = "FARMING", kind = "tog", label = "Tăng Tầm Võ + Trái Ác Quỷ + Kiếm", val = CFG.ExpandAllWeaponReach, fn = function()
+				CFG.ExpandAllWeaponReach = not CFG.ExpandAllWeaponReach
+				if not CFG.ExpandAllWeaponReach then restoreWeaponReach() end
+				renderPage(true)
+			end },
+			{ tab = "FARMING", kind = "sel", label = "Tầm Đánh Võ / Trái / Kiếm:", val = tostring(CFG.WeaponReachSize) .. " studs", fn = function()
+				local i = table.find(REACH_PRESETS, CFG.WeaponReachSize) or 2
+				CFG.WeaponReachSize = REACH_PRESETS[(i % #REACH_PRESETS) + 1]; renderPage(true)
+			end },
+			{ tab = "FARMING", kind = "tog", label = "Bắt Đầu Farm (Khóa Độ Cao Cố Định + M1)", val = CFG.StartFarm, fn = function()
 				CFG.StartFarm = not CFG.StartFarm
-				if not CFG.StartFarm then restoreHitboxes(); clearHover(nil) end
+				if not CFG.StartFarm then restoreHitboxes(); restoreWeaponReach(); clearHover(nil) end
 				renderPage(true)
 			end },
 			{ tab = "FARMING", kind = "tog", label = "Auto Click M1 Liên Tục", val = CFG.AutoClickM1, fn = function() CFG.AutoClickM1 = not CFG.AutoClickM1; renderPage(true) end },
 			{ tab = "FARMING", kind = "tog", label = "Gom Quái Gọn (Không Kéo Lên Quá Cao)", val = CFG.BringMob, fn = function() CFG.BringMob = not CFG.BringMob; renderPage(true) end },
-			{ tab = "FARMING", kind = "sel", label = "Độ Cao Bay Trên Đầu Quái:", val = tostring(CFG.HoverHeight) .. " studs", fn = function()
+			{ tab = "FARMING", kind = "sel", label = "Độ Cao Bay Cố Định:", val = tostring(CFG.HoverHeight) .. " studs", fn = function()
 				local i = table.find(HOVER_HEIGHT_PRESETS, CFG.HoverHeight) or 2
 				CFG.HoverHeight = HOVER_HEIGHT_PRESETS[(i % #HOVER_HEIGHT_PRESETS) + 1]; renderPage(true)
 			end },
 			{ tab = "FARMING", kind = "tog", label = "Auto Quest", val = CFG.AutoQuest, fn = function() CFG.AutoQuest = not CFG.AutoQuest; renderPage(true) end },
 			{ tab = "FARMING", kind = "tog", label = "Mở Rộng Hitbox Quái", val = CFG.BigMobHitbox, fn = function() CFG.BigMobHitbox = not CFG.BigMobHitbox; renderPage(true) end },
-			{ tab = "FARMING", kind = "sel", label = "Cỡ Hitbox:", val = tostring(CFG.MobHitboxSize), fn = function()
+			{ tab = "FARMING", kind = "sel", label = "Cỡ Hitbox Quái:", val = tostring(CFG.MobHitboxSize), fn = function()
 				local i = table.find(HITBOX_PRESETS, CFG.MobHitboxSize) or 2
 				CFG.MobHitboxSize = HITBOX_PRESETS[(i % #HITBOX_PRESETS) + 1]; renderPage(true)
 			end },
@@ -1560,7 +1658,7 @@ return (function()
 				local i = table.find(JUMP_POWER_PRESETS, CFG.JumpPowerVal) or 2
 				CFG.JumpPowerVal = JUMP_POWER_PRESETS[(i % #JUMP_POWER_PRESETS) + 1]; renderPage(true)
 			end },
-			{ tab = "MOVEMENT", kind = "tog", label = "Đi Trên Mặt Nước (Sàn Rộng Bám Mặt Nước)", val = CFG.WalkOnWater, fn = function()
+			{ tab = "MOVEMENT", kind = "tog", label = "Đi Trên Mặt Nước (Không Rớt / Không Chìm)", val = CFG.WalkOnWater, fn = function()
 				CFG.WalkOnWater = not CFG.WalkOnWater
 				if not CFG.WalkOnWater and waterPart then pcall(function() waterPart:Destroy() end); waterPart = nil end
 				renderPage(true)
@@ -1633,17 +1731,17 @@ return (function()
 			{ tab = "NPC_INFO", kind = "btn", label = "Port Town (Boat Dealer)", btn = "TP", fn = function()
 				local c, h, r = getRig()
 				local p = findNpcPos({ "Boat Dealer", "Port Town" })
-				if p and c and h and r then hoverAt(c, h, r, p + Vector3.new(0, 6, 0), p, 0.02, CFG.FastTweenSpeed) end
+				if p and c and h and r then hoverAt(c, h, r, p + Vector3.new(0, 6, 0), p, 0.02, CFG.FastTweenSpeed, p.Y + 6) end
 			end },
 			{ tab = "NPC_INFO", kind = "btn", label = "Cafe / Kingdom of Rose (Fruit/NPC)", btn = "TP", fn = function()
 				local c, h, r = getRig()
 				local p = findLocationByKeyword("Kingdom of Rose / Cafe")
-				if p and c and h and r then hoverAt(c, h, r, p + Vector3.new(0, 6, 0), p, 0.02, CFG.FastTweenSpeed) end
+				if p and c and h and r then hoverAt(c, h, r, p + Vector3.new(0, 6, 0), p, 0.02, CFG.FastTweenSpeed, p.Y + 6) end
 			end },
 			{ tab = "NPC_INFO", kind = "btn", label = "Hot and Cold (Raid/Awaken)", btn = "TP", fn = function()
 				local c, h, r = getRig()
 				local p = findLocationByKeyword("Hot and Cold")
-				if p and c and h and r then hoverAt(c, h, r, p + Vector3.new(0, 6, 0), p, 0.02, CFG.FastTweenSpeed) end
+				if p and c and h and r then hoverAt(c, h, r, p + Vector3.new(0, 6, 0), p, 0.02, CFG.FastTweenSpeed, p.Y + 6) end
 			end },
 
 			{ tab = "SETTING", kind = "sec", title = "Setting / Fix Lag" },
@@ -1808,7 +1906,7 @@ return (function()
 
 				local c, h, r = getRig()
 				if not (c and h and r) then
-					restoreHitboxes(); clearEsp(); clearHover(nil); return
+					restoreHitboxes(); restoreWeaponReach(); clearEsp(); clearHover(nil); return
 				end
 
 				applySpeedAndJump(h)
@@ -1821,10 +1919,11 @@ return (function()
 					or CFG.AutoFarmRaid or CFG.AutoFullRaidLoop or CFG.AutoSeaAttack or CFG.AutoSailSpawnEvent
 					or CFG.AutoUnlockHakiSteps or CFG.AutoUnlockAllHakiColors
 
-				local waterTopY = syncWalkOnWater(r, not hasWork, now)
+				local waterTopY = syncWalkOnWater(r, not hasWork)
 
 				if not hasWork then
 					restoreHitboxes()
+					restoreWeaponReach()
 					if isHovering then clearHover(h) end
 					setDest(nil, nil, r)
 				else
@@ -1841,7 +1940,8 @@ return (function()
 						if dealerPos and (dealerPos - r.Position).Magnitude > 14 then
 							statusState.sea = "Đang bay tới nơi bán thuyền..."
 							setDest("Boat Dealer", dealerPos, r)
-							hoverAt(c, h, r, dealerPos + Vector3.new(0, 6, 0), dealerPos, dt, CFG.FastTweenSpeed)
+							local fixedY = dealerPos.Y + 6
+							hoverAt(c, h, r, Vector3.new(dealerPos.X, fixedY, dealerPos.Z), dealerPos, dt, CFG.FastTweenSpeed, fixedY)
 							return
 						elseif (now - lastBoatTick) >= 1.5 then
 							lastBoatTick = now
@@ -1858,11 +1958,11 @@ return (function()
 							local nearMob = findNearestMob(r, 350)
 							local mr = nearMob and nearMob:FindFirstChild("HumanoidRootPart")
 							if mr then
-								clearHover(h)
 								statusState.island = "Đánh quái trên đảo " .. tostring(pt.name)
 								setDest(tostring(pt.name), mr.Position, r)
 								equipTool(c, h)
-								hoverAt(c, h, r, mr.Position + getAboveMobPos(mr), mr.Position, dt, CFG.FastTweenSpeed)
+								local fixedY = mr.Position.Y + getAboveMobPos(mr).Y
+								hoverAt(c, h, r, Vector3.new(mr.Position.X, fixedY, mr.Position.Z), mr.Position, dt, CFG.FastTweenSpeed, fixedY)
 								bringMobs(mr.Position, nearMob, now)
 								attackMob(c, nearMob, now)
 								return
@@ -1871,7 +1971,8 @@ return (function()
 								setDest(tostring(pt.name), pt.pos, r)
 								local drove = driveBoatToward(c, h, r, pt.pos, dt, waterTopY)
 								if not drove then
-									hoverAt(c, h, r, pt.pos + Vector3.new(0, 14, 0), pt.pos, dt, CFG.FastTweenSpeed)
+									local fixedY = pt.pos.Y + 14
+									hoverAt(c, h, r, Vector3.new(pt.pos.X, fixedY, pt.pos.Z), pt.pos, dt, CFG.FastTweenSpeed, fixedY)
 								end
 								return
 							else
@@ -1906,7 +2007,8 @@ return (function()
 							statusState.raid = "Diệt quái Raid: " .. mob.Name
 							setDest(mob.Name, mr.Position, r)
 							equipTool(c, h)
-							hoverAt(c, h, r, mr.Position + getAboveMobPos(mr), mr.Position, dt, CFG.FastTweenSpeed)
+							local fixedY = mr.Position.Y + getAboveMobPos(mr).Y
+							hoverAt(c, h, r, Vector3.new(mr.Position.X, fixedY, mr.Position.Z), mr.Position, dt, CFG.FastTweenSpeed, fixedY)
 							bringMobs(mr.Position, mob, now)
 							attackMob(c, mob, now)
 							return
@@ -1915,7 +2017,8 @@ return (function()
 							statusState.raid = "Kích chip & giữ khu vực Raid"
 							setDest("Raid Zone", raidHubPos, r)
 							if (raidHubPos - r.Position).Magnitude > 24 then
-								hoverAt(c, h, r, raidHubPos + Vector3.new(0, 10, 0), raidHubPos, dt, CFG.FastTweenSpeed)
+								local fixedY = raidHubPos.Y + 10
+								hoverAt(c, h, r, Vector3.new(raidHubPos.X, fixedY, raidHubPos.Z), raidHubPos, dt, CFG.FastTweenSpeed, fixedY)
 							end
 							return
 						end
@@ -1923,13 +2026,13 @@ return (function()
 
 					if CFG.AutoSeaAttack or CFG.AutoSailSpawnEvent then
 						sailAngle = sailAngle + (math.clamp(tonumber(dt) or 0.016, 0.008, 0.05) * 0.22)
-						local yOff = (tonumber(CFG.BoatHeightOffset) or 4.0) + 6
-						local p = Vector3.new(math.cos(sailAngle) * 2400, math.max(14, yOff), math.sin(sailAngle) * 2400)
+						local yOff = math.max(14, (tonumber(CFG.BoatHeightOffset) or 4.0) + 12)
+						local p = Vector3.new(math.cos(sailAngle) * 2400, yOff, math.sin(sailAngle) * 2400)
 						statusState.sea = string.format("Lái thuyền săn Sea | Cao +%.1f | Spd %d", CFG.BoatHeightOffset, CFG.BoatSpeedVal)
 						setDest("Sea Zone", p, r)
 						local droveSea = driveBoatToward(c, h, r, p, dt, waterTopY)
 						if not droveSea then
-							hoverAt(c, h, r, p, p + Vector3.new(-math.sin(sailAngle), 0, math.cos(sailAngle)), dt, CFG.BoatSpeedVal)
+							hoverAt(c, h, r, p, p + Vector3.new(-math.sin(sailAngle), 0, math.cos(sailAngle)), dt, CFG.BoatSpeedVal, yOff)
 						end
 						return
 					end
@@ -1954,7 +2057,8 @@ return (function()
 							statusState.step = "Đánh: " .. mob.Name
 							setDest(mob.Name, mr.Position, r)
 							equipTool(c, h)
-							hoverAt(c, h, r, mr.Position + getAboveMobPos(mr), mr.Position, dt, CFG.FastTweenSpeed)
+							local fixedY = mr.Position.Y + getAboveMobPos(mr).Y
+							hoverAt(c, h, r, Vector3.new(mr.Position.X, fixedY, mr.Position.Z), mr.Position, dt, CFG.FastTweenSpeed, fixedY)
 							bringMobs(mr.Position, mob, now)
 							attackMob(c, mob, now)
 						else
@@ -1993,7 +2097,7 @@ return (function()
 		tLbl.TextColor3 = th.accent
 		tLbl.Font = Enum.Font.GothamBold
 		tLbl.TextSize = 13
-		tLbl.Text = "ARI BANANA HUB V9.9"
+		tLbl.Text = "ARI BANANA HUB V12.0"
 		tLbl.ZIndex = 121
 		tLbl.Parent = loadFrame
 
@@ -2005,7 +2109,7 @@ return (function()
 		sLbl.TextColor3 = PAL.Text
 		sLbl.Font = Enum.Font.GothamBold
 		sLbl.TextSize = 10
-		sLbl.Text = "Loading auto find Haki NPC & quests..."
+		sLbl.Text = "Loading V12.0 weapon reach..."
 		sLbl.ZIndex = 121
 		sLbl.Parent = loadFrame
 
@@ -2039,9 +2143,9 @@ return (function()
 		pct.Parent = loadFrame
 
 		local steps = {
-			{ 25, "Scanning workspace NPCs & prompts..." },
-			{ 55, "Linking quest triggers & mob tasks..." },
-			{ 85, "Keeping all-color cycle & combat..." },
+			{ 25, "Expanding reach for melee, fruit & sword..." },
+			{ 55, "Tuning mob hitboxes & combat cadence..." },
+			{ 85, "Keeping fixed hover, water & boat drive..." },
 			{ 100, "Ready!" },
 		}
 		local cur = 0
